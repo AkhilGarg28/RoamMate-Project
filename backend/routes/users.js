@@ -1,0 +1,124 @@
+const express = require('express');
+const router = express.Router();
+const User = require('../models/User');
+const authRouter = require('./auth');
+
+// Note: we extract verifyToken directly from authRouter logic or re-import it
+// Since auth.js exports it: router.verifyToken = verifyToken;
+const verifyToken = authRouter.verifyToken;
+const multer = require('multer');
+const path = require('path');
+
+// Setup multer storage
+const storage = multer.diskStorage({
+  destination: function(req, file, cb) {
+    cb(null, 'uploads/');
+  },
+  filename: function(req, file, cb) {
+    cb(null, Date.now() + path.extname(file.originalname));
+  }
+});
+const upload = multer({ storage });
+
+// GET Profile
+router.get('/profile', verifyToken, async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id).select('-password');
+    if (!user) return res.status(404).json({ error: 'User not found' });
+    res.json(user);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// PUT Profile
+router.put('/profile', verifyToken, async (req, res) => {
+  try {
+    const { name, bio, photoUrl, gallery, preferences } = req.body;
+    
+    // Find and update
+    const updatedUser = await User.findByIdAndUpdate(
+      req.user.id,
+      { $set: { name, bio, photoUrl, gallery, preferences } },
+      { new: true, runValidators: true }
+    ).select('-password');
+    
+    if (!updatedUser) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+    
+    res.json(updatedUser);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Single Image Upload (returns URL)
+router.post('/upload', verifyToken, upload.single('image'), (req, res) => {
+  if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
+  const fileUrl = `${req.protocol}://${req.get('host')}/uploads/${req.file.filename}`;
+  res.json({ url: fileUrl });
+});
+
+// GET Search Users
+router.get('/search', async (req, res) => {
+  try {
+    const { username } = req.query;
+    if (!username) return res.json([]);
+    const users = await User.find({ username: { $regex: username, $options: 'i' } })
+                            .select('_id username name photoUrl bio isVerified followers');
+    res.json(users);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET Public Profile by ID
+router.get('/:id', async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id)
+      .select('-password -email')
+      .populate('followers', '_id username photoUrl isVerified')
+      .populate('following', '_id username photoUrl isVerified');
+    if (!user) return res.status(404).json({ error: 'User not found' });
+    res.json(user);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST Toggle Follow
+router.post('/:id/follow', verifyToken, async (req, res) => {
+  try {
+    const targetUserId = req.params.id;
+    const currentUserId = req.user.id;
+    
+    if (targetUserId === currentUserId) return res.status(400).json({ error: "Cannot follow yourself" });
+
+    const targetUser = await User.findById(targetUserId);
+    const currentUser = await User.findById(currentUserId);
+    
+    if (!targetUser || !currentUser) return res.status(404).json({ error: "User not found" });
+
+    const isFollowing = currentUser.following.includes(targetUserId);
+
+    if (isFollowing) {
+      // Unfollow
+      currentUser.following.pull(targetUserId);
+      targetUser.followers.pull(currentUserId);
+    } else {
+      // Follow
+      currentUser.following.push(targetUserId);
+      targetUser.followers.push(currentUserId);
+    }
+
+    await currentUser.save();
+    await targetUser.save();
+
+    res.json({ success: true, isFollowing: !isFollowing });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+module.exports = router;

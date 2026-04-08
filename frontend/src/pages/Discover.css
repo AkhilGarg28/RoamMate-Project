@@ -1,0 +1,435 @@
+/* DISCOVER PAGE REDESIGN - Premium Glassmorphism */
+
+/* Restrict overflow so the main layout fills screen */
+.discover-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  background-color: var(--lp-bg-base);
+  color: var(--lp-text-primary);
+  padding-top: 4rem; /* Offset for fixed TopNavBar */
+  box-sizing: border-box;
+}
+
+.discover-content {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  height: 100%;
+}
+
+/* MAIN DISCOVER AREA */
+.discover-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 10;
+  width: 100%;
+}
+
+.discover-split-layout {
+  flex: 1;
+  display: flex;
+  width: 100%;
+  overflow: hidden; /* Contains map appropriately */
+}
+
+.discover-dynamic-area-split {
+  flex: 1;
+  position: relative;
+  height: 100%;
+  overflow: hidden; /* Avoid map bleeding */
+}
+
+/* TOP CONTROLS (Search & Toggle) */
+.discover-top-controls-container {
+  display: flex;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  padding: 1rem 1.5rem;
+  background: var(--lp-glass-bg, rgba(255, 255, 255, 0.6));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--lp-border, rgba(0, 0, 0, 0.1));
+  border-radius: 1rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05); /* Subtle shadow on scroll */
+}
+
+[data-theme='dark'] .discover-top-controls-container {
+  background: var(--lp-glass-bg, rgba(15, 23, 42, 0.6));
+  border: 1px solid var(--lp-border, rgba(255, 255, 255, 0.1));
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+.top-controls-content {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  width: 100%;
+}
+
+.search-center-wrapper {
+  grid-column: 2;
+  display: flex;
+  justify-content: center;
+}
+
+.toggle-right-wrapper {
+  grid-column: 3;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.search-icon {
+  color: var(--lp-text-secondary);
+}
+
+.quick-search-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 0.5rem 1rem;
+  color: var(--lp-text-primary);
+  font-size: 1rem;
+  font-family: inherit;
+}
+
+.search-action-btn {
+  padding: 0.6rem 1.5rem;
+  border: none;
+  border-radius: 99px;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.search-action-btn:hover {
+  transform: scale(1.05);
+}
+
+.view-toggle {
+  display: flex;
+  background: var(--lp-glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--lp-border);
+  border-radius: 99px;
+  padding: 0.3rem;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+}
+
+.toggle-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.25rem;
+  border: none;
+  background: transparent;
+  color: var(--lp-text-secondary);
+  font-weight: 600;
+  border-radius: 99px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.toggle-btn.active {
+  background: var(--lp-bg-alt);
+  color: var(--lp-accent);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+/* DYNAMIC CONTENT AREA */
+.discover-dynamic-area {
+  flex: 1;
+  position: relative;
+  background-color: var(--lp-bg-base);
+  border-radius: 0;
+}
+
+/* SEARCH CONTAINER */
+.search-container {
+  width: 100%;
+  display: flex;
+}
+
+/* MAP WRAPPER */
+.map-wrapper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 1rem;
+  overflow: hidden;
+  border: 1px solid var(--lp-border);
+  box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+}
+
+.map-gradient-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 50px rgba(0,0,0,0.1);
+  z-index: 1000;
+}
+
+/* LOCATE ME BUTTON */
+.locate-me-btn {
+  position: absolute;
+  bottom: 2rem;
+  right: 2rem;
+  z-index: 1001;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--lp-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--lp-accent, #3b82f6);
+  cursor: pointer;
+  background: var(--lp-bg-alt, #ffffff);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  transition: all 0.2s ease;
+}
+
+.locate-me-btn:hover {
+  transform: scale(1.1);
+  color: var(--lp-text-primary);
+}
+
+/* CUSTOM LEAFLET PIN STYLING */
+.custom-leaflet-pin {
+  background: transparent;
+  border: none;
+}
+
+/* PREMIUM POPUP STYLING */
+.premium-popup .leaflet-popup-content-wrapper {
+  background: var(--lp-bg-alt, #ffffff) !important;
+  color: var(--lp-text-primary) !important;
+  border-radius: 1rem;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+  padding: 5px;
+}
+.premium-popup .leaflet-popup-content {
+  margin: 10px;
+}
+.premium-popup .leaflet-popup-tip {
+  background: var(--lp-bg-alt, #ffffff) !important;
+}
+
+/* LIST WRAPPER */
+.list-wrapper {
+  position: absolute;
+  inset: 0;
+  padding: 1.5rem;
+  overflow-y: auto;
+  width: 100%;
+  height: 100%;
+  border-radius: 1rem;
+}
+
+/* (Floating top navbar overlay styles removed to support structured layout) */
+
+/* Search Bar (Left) */
+.glass-search-bar {
+  pointer-events: auto; /* Re-enable clicks for search */
+  display: flex;
+  align-items: center;
+  background: var(--lp-bg-card, rgba(255,255,255,0.7));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--lp-border, rgba(0,0,0,0.1));
+  border-radius: 2rem;
+  padding: 0.5rem 0.5rem 0.5rem 1.5rem;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+  min-width: 400px;
+  max-width: 600px;
+}
+
+[data-theme='dark'] .glass-search-bar {
+  background: rgba(15, 23, 42, 0.7);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+
+.glass-search-bar .quick-search-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--lp-text-primary);
+  font-size: 1rem;
+  padding: 0.5rem 1rem;
+  outline: none;
+}
+
+.glass-search-bar .search-action-btn {
+  padding: 0.6rem 1.5rem;
+  border-radius: 1.5rem;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--lp-accent, #3b82f6);
+  color: #fff;
+  transition: opacity 0.2s;
+}
+.glass-search-bar .search-action-btn:hover {
+  opacity: 0.9;
+}
+
+/* Toggle Views (Right) */
+.glass-view-toggle {
+  pointer-events: auto; /* Re-enable clicks */
+  display: flex;
+  background: var(--lp-bg-card, rgba(255,255,255,0.7));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--lp-border, rgba(0,0,0,0.1));
+  border-radius: 2rem;
+  padding: 0.35rem;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+}
+
+[data-theme='dark'] .glass-view-toggle {
+  background: rgba(15, 23, 42, 0.7);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+
+.glass-view-toggle button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.25rem;
+  border: none;
+  background: transparent;
+  border-radius: 1.5rem;
+  color: var(--lp-text-secondary);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.glass-view-toggle button:hover {
+  color: var(--lp-text-primary);
+}
+
+.glass-view-toggle button.active {
+  background: var(--lp-bg-alt, #f1f5f9);
+  color: var(--lp-text-primary);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+[data-theme='dark'] .glass-view-toggle button.active {
+  background: var(--lp-border, rgba(30, 41, 59, 0.8));
+}
+
+.trip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.5rem;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--lp-text-secondary);
+  text-align: center;
+}
+
+.empty-state h2 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+  color: var(--lp-text-primary);
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 992px) {
+  .discover-layout {
+    flex-direction: column;
+  }
+  .discover-content {
+    flex-direction: column;
+  }
+  .discover-split-layout {
+    flex-direction: column;
+    overflow-y: auto; /* Scroll vertically on small screens */
+  }
+}
+
+@media (max-width: 600px) {
+  .top-controls-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .search-center-wrapper, .toggle-right-wrapper {
+    width: 100%;
+    justify-content: center;
+  }
+  .glass-search-bar {
+    min-width: 100%;
+  }
+  .view-toggle {
+    justify-content: center;
+  }
+}
+
+/* UI DELETED - COMPONENTS IN FILTERBAR */
+
+/* NEW UI - RIGHT PANEL */
+.trip-details-panel {
+  position: absolute;
+  top: 5.5rem;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  width: 380px;
+  background: var(--lp-glass-bg, rgba(255, 255, 255, 0.85));
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--lp-border, rgba(0,0,0,0.1));
+  border-radius: 1rem;
+  padding: 1.5rem;
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+  overflow-y: auto;
+}
+
+[data-theme='dark'] .trip-details-panel {
+  background: var(--lp-glass-bg, rgba(15, 23, 42, 0.85));
+  border: 1px solid var(--lp-border, rgba(255,255,255,0.1));
+}
+
+.panel-header {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  border-bottom: 2px solid var(--lp-border);
+  padding-bottom: 0.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.close-panel-btn {
+  background: none;
+  border: none;
+  color: var(--lp-text-secondary);
+  cursor: pointer;
+}
+
+.nearby-trips-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}

@@ -1,0 +1,108 @@
+/* SearchBar wrapper — positions the dropdown absolutely below the input */
+.search-bar-wrapper {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  min-width: 400px;
+  max-width: 600px;
+}
+
+/* Suggestions dropdown — glass-panel style, floats below the search bar */
+.suggestions-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 1100;
+  background: var(--lp-bg-card, rgba(255, 255, 255, 0.85));
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--lp-border, rgba(0, 0, 0, 0.1));
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15), 0 2px 8px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+[data-theme='dark'] .suggestions-dropdown {
+  background: rgba(15, 23, 42, 0.85);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+/* Suggestion list */
+.suggestions-list {
+  list-style: none;
+  margin: 0;
+  padding: 0.4rem 0;
+}
+
+/* Individual suggestion item */
+.suggestion-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1rem;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  color: var(--lp-text-primary, #0f172a);
+  font-size: 0.9rem;
+}
+
+.suggestion-item:hover {
+  background: var(--lp-bg-alt, rgba(241, 245, 249, 0.8));
+}
+
+/* Keyboard-active item — distinct from hover */
+.suggestion-item.suggestion-active {
+  background: var(--lp-accent-subtle, rgba(59, 130, 246, 0.12));
+  color: var(--lp-accent, #3b82f6);
+}
+
+[data-theme='dark'] .suggestion-item {
+  color: var(--lp-text-primary, #f8fafc);
+}
+
+[data-theme='dark'] .suggestion-item:hover {
+  background: rgba(30, 41, 59, 0.6);
+}
+
+[data-theme='dark'] .suggestion-item.suggestion-active {
+  background: rgba(59, 130, 246, 0.2);
+  color: #93c5fd;
+}
+
+.suggestion-icon {
+  flex-shrink: 0;
+  font-size: 1rem;
+}
+
+.suggestion-text {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Non-selectable "No results" item */
+.suggestion-no-results {
+  padding: 0.75rem 1rem;
+  color: var(--lp-text-secondary, #64748b);
+  font-size: 0.9rem;
+  font-style: italic;
+  cursor: default;
+}
+
+/* Loading spinner inside the Go button area */
+.search-loading-spinner {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

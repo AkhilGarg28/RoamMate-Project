@@ -1,0 +1,50 @@
+# RoamMate Project Overview & Progress Report
+
+## 1. Project Overview
+**RoamMate** (also referred to informally as "Travel Buddy") is a full-stack, responsive web application designed to help users find travel companions and coordinate trips. Users can discover trips to join, create new trips utilizing interactive map features, and communicate with other travelers in real-time. 
+
+**Technology Stack:**
+- **Frontend:** React.js (Vite), React Router, Leaflet/React-Leaflet, Socket.io-client, Vanilla CSS.
+- **Backend:** Node.js, Express.js, Socket.io, JWT (JSON Web Tokens).
+- **Database:** MongoDB (Mongoose Object Data Modeling).
+
+---
+
+## 2. Completed Tasks & Features
+
+### A. Environment & Infrastructure Setup
+- **Project Scaffolding:** Initialized both frontend (Vite+React) and backend (Node/Express) applications.
+- **Local Development Environment:** Properly set up Node modules, `.env` file configurations (including the integration of `GEMINI_API_KEY` for background AI features if applicable), and local MongoDB connection over `mongodb://localhost:27017`.
+- **Server Startup:** Addressed port and server startup logic ensuring the Node/Express backend seamlessly runs and is reachable by the React frontend.
+
+### B. User Authentication & Security
+- **Authentication Flows:** Built a comprehensive Login and Account Creation system (`AuthPage.jsx`).
+- **Backend Auth Logic:** Configured JWT-based authentication routes (`auth.js`), encompassing robust password hashing using `bcrypt`.
+- **Bug Fixes:** Resolved critical "Authentication failed" errors occurring during the signup process.
+- **Secure Logout:** Implemented a clean logout feature that securely clears active user sessions and accurately redirects unauthenticated users back to the Auth flow.
+
+### C. UI/UX Design System Migration
+- **Vanilla CSS Transition:** Successfully migrated original mockups and components away from Tailwind into pure Vanilla CSS implementations to maximize customization and control.
+- **Application Layouts:** Implemented an app-wide shared layout including a bottom navigation bar (`BottomNavBar.jsx`) that handles seamless view routing.
+- **Code Quality Improvements:** Refactored out-of-date or non-standard CSS properties (e.g., swapping out `-webkit-line-clamp` for standards-compliant `line-clamp` cross-browser support).
+
+### D. Interactive Maps & Geolocation (Create Trip) 
+- **Satellite Map Views:** Integrated an immersive Esri Imagery satellite map for improved visual fidelity over basic maps.
+- **Map Interaction (`MapArea.jsx`):** Replaced legacy coordinate input fields with an interactive map picker. Users can now drop pins directly on the map to choose a destination.
+- **Geolocation:** Added functionality allowing the user to snap the map marker to their current real-world geographic location.
+
+### E. Trip Management System
+- **Trip Forms & Models:** Developed backend data models (`Trip.js`) and RESTful API endpoints (`trips.js`) handling trip lifecycle.
+- **Trip Creation:** Connected the `TripForm.jsx` and map coordinates to process and save new user-generated trips.
+- **Access Control:** Implemented features validating that only trip "hosts" (the users who created them) possess the required permissions to delete those specific trips.
+- **Discovery (`Discover.jsx`):** Created the main dashboard listing trips available for users to explore.
+
+### F. Real-Time Chat & Messaging 
+- **Sockets Configuration:** Integrated Socket.io into the Node server to listen for active connections and manage message broadcasting.
+- **Chat Interface:** Built the `Messenger.jsx` and `ChatMessenger.jsx` components enabling users to communicate asynchronously.
+- **Database Persistence:** Wired up the `Message.js` model to persist chat histories within MongoDB.
+
+---
+
+## 3. Current State
+The application represents a fully functional Minimum Viable Product (MVP). The frontend routing elegantly handles navigation between Discovery, Trip Creation, and Messenger modules while the backend reliably persists data and real-time sockets.

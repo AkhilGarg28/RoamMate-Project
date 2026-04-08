@@ -1,0 +1,116 @@
+.trip-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 1.5rem;
+  overflow: hidden;
+  background: var(--lp-glass-bg, rgba(255, 255, 255, 0.6));
+  border: 1px solid var(--lp-border, rgba(15, 23, 42, 0.1));
+  box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  min-height: 380px;
+}
+
+[data-theme="dark"] .trip-card {
+  box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+}
+
+.trip-card-image {
+  height: 180px;
+  background-size: cover;
+  background-position: center;
+  position: relative;
+}
+
+.trip-type-badge {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: rgba(0,0,0,0.6);
+  color: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 99px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+.trip-card-content {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.trip-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0 0 0.25rem 0;
+  color: var(--lp-text-primary, #0f172a);
+}
+
+.trip-host {
+  font-size: 0.85rem;
+  color: var(--lp-text-secondary, #475569);
+  margin: 0 0 1rem 0;
+}
+
+.trip-host span {
+  font-weight: 600;
+  color: var(--lp-accent, #3b82f6);
+}
+
+.trip-details {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.trip-detail-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--lp-text-primary, #0f172a);
+  background: var(--lp-bg-base, #f8fafc);
+  padding: 0.4rem 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--lp-border, rgba(15, 23, 42, 0.1));
+}
+
+.trip-detail-item .material-symbols-outlined {
+  font-size: 1.1rem;
+  color: var(--lp-accent, #3b82f6);
+}
+
+.trip-desc-preview {
+  font-size: 0.9rem;
+  color: var(--lp-text-secondary, #475569);
+  margin: 0 0 1.5rem 0;
+  line-height: 1.5;
+  flex-grow: 1;
+}
+
+.btn-join-trip {
+  width: 100%;
+  padding: 0.75rem;
+  border: none;
+  border-radius: 0.75rem;
+  font-weight: 700;
+  font-size: 1rem;
+  color: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: auto;
+}
+
+.primary-gradient {
+  background: var(--lp-gradient-primary, linear-gradient(135deg, #3b82f6 0%, #6366f1 100%));
+}
+
+.btn-join-trip:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px var(--lp-glow-subtle, rgba(59, 130, 246, 0.3));
+}

@@ -1,0 +1,111 @@
+/* Navigation Global Styles */
+.lp-navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 1.5rem 0;
+  z-index: 1000;
+  background: transparent;
+  transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.lp-navbar.scrolled {
+  background: var(--lp-nav-bg, rgba(255, 255, 255, 0.9));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--lp-border);
+  padding: 1rem 0;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+}
+
+.lp-nav-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.lp-logo {
+  font-family: 'Outfit', sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--lp-text-primary);
+  text-decoration: none;
+  background: var(--lp-gradient-primary);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  transition: transform 0.3s ease;
+}
+
+.lp-logo:hover {
+  transform: scale(1.05);
+}
+
+.lp-nav-actions {
+  display: flex;
+  gap: 1.25rem;
+  align-items: center;
+}
+
+.lp-theme-toggle {
+  background: var(--lp-glass-bg);
+  border: 1px solid var(--lp-border);
+  color: var(--lp-text-primary);
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(8px);
+}
+
+.lp-theme-toggle:hover {
+  transform: translateY(-2px) rotate(15deg);
+  border-color: var(--lp-accent);
+  box-shadow: 0 5px 15px var(--lp-glow-subtle);
+}
+
+.lp-theme-toggle span {
+  font-size: 1.2rem;
+}
+
+.lp-btn-login {
+  color: var(--lp-text-primary);
+  /* The navbar when NOT scrolled on the hero image needs to ensure text is visible. 
+     By default, the hero overlay solves this. */
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1rem;
+  transition: color 0.3s ease;
+}
+
+.lp-btn-login:hover {
+  color: var(--lp-accent);
+}
+
+.lp-btn-signup {
+  background: var(--lp-text-primary);
+  color: var(--lp-bg-base);
+  padding: 0.75rem 1.75rem;
+  border-radius: 9999px;
+  border: none;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.lp-btn-signup:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 10px 20px var(--lp-glow-subtle);
+  background: var(--lp-gradient-primary);
+  color: white;
+}

@@ -1,0 +1,59 @@
+.bottom-nav-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  z-index: 50;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  padding-bottom: env(safe-area-inset-bottom, 1rem); /* safe area adjustment */
+  height: 5rem;
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.04);
+  border-top-left-radius: 1.5rem;
+  border-top-right-radius: 1.5rem;
+}
+
+.bottom-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--outline);
+  padding: 0.5rem 1.25rem;
+  border-radius: var(--radius-xl);
+  transition: all 0.2s ease;
+}
+
+.bottom-nav-item:active {
+  transform: scale(0.9);
+}
+
+.nav-icon {
+  font-size: 1.5rem;
+}
+
+.nav-label {
+  font-size: 0.625rem;
+  font-family: var(--font-body);
+  font-weight: 500;
+  margin-top: 0.25rem;
+}
+
+/* Active State matches primary color and styling */
+.bottom-nav-item.active {
+  background-color: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+.md-hidden {
+  display: flex;
+}
+
+@media (min-width: 768px) {
+  .md-hidden {
+    display: none;
+  }
+}

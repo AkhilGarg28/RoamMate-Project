@@ -1,0 +1,210 @@
+.sidebar-filters-container {
+  width: 320px;
+  min-width: 320px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+  border-right: 1px solid var(--lp-border, rgba(15, 23, 42, 0.1));
+  background: var(--lp-glass-bg, rgba(255, 255, 255, 0.6));
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  z-index: 10;
+  border-radius: 0;
+  gap: 2rem;
+}
+
+[data-theme='dark'] .sidebar-filters-container {
+  background: var(--lp-glass-bg, rgba(15, 23, 42, 0.6));
+  border-right: 1px solid var(--lp-border, rgba(255, 255, 255, 0.1));
+}
+
+.sidebar-filters-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--lp-border);
+  padding-bottom: 1rem;
+}
+
+.sidebar-filters-header h2 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--lp-text-primary);
+  margin: 0;
+}
+
+.clear-all-btn {
+  background: none;
+  border: none;
+  text-decoration: underline;
+  color: var(--lp-text-secondary);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.filter-block {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.filter-block h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--lp-text-primary);
+}
+
+/* Base Slider */
+.rc-slider-wrapper-sidebar {
+  padding: 0 0.5rem;
+  margin: 0.5rem 0 1rem;
+}
+.rc-slider-track {
+  background-color: var(--lp-text-primary) !important;
+}
+.rc-slider-handle {
+  border-color: var(--lp-text-primary) !important;
+  background-color: var(--lp-bg-base) !important;
+  width: 20px !important;
+  height: 20px !important;
+  margin-top: -8px !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2) !important;
+}
+
+/* Budget Input row */
+.budget-inputs-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.b-input-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.b-input-container label {
+  font-size: 0.75rem;
+  color: var(--lp-text-secondary);
+  margin-bottom: 0.25rem;
+}
+.cur-wrapper {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--lp-border);
+  border-radius: 0.5rem;
+  background: var(--lp-bg-alt);
+  padding: 0.5rem;
+}
+.cur-wrapper span {
+  color: var(--lp-text-secondary);
+  font-weight: 600;
+  margin-right: 0.25rem;
+}
+.cur-wrapper input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--lp-text-primary);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  outline: none;
+  -moz-appearance: textfield;
+}
+.cur-wrapper input::-webkit-outer-spin-button,
+.cur-wrapper input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.b-separator {
+  margin-top: 1.25rem;
+  color: var(--lp-text-secondary);
+}
+
+/* Group Chips */
+.group-chips-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.g-chip {
+  padding: 0.5rem 0.75rem;
+  border-radius: 9999px;
+  border: 1px solid var(--lp-border);
+  background: var(--lp-bg-alt);
+  color: var(--lp-text-primary);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.g-chip:hover {
+  border-color: var(--lp-text-primary);
+}
+.g-chip.active {
+  background: var(--lp-text-primary);
+  color: var(--lp-bg-base);
+  border-color: var(--lp-text-primary);
+}
+[data-theme='dark'] .g-chip.active {
+  background: white;
+  color: #020617;
+  border-color: white;
+}
+
+/* Timeline */
+.timeline-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.t-preset-btn {
+  padding: 0.6rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--lp-border);
+  background: var(--lp-bg-alt);
+  color: var(--lp-text-primary);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.t-preset-btn:hover { border-color: var(--lp-text-primary); }
+.t-preset-btn.active {
+  background: var(--lp-surface-container, rgba(0,0,0,0.05));
+  border-color: var(--lp-text-primary);
+  font-weight: 600;
+}
+[data-theme='dark'] .t-preset-btn.active { background: rgba(255,255,255,0.1); }
+
+/* Custom Date internal form */
+.custom-date-flyout {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+  overflow: hidden;
+}
+.date-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.date-field label {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.date-field input {
+  padding: 0.6rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--lp-border);
+  background: var(--lp-bg-alt);
+  color: var(--lp-text-primary);
+  font-family: inherit;
+  font-size: 0.9rem;
+  color-scheme: light dark;
+}
