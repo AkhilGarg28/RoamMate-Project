@@ -19,7 +19,7 @@ const userSchema = new mongoose.Schema({
   },
   name: { type: String },
   bio: { type: String },
-  photoUrl: { type: String, default: 'https://ui-avatars.com/api/?name=User' },
+  profilePhoto: { type: String, default: "" },
   gallery: [{ type: String }],
   preferences: {
     interests: [{ type: String }],

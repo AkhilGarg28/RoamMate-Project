@@ -9,36 +9,20 @@ import Messenger from './pages/Messenger';
 import CreateTrip from './pages/CreateTrip';
 import EditProfile from './pages/EditProfile';
 import UserProfile from './pages/UserProfile';
+import Dashboard from './pages/Dashboard';
 
 // Layout
 import Layout from './components/layout/Layout';
 import { ThemeProvider } from './context/ThemeContext';
+import { useUser } from './context/UserContext';
+import { Toaster } from 'react-hot-toast';
 
 function App() {
-  const [user, setUser] = useState(null);
-  
-  useEffect(() => {
-    const token = localStorage.getItem('roammate_token');
-    const storedUser = localStorage.getItem('roammate_user');
-    if (token && storedUser) {
-      setUser(JSON.parse(storedUser));
-    }
-  }, []);
-
-  const handleLogin = (userData, token) => {
-    localStorage.setItem('roammate_token', token);
-    localStorage.setItem('roammate_user', JSON.stringify(userData));
-    setUser(userData);
-  };
-
-  const handleLogout = () => {
-    localStorage.removeItem('roammate_token');
-    localStorage.removeItem('roammate_user');
-    setUser(null);
-  };
+  const { user, loginUser: handleLogin, logoutUser: handleLogout } = useUser();
 
   return (
     <ThemeProvider>
+      <Toaster position="bottom-right" />
       <Router>
         <div className="app-container">
           <Routes>
@@ -89,6 +73,15 @@ function App() {
             element={
               user ? (
                  <EditProfile user={user} onLogout={handleLogout} />
+              ) : <Navigate to="/login" />
+            } 
+          />
+
+          <Route 
+            path="/dashboard" 
+            element={
+              user ? (
+                 <Dashboard user={user} onLogout={handleLogout} />
               ) : <Navigate to="/login" />
             } 
           />

@@ -8,7 +8,6 @@
   overflow: hidden;
   background-color: var(--lp-bg-base);
   color: var(--lp-text-primary);
-  padding-top: 4rem; /* Offset for fixed TopNavBar */
   box-sizing: border-box;
 }
 

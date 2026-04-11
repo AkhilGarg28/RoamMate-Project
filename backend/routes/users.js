@@ -34,12 +34,12 @@ router.get('/profile', verifyToken, async (req, res) => {
 // PUT Profile
 router.put('/profile', verifyToken, async (req, res) => {
   try {
-    const { name, bio, photoUrl, gallery, preferences } = req.body;
+    const { name, bio, profilePhoto, gallery, preferences } = req.body;
     
     // Find and update
     const updatedUser = await User.findByIdAndUpdate(
       req.user.id,
-      { $set: { name, bio, photoUrl, gallery, preferences } },
+      { $set: { name, bio, profilePhoto, gallery, preferences } },
       { new: true, runValidators: true }
     ).select('-password');
     
@@ -66,7 +66,7 @@ router.get('/search', async (req, res) => {
     const { username } = req.query;
     if (!username) return res.json([]);
     const users = await User.find({ username: { $regex: username, $options: 'i' } })
-                            .select('_id username name photoUrl bio isVerified followers');
+                            .select('_id username name profilePhoto bio isVerified followers');
     res.json(users);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -78,8 +78,8 @@ router.get('/:id', async (req, res) => {
   try {
     const user = await User.findById(req.params.id)
       .select('-password -email')
-      .populate('followers', '_id username photoUrl isVerified')
-      .populate('following', '_id username photoUrl isVerified');
+      .populate('followers', '_id username profilePhoto isVerified')
+      .populate('following', '_id username profilePhoto isVerified');
     if (!user) return res.status(404).json({ error: 'User not found' });
     res.json(user);
   } catch (err) {

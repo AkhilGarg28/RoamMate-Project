@@ -23,7 +23,7 @@ router.get('/', async (req, res) => {
     const { lat, lng, radius } = req.query;
     
     let trips = await Trip.find()
-      .populate('createdBy', 'username email photoUrl')
+      .populate('createdBy', 'username email profilePhoto')
       .populate('pendingRequests.userId', 'username')
       .populate('acceptedMembers', 'username');
 
@@ -45,11 +45,60 @@ router.get('/', async (req, res) => {
   }
 });
 
+// GET dashboard stats for current user
+router.get('/dashboard/me', verifyToken, async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const User = require('../models/User'); // ensure populated
+    
+    const hosted = await Trip.find({ createdBy: userId })
+      .populate('pendingRequests.userId', 'username profilePhoto')
+      .populate('acceptedMembers', 'username profilePhoto')
+      .sort({ createdAt: -1 });
+    
+    const incomingRequests = [];
+    hosted.forEach(trip => {
+      if (trip.pendingRequests && trip.pendingRequests.length > 0) {
+        trip.pendingRequests.forEach(r => {
+          if (r.userId) {
+            incomingRequests.push({
+              tripId: trip._id,
+              tripName: trip.title || trip.locationName,
+              requester: r.userId,
+              message: r.message,
+              requestedAt: r.requestedAt
+            });
+          }
+        });
+      }
+    });
+
+    const pendingSent = await Trip.find({ 'pendingRequests.userId': userId })
+      .populate('createdBy', 'username profilePhoto')
+      .sort({ createdAt: -1 });
+
+    const joined = await Trip.find({ acceptedMembers: userId })
+      .populate('createdBy', 'username profilePhoto')
+      .populate('acceptedMembers', 'username profilePhoto')
+      .sort({ createdAt: -1 });
+      
+    res.json({
+      hosted,
+      incomingRequests,
+      pendingSent,
+      joined
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // GET specific trip details
 router.get('/:id', async (req, res) => {
   try {
     const trip = await Trip.findById(req.params.id)
-      .populate('createdBy', 'username email photoUrl')
+      .populate('createdBy', 'username email profilePhoto')
       .populate('pendingRequests.userId', 'username')
       .populate('acceptedMembers', 'username');
     if (!trip) return res.status(404).json({ error: 'Trip not found' });
@@ -62,17 +111,25 @@ router.get('/:id', async (req, res) => {
 // POST Create new trip
 router.post('/', verifyToken, async (req, res) => {
   try {
-    const { locationName, coordinates, date, tripType, description, budget, imageUrl } = req.body;
+    const { title, locationName, coordinates, date, membersCount, description, budget, imageUrl } = req.body;
+    
+    if (!title || !locationName || !date || !membersCount || budget === undefined) {
+      return res.status(400).json({ message: "Missing required fields" });
+    }
+
+    if (!coordinates?.lat || !coordinates?.lng) {
+      return res.status(400).json({ message: "Location not selected properly" });
+    }
     
     const newTrip = new Trip({
       createdBy: req.user.id,
       title,
       locationName,
       coordinates,
-      date,
-      membersCount,
+      date: new Date(date),
+      membersCount: Number(membersCount),
       description,
-      budget,
+      budget: Number(budget),
       imageUrl
     });
     
@@ -83,7 +140,8 @@ router.post('/', verifyToken, async (req, res) => {
     
     res.status(201).json(newTrip);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error(err);
+    res.status(500).json({ message: err.message });
   }
 });
 
@@ -111,6 +169,17 @@ router.post('/:id/request', verifyToken, async (req, res) => {
 
     trip.pendingRequests.push({ userId: req.user.id, message });
     await trip.save();
+    
+    // Create Notification for host
+    const Notification = require('../models/Notification');
+    const newNotif = new Notification({
+      userId: trip.createdBy,
+      senderId: req.user.id,
+      type: 'join_request',
+      message: `wants to join your trip: ${trip.title || trip.locationName}`,
+      tripId: trip._id
+    });
+    await newNotif.save();
     
     res.json({ message: 'Request sent successfully' });
   } catch (err) {
@@ -140,6 +209,14 @@ router.post('/:id/respond', verifyToken, async (req, res) => {
     }
     
     await trip.save();
+    
+    const Notification = require('../models/Notification');
+    await Notification.findOneAndDelete({
+      tripId: tripId,
+      senderId: requesterId,
+      type: 'join_request'
+    });
+
     res.json({ message: `Request ${action}ed` });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -162,6 +239,28 @@ router.get('/:id/chat', verifyToken, async (req, res) => {
     
     const messages = await Message.find({ tripId }).populate('senderId', 'username').sort('createdAt');
     res.json(messages);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST Leave a Trip
+router.post('/:id/leave', verifyToken, async (req, res) => {
+  try {
+    const tripId = req.params.id;
+    const trip = await Trip.findById(tripId);
+    if (!trip) return res.status(404).json({ error: 'Trip not found' });
+    
+    // Host cannot leave their own trip, they must delete it
+    if (trip.createdBy.toString() === req.user.id) {
+       return res.status(400).json({ error: 'Hosts cannot leave. You must delete the trip.' });
+    }
+    
+    // Remove from accepted list
+    trip.acceptedMembers = trip.acceptedMembers.filter(id => id.toString() !== req.user.id);
+    await trip.save();
+    
+    res.json({ message: 'You have left the trip.' });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

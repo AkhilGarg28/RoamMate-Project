@@ -11,7 +11,10 @@ export default function UserProfile({ user, onLogout }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const [profile, setProfile] = useState(null);
-  const [userTrips, setUserTrips] = useState([]);
+  const [activeTab, setActiveTab] = useState('authored');
+  const [authoredTrips, setAuthoredTrips] = useState([]);
+  const [pendingTrips, setPendingTrips] = useState([]);
+  const [joinedTrips, setJoinedTrips] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isFollowing, setIsFollowing] = useState(false);
   const [followProcessing, setFollowProcessing] = useState(false);
@@ -27,7 +30,17 @@ export default function UserProfile({ user, onLogout }) {
       setProfile(res.data);
       
       const tripsRes = await axios.get('http://localhost:5000/api/trips');
-      setUserTrips(tripsRes.data.filter(t => t.hostId && t.hostId._id === id));
+      const allTrips = tripsRes.data;
+      
+      setAuthoredTrips(allTrips.filter(t => t.createdBy?._id === id || t.createdBy === id));
+      
+      setPendingTrips(allTrips.filter(t => 
+        t.pendingRequests?.some(r => r.userId?._id === id || r.userId === id || r === id)
+      ));
+      
+      setJoinedTrips(allTrips.filter(t => 
+        t.acceptedMembers?.some(m => m._id === id || m === id)
+      ));
       
       if (user) {
          // Check if current user is following this profile
@@ -78,6 +91,20 @@ export default function UserProfile({ user, onLogout }) {
        console.error(err);
        alert("Failed to delete trip");
     }
+  };
+
+  const currentTripsList = () => {
+    if (activeTab === 'authored') return authoredTrips;
+    if (activeTab === 'pending') return pendingTrips;
+    if (activeTab === 'joined') return joinedTrips;
+    return [];
+  };
+
+  const getTabLabel = () => {
+    if (activeTab === 'authored') return 'Authored Adventures';
+    if (activeTab === 'pending') return 'Pending Requests';
+    if (activeTab === 'joined') return 'Joined Adventures';
+    return '';
   };
 
   const getConnectionsCount = () => {
@@ -201,16 +228,38 @@ export default function UserProfile({ user, onLogout }) {
 
         {/* TRIPS PANE */}
         <div className="profile-preview-pane" style={{ flex: '1', maxWidth: '600px' }}>
-           <h3 className="preview-label">Authored Adventures</h3>
-           {userTrips.length === 0 ? (
-              <p style={{color: '#94A3B8'}}>This traveler hasn't created any trips yet.</p>
+           <div style={{ display: 'flex', gap: '1rem', borderBottom: '1px solid #1E293B', marginBottom: '1.5rem', overflowX: 'auto', paddingBottom: '0.5rem' }}>
+              <button 
+                onClick={() => setActiveTab('authored')}
+                style={{ background: 'none', border: 'none', color: activeTab === 'authored' ? '#3B82F6' : '#94A3B8', fontWeight: activeTab === 'authored' ? 'bold' : 'normal', padding: '0.5rem', cursor: 'pointer', borderBottom: activeTab === 'authored' ? '2px solid #3B82F6' : 'none' }}>
+                Created ({authoredTrips.length})
+              </button>
+              {user && user.id === id && (
+                <>
+                  <button 
+                    onClick={() => setActiveTab('pending')}
+                    style={{ background: 'none', border: 'none', color: activeTab === 'pending' ? '#3B82F6' : '#94A3B8', fontWeight: activeTab === 'pending' ? 'bold' : 'normal', padding: '0.5rem', cursor: 'pointer', borderBottom: activeTab === 'pending' ? '2px solid #3B82F6' : 'none' }}>
+                    Pending ({pendingTrips.length})
+                  </button>
+                  <button 
+                    onClick={() => setActiveTab('joined')}
+                    style={{ background: 'none', border: 'none', color: activeTab === 'joined' ? '#3B82F6' : '#94A3B8', fontWeight: activeTab === 'joined' ? 'bold' : 'normal', padding: '0.5rem', cursor: 'pointer', borderBottom: activeTab === 'joined' ? '2px solid #3B82F6' : 'none' }}>
+                    Joined ({joinedTrips.length})
+                  </button>
+                </>
+              )}
+           </div>
+
+           <h3 className="preview-label">{getTabLabel()}</h3>
+           {currentTripsList().length === 0 ? (
+              <p style={{color: '#94A3B8'}}>No trips found in this category.</p>
            ) : (
               <div style={{display: 'flex', flexDirection: 'column', gap: '1rem'}}>
-                 {userTrips.map(trip => (
+                 {currentTripsList().map(trip => (
                     <div key={trip._id} className="glow-card" style={{display: 'flex', flexDirection: 'column', padding: '1.5rem', background: '#0F172A', borderRadius: '1rem', border: '1px solid #1E293B'}}>
                        <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start'}}>
-                          <h4 style={{margin: 0, fontSize: '1.25rem', color: '#fff'}}>{trip.title}</h4>
-                          {user && user.id === id && (
+                          <h4 style={{margin: 0, fontSize: '1.25rem', color: '#fff'}}>{trip.title || trip.locationName}</h4>
+                          {activeTab === 'authored' && user && user.id === id && (
                              <button onClick={() => handleDeleteTrip(trip._id)} style={{background: 'rgba(239,68,68,0.1)', color: '#ef4444', border: 'none', padding: '0.5rem', borderRadius: '8px', cursor: 'pointer', display: 'flex'}}>
                                 <span className="material-symbols-outlined" style={{fontSize: '1.2rem'}}>delete</span>
                              </button>
@@ -221,11 +270,11 @@ export default function UserProfile({ user, onLogout }) {
                           {trip.locationName}
                        </p>
                        <p style={{color: '#CBD5E1', fontSize: '0.95rem', marginTop: '1rem', lineHeight: 1.5, flex: 1}}>
-                          {trip.description?.substring(0, 100)}...
+                          {trip.description?.substring(0, 100) || "No description provided."}...
                        </p>
                        <div style={{marginTop: '1.5rem', display: 'flex', gap: '1rem', color: '#94A3B8', fontSize: '0.85rem'}}>
                           <span><span className="material-symbols-outlined" style={{fontSize:'1rem', verticalAlign:'middle'}}>calendar_month</span> {new Date(trip.date).toLocaleDateString()}</span>
-                          <span><span className="material-symbols-outlined" style={{fontSize:'1rem', verticalAlign:'middle'}}>groups</span> {trip.membersCount} Members</span>
+                          <span><span className="material-symbols-outlined" style={{fontSize:'1rem', verticalAlign:'middle'}}>payments</span> {trip.budget ? `₹${trip.budget}` : 'TBD'}</span>
                        </div>
                     </div>
                  ))}

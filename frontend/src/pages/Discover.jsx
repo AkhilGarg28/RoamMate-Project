@@ -8,6 +8,8 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getLocalCurrencyInfo, formatBudget } from '../utils/currency';
 import SidebarFilters from '../components/filters/SidebarFilters';
+import TripDetailsModal from '../components/modals/TripDetailsModal';
+import { Toaster } from 'react-hot-toast';
 import './Discover.css';
 
 const API_URL = 'http://localhost:5000/api/trips';
@@ -20,6 +22,7 @@ export default function Discover({ user, onLogout }) {
   const [userLocation, setUserLocation] = useState(null);
   const [suggestions, setSuggestions] = useState([]);
   const [isLoadingSuggestions, setIsLoadingSuggestions] = useState(false);
+  const [selectedModalTrip, setSelectedModalTrip] = useState(null);
   const navigate = useNavigate();
 
   // Filters State
@@ -66,7 +69,7 @@ export default function Discover({ user, onLogout }) {
   };
 
   const handleSelectTrip = (trip) => {
-    navigate('/messages');
+    setSelectedModalTrip(trip);
   };
 
   const handleSuggestionsChange = (results) => {
@@ -261,6 +264,17 @@ export default function Discover({ user, onLogout }) {
           </div>
         </main>
       </div>
+
+      <AnimatePresence>
+        {selectedModalTrip && (
+          <TripDetailsModal 
+            trip={selectedModalTrip} 
+            onClose={() => setSelectedModalTrip(null)} 
+          />
+        )}
+      </AnimatePresence>
+
+      <Toaster position="bottom-center" />
     </div>
   );
 }

@@ -49,7 +49,7 @@ export default function TripListCard({ trip, onSelectTrip }) {
           className="btn-join-trip primary-gradient"
           onClick={() => onSelectTrip(trip)}
         >
-          View Details & Join
+          View Details
         </button>
       </div>
     </motion.div>

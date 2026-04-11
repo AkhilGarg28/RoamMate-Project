@@ -8,7 +8,7 @@ import './TopNavBar.css';
 export default function TopNavBar({ user, onLogout }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { theme, cycleTheme, themeLabel } = useTheme();
+  const { theme, resolvedTheme, cycleTheme, themeLabel } = useTheme();
 
   // Avatar Dropdown
   const [isDropdownOpen, setIsAvatarDropdownOpen] = useState(false);
@@ -104,6 +104,20 @@ export default function TopNavBar({ user, onLogout }) {
     }
   };
 
+  const markAllAsRead = async () => {
+    if (unreadCount === 0) return;
+    try {
+      const token = localStorage.getItem('roammate_token');
+      await axios.post('http://localhost:5000/api/notifications/mark-all-read', {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setUnreadCount(0);
+      setNotifications(prev => prev.map(n => ({...n, isRead: true})));
+    } catch (err) {
+      console.error("Failed to mark all as read", err);
+    }
+  };
+
   // Helper for human-readable times
   const timeSince = (date) => {
     const seconds = Math.floor((new Date() - new Date(date)) / 1000);
@@ -130,22 +144,28 @@ export default function TopNavBar({ user, onLogout }) {
           <div className="nav-links hidden md-flex">
             <Link to="/" className={`nav-link ${location.pathname === '/' ? 'active-link' : ''}`}>Discover Trips</Link>
             <Link to="/create-trip" className={`nav-link ${location.pathname === '/create-trip' ? 'active-link' : ''}`}>Create Trip</Link>
+            <Link to="/dashboard" className={`nav-link ${location.pathname === '/dashboard' ? 'active-link' : ''}`}>My Trips</Link>
             <Link to="/messages" className={`nav-link ${location.pathname === '/messages' ? 'active-link' : ''}`}>My Messenger</Link>
           </div>
         </div>
 
         <div className="nav-actions">
-          <button className="icon-btn btn-ghost theme-btn" onClick={cycleTheme} title={`Current: ${themeLabel}`}>
-            {theme === 'system' && <span className="material-symbols-outlined">brightness_medium</span>}
-            {theme === 'light' && <span className="material-symbols-outlined">light_mode</span>}
-            {theme === 'dark' && <span className="material-symbols-outlined">dark_mode</span>}
-          </button>
+          <div className="theme-switch-wrapper" title={`Current Theme: ${themeLabel}`}>
+            <span className="material-symbols-outlined theme-icon">{resolvedTheme === 'dark' ? 'dark_mode' : 'light_mode'}</span>
+            <label className="theme-switch">
+              <input type="checkbox" checked={resolvedTheme === 'dark'} onChange={cycleTheme} />
+              <span className="slider round"></span>
+            </label>
+          </div>
           
           {/* Notifications Trigger */}
           <div className="notif-container" ref={notifRef}>
              <button 
                 className="icon-btn btn-ghost notification-btn" 
-                onClick={() => setIsNotifOpen(!isNotifOpen)}
+                onClick={() => {
+                  if (!isNotifOpen) markAllAsRead();
+                  setIsNotifOpen(!isNotifOpen);
+                }}
              >
                <span className="material-symbols-outlined">notifications</span>
                {unreadCount > 0 && <span className="notification-dot">{unreadCount}</span>}
@@ -181,6 +201,18 @@ export default function TopNavBar({ user, onLogout }) {
                                       <button className="n-btn n-view" onClick={() => handleNotifAction(notif._id, 'view_profile', null, notif.senderId?._id)}>Profile</button>
                                    </div>
                                 )}
+                                
+                                {notif.type === 'friend_trip' && (
+                                   <div className="notif-actions">
+                                      <button className="n-btn n-accept" onClick={() => {
+                                        navigate('/messages');
+                                        setIsNotifOpen(false);
+                                      }}>
+                                        <span className="material-symbols-outlined" style={{fontSize: '16px', marginRight: '4px', verticalAlign: 'middle'}}>chat</span>
+                                        Go to Chat
+                                      </button>
+                                   </div>
+                                )}
                               </div>
                            </div>
                         ))}
@@ -193,7 +225,7 @@ export default function TopNavBar({ user, onLogout }) {
           <div className="avatar-container" ref={avatarRef}>
             <div className="avatar-wrapper" onClick={() => setIsAvatarDropdownOpen(!isDropdownOpen)}>
               <img 
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuDgWrZSjE_nw-44Z5NUEFGQCjg37QGZHLYH7XwxNjn27fEa_z7YB8mLRTaeTnTNeED7qvZixATqxIpOLFY-dAtDZPkTCIqlvU-RL0RDzJbeik_Eqp8RoJqwkOJUot2bqGmFUxNxufMx8D3PxAz1ii6_9BK-Om0WtGgLL1ONOTHNkr6nMvp7-8FtXWkMePCuk5-8JJpk43r3TZ_UrfyLGMIVEmdZrv-vQIGE_Zp19FstPByetcLnGQoh7Wl7lRfAvgFbGmWXciuo0Q" 
+                src={user?.profilePhoto || "https://ui-avatars.com/api/?name=" + (user?.name || "User")} 
                 alt="User avatar" 
                 className="avatar-img"
               />

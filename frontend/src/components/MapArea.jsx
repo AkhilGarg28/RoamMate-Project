@@ -169,10 +169,10 @@ function MapArea({ trips, onSelectTrip, searchedLocation, userLocation }) {
                         background: 'linear-gradient(135deg, #3b82f6 0%, #6366f1 100%)',
                         color: 'white', border: 'none', padding: '8px 16px',
                         borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer',
-                        width: '100%'
+                        width: '100%', marginTop: '5px'
                       }}
                     >
-                      Join Trip
+                      View Details
                     </button>
                   </div>
                 </Popup>

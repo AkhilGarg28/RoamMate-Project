@@ -17,6 +17,19 @@ router.get('/', verifyToken, async (req, res) => {
   }
 });
 
+// POST mark all as read
+router.post('/mark-all-read', verifyToken, async (req, res) => {
+  try {
+    await Notification.updateMany(
+      { userId: req.user.id, isRead: false },
+      { $set: { isRead: true } }
+    );
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // POST mark as read
 router.post('/:id/read', verifyToken, async (req, res) => {
   try {
@@ -34,6 +47,15 @@ router.post('/:id/read', verifyToken, async (req, res) => {
 // DELETE a notification (e.g. Reject Request)
 router.delete('/:id', verifyToken, async (req, res) => {
   try {
+    const notif = await Notification.findById(req.params.id);
+    if (notif && notif.type === 'join_request' && notif.tripId) {
+      const Trip = require('../models/Trip');
+      const trip = await Trip.findById(notif.tripId);
+      if (trip) {
+        trip.pendingRequests = trip.pendingRequests.filter(r => r.userId.toString() !== notif.senderId.toString());
+        await trip.save();
+      }
+    }
     await Notification.findByIdAndDelete(req.params.id);
     res.json({ success: true });
   } catch (err) {
@@ -52,6 +74,7 @@ router.post('/:id/accept', verifyToken, async (req, res) => {
      
      if (trip && !trip.acceptedMembers.includes(notif.senderId)) {
         trip.acceptedMembers.push(notif.senderId);
+        trip.pendingRequests = trip.pendingRequests.filter(r => r.userId.toString() !== notif.senderId.toString());
         await trip.save();
      }
      

@@ -11,6 +11,7 @@ const authRoutes = require('./routes/auth');
 const tripRoutes = require('./routes/trips');
 const userRoutes = require('./routes/users');
 const notificationRoutes = require('./routes/notifications');
+const messageRoutes = require('./routes/messages');
 const startCronJobs = require('./cron/tripCleanup');
 
 const app = express();
@@ -56,42 +57,63 @@ io.on('connection', (socket) => {
   socket.on('register_user', (userId) => {
     userSockets.set(userId, socket.id);
     console.log(`Registered user ${userId} to socket ${socket.id}`);
+    io.emit('online_users', Array.from(userSockets.keys()));
   });
 
-  // Client joins a trip chat room
-  socket.on('join_trip_chat', (tripId) => {
-    socket.join(tripId);
-    console.log(`Socket ${socket.id} joined trip chat ${tripId}`);
+  socket.on('get_online_users', () => {
+    socket.emit('online_users', Array.from(userSockets.keys()));
   });
 
-  // Client sends message to a trip chat room
-  socket.on('send_message', async (data) => {
-    // data: { tripId, senderId, content }
+  // Client joins a generic chat room
+  socket.on('joinRoom', (conversationId) => {
+    socket.join(conversationId);
+    console.log(`Socket ${socket.id} joined room ${conversationId}`);
+  });
+
+  // Client sends message to a generic chat room
+  socket.on('sendMessage', async (data) => {
+    // data: { conversationId, senderId, content, tripId }
     const Message = require('./models/Message');
     try {
-      if (data.tripId && data.senderId && data.content) {
+      if (data.conversationId && data.senderId && data.content) {
          const newMessage = new Message({
-           tripId: data.tripId,
+           conversationId: data.conversationId,
+           tripId: data.tripId || null,
            senderId: data.senderId,
            content: data.content
          });
          await newMessage.save();
          
-         // Broadcast to everyone in room, including sender so they can verify it was stored
-         io.to(data.tripId).emit('receive_message', newMessage);
+         const populatedMsg = await newMessage.populate('senderId', 'name username profilePhoto');
+         // Broadcast to everyone in room, including sender
+         io.to(data.conversationId).emit('receiveMessage', populatedMsg);
       }
     } catch (err) {
       console.error('Socket message error:', err);
     }
   });
 
+  // Typing indicators
+  socket.on('typing', ({ conversationId, username }) => {
+    socket.to(conversationId).emit('typing', { conversationId, username });
+  });
+
+  socket.on('stop_typing', ({ conversationId, username }) => {
+    socket.to(conversationId).emit('stop_typing', { conversationId, username });
+  });
+
   socket.on('disconnect', () => {
     console.log('User Disconnected', socket.id);
+    let disconnectedUser = null;
     for (let [key, value] of userSockets.entries()) {
       if (value === socket.id) {
+        disconnectedUser = key;
         userSockets.delete(key);
         break;
       }
+    }
+    if (disconnectedUser) {
+      io.emit('online_users', Array.from(userSockets.keys()));
     }
   });
 });
@@ -101,6 +123,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/trips', tripRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/messages', messageRoutes);
  
 // Database Connection
 const PORT = process.env.PORT || 5000;

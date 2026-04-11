@@ -4,6 +4,9 @@ const messageSchema = new mongoose.Schema({
   tripId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Trip',
+  },
+  conversationId: {
+    type: String,
     required: true,
   },
   senderId: {

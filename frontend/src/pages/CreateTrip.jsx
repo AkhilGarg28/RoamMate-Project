@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import { motion, AnimatePresence } from 'framer-motion';
+import toast from 'react-hot-toast';
 import 'leaflet/dist/leaflet.css';
 import './CreateTrip.css';
 
@@ -104,27 +105,28 @@ export default function CreateTrip({ user }) {
   useEffect(() => {
     const draft = localStorage.getItem('roammate_trip_draft');
     if (draft) {
-      if (window.confirm("You have an unfinished trip plan. Do you want to continue it?")) {
-         const parsed = JSON.parse(draft);
-         setFormData(parsed.formData || formData);
-         if (parsed.position) {
-            setPosition(parsed.position);
-            setTempPosition(parsed.position); 
-         }
-         if (parsed.imagePreview) setImagePreview(parsed.imagePreview);
-      } else {
-         localStorage.removeItem('roammate_trip_draft');
+      try {
+        const parsed = JSON.parse(draft);
+        setFormData(parsed.formData || formData);
+        if (parsed.position) {
+          setPosition(parsed.position);
+          setTempPosition(parsed.position); 
+        }
+        if (parsed.imagePreview) setImagePreview(parsed.imagePreview);
+      } catch(e) {
+        // ignore
       }
     }
-    setDraftLoaded(true);
   }, []);
 
-  // Save to LocalStorage Draft real-time
-  useEffect(() => {
-    if (draftLoaded) {
+  const handleSaveDraft = () => {
+    try {
       localStorage.setItem('roammate_trip_draft', JSON.stringify({ formData, position, imagePreview }));
+      toast.success("Draft saved successfully");
+    } catch(err) {
+      toast.error("Failed to save draft. Try again.");
     }
-  }, [formData, position, imagePreview, draftLoaded]);
+  };
 
   // Autocomplete Location Handlers with Debounce
   const handleMapSearch = (e) => {
@@ -173,7 +175,7 @@ export default function CreateTrip({ user }) {
         setFormData(prev => ({...prev, locationName: tempLocationName}));
         setIsMapModalOpen(false);
      } else {
-        alert("Please drop a pin or select a location first!");
+        toast.error("Please drop a pin or select a location first!");
      }
   };
 
@@ -213,10 +215,24 @@ export default function CreateTrip({ user }) {
         finalImageUrl = res.data.url;
       }
       
-      const payload = { ...formData, imageUrl: finalImageUrl, coordinates: position };
+      const payload = { 
+        ...formData, 
+        membersCount: Number(formData.membersCount),
+        budget: Number(formData.budget),
+        imageUrl: finalImageUrl, 
+        coordinates: {
+          lat: position?.lat,
+          lng: position?.lng
+        }
+      };
+      
+      console.log("Trip Data:", payload);
       
       await axios.post(API_URL, payload, {
-        headers: { Authorization: `Bearer ${token}` }
+        headers: { 
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json"
+        }
       });
       
       // Clear persistence cache once truly saved
@@ -224,7 +240,7 @@ export default function CreateTrip({ user }) {
       navigate('/');
     } catch (err) {
       console.error(err);
-      setErrorMsg('Critical failure while publishing. Review fields or connection.');
+      setErrorMsg(err.response?.data?.message || err.response?.data?.error || err.message || 'Something went wrong');
     } finally {
       setLoading(false);
     }
@@ -407,7 +423,7 @@ export default function CreateTrip({ user }) {
                    <input 
                      type="number" min="1" max="25"
                      value={formData.membersCount}
-                     onChange={e => setFormData({...formData, membersCount: parseInt(e.target.value) || 1})}
+                     onChange={e => setFormData({...formData, membersCount: e.target.value === '' ? '' : parseInt(e.target.value, 10)})}
                      required 
                    />
                  </div>
@@ -419,9 +435,13 @@ export default function CreateTrip({ user }) {
                    <span className="material-symbols-outlined input-icon" style={{fontFamily:'sans-serif', fontStyle:'normal', fontWeight: '600'}}>₹</span>
                    <input 
                      type="number" min="0" step="500"
-                     value={formData.budget}
-                     placeholder="0"
-                     onChange={e => setFormData({...formData, budget: parseInt(e.target.value) || 0})}
+                     value={formData.budget === 0 ? '' : formData.budget}
+                     placeholder="e.g. 5000"
+                     onChange={e => {
+                       const raw = e.target.value;
+                       const numOnly = raw.replace(/^0+(?=\d)/, ''); // Strip leading zeros
+                       setFormData({...formData, budget: numOnly === '' ? '' : Number(numOnly)});
+                     }}
                    />
                  </div>
                </div>
@@ -462,10 +482,15 @@ export default function CreateTrip({ user }) {
             </div>
 
             <div className="form-actions">
-              <button type="button" className="btn-cancel" onClick={() => { if(window.confirm("Erase all data globally?")) { localStorage.removeItem('roammate_trip_draft'); window.location.reload(); }}}>
-                <span className="material-symbols-outlined">delete</span>
-                Delete Draft
-              </button>
+              <div style={{ display: 'flex', gap: '8px' }}>
+                 <button type="button" className="btn-cancel" onClick={() => { localStorage.removeItem('roammate_trip_draft'); window.location.reload(); }}>
+                   <span className="material-symbols-outlined">delete</span>
+                   Clear
+                 </button>
+                 <button type="button" className="btn-cancel" onClick={handleSaveDraft} style={{ border: '1px solid #E2E8F0', background: 'transparent' }}>
+                   Save Draft
+                 </button>
+              </div>
               <button type="submit" className="btn-publish primary-gradient" disabled={loading}>
                 {loading ? (
                   <>
@@ -523,7 +548,7 @@ export default function CreateTrip({ user }) {
                 </p>
                 
                 <div className="preview-host">
-                  <img src={user?.photoUrl || `https://ui-avatars.com/api/?name=${user?.name || 'You'}`} alt="host" className="host-avatar" />
+                  <img src={user?.profilePhoto || `https://ui-avatars.com/api/?name=${user?.name || 'You'}`} alt="host" className="host-avatar" />
                   <div className="host-details">
                      <span className="host-name">{user?.name || 'You'} {user?.isVerified && <span title="Verified" className="verified-badge">✔️</span>}</span>
                      <span className="host-username">@{user?.username || 'user'}</span>
