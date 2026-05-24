@@ -10,8 +10,8 @@ export default function BottomNavBar() {
         to="/" 
         className={`bottom-nav-item ${location.pathname === '/' ? 'active' : ''}`}
       >
-        <span className="material-symbols-outlined nav-icon">explore</span>
-        <span className="nav-label">Explore</span>
+        <span className="material-symbols-outlined nav-icon">home</span>
+        <span className="nav-label">Home</span>
       </Link>
       
       <Link 
@@ -23,16 +23,24 @@ export default function BottomNavBar() {
       </Link>
       
       <Link 
+        to="/dashboard" 
+        className={`bottom-nav-item ${location.pathname === '/dashboard' ? 'active' : ''}`}
+      >
+        <span className="material-symbols-outlined nav-icon" style={{ fontVariationSettings: location.pathname === '/dashboard' ? "'FILL' 1" : "'FILL' 0" }}>flight_takeoff</span>
+        <span className="nav-label">Trips</span>
+      </Link>
+      
+      <Link 
         to="/messages" 
         className={`bottom-nav-item ${location.pathname === '/messages' ? 'active' : ''}`}
       >
         <span className="material-symbols-outlined nav-icon" style={{ fontVariationSettings: location.pathname === '/messages' ? "'FILL' 1" : "'FILL' 0" }}>chat</span>
-        <span className="nav-label">Messages</span>
+        <span className="nav-label">Chat</span>
       </Link>
       
       <Link 
-        to="/profile" 
-        className={`bottom-nav-item ${location.pathname === '/profile' ? 'active' : ''}`}
+        to="/edit-profile" 
+        className={`bottom-nav-item ${location.pathname === '/edit-profile' ? 'active' : ''}`}
       >
         <span className="material-symbols-outlined nav-icon">account_circle</span>
         <span className="nav-label">Profile</span>

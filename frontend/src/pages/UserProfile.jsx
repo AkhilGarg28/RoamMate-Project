@@ -11,10 +11,13 @@ export default function UserProfile({ user, onLogout }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const [profile, setProfile] = useState(null);
+  const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [activeTab, setActiveTab] = useState('authored');
   const [authoredTrips, setAuthoredTrips] = useState([]);
   const [pendingTrips, setPendingTrips] = useState([]);
   const [joinedTrips, setJoinedTrips] = useState([]);
+  const [pastTrips, setPastTrips] = useState([]);
+  const [savedTripsList, setSavedTripsList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isFollowing, setIsFollowing] = useState(false);
   const [followProcessing, setFollowProcessing] = useState(false);
@@ -32,20 +35,30 @@ export default function UserProfile({ user, onLogout }) {
       const tripsRes = await axios.get('http://localhost:5000/api/trips');
       const allTrips = tripsRes.data;
       
-      setAuthoredTrips(allTrips.filter(t => t.createdBy?._id === id || t.createdBy === id));
+      setAuthoredTrips(allTrips.filter(t => (t.createdBy?._id === id || t.createdBy === id) && t.status !== 'completed'));
       
       setPendingTrips(allTrips.filter(t => 
-        t.pendingRequests?.some(r => r.userId?._id === id || r.userId === id || r === id)
+        t.pendingRequests?.some(r => r.userId?._id === id || r.userId === id || r === id) && t.status !== 'completed'
       ));
       
       setJoinedTrips(allTrips.filter(t => 
-        t.acceptedMembers?.some(m => m._id === id || m === id)
+        t.acceptedMembers?.some(m => m._id === id || m === id) && t.status !== 'completed'
+      ));
+
+      setPastTrips(allTrips.filter(t => 
+        t.status === 'completed' && 
+        (t.createdBy?._id === id || t.createdBy === id || t.acceptedMembers?.some(m => m._id === id || m === id))
       ));
       
       if (user) {
          // Check if current user is following this profile
          const followingIds = res.data.followers.map(f => f._id || f);
          setIsFollowing(followingIds.includes(user.id));
+
+         // If looking at our own profile, load our populated savedTrips
+         if (user.id === id && res.data.savedTrips) {
+           setSavedTripsList(res.data.savedTrips);
+         }
       }
       setLoading(false);
     } catch (err) {
@@ -76,6 +89,62 @@ export default function UserProfile({ user, onLogout }) {
     }
   };
 
+  const handleReportUser = async () => {
+    if (!user) return alert("Log in to report users.");
+    if (!window.confirm("Are you sure you want to report this user to moderation?")) return;
+    try {
+      const token = localStorage.getItem('roammate_token');
+      await axios.post(`${API_USERS}/${id}/report`, { reason: 'Inappropriate content' }, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      alert('User reported. Our Trust & Safety team will review the account.');
+    } catch (err) {
+      console.error(err);
+      alert('Failed to report user.');
+    }
+  };
+
+  const handleBlockUser = async () => {
+    if (!user) return alert("Log in to block users.");
+    if (!window.confirm("Are you sure you want to block this user?")) return;
+    try {
+      const token = localStorage.getItem('roammate_token');
+      await axios.post(`${API_USERS}/${id}/block`, {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      alert('User blocked.');
+      navigate('/discover');
+    } catch (err) {
+      console.error(err);
+      alert('Failed to block user.');
+    }
+  };
+
+  const handleGoPro = async () => {
+    try {
+      setIsProcessingPayment(true);
+      const token = localStorage.getItem('roammate_token');
+      const res = await axios.post(`http://localhost:5000/api/payments/checkout-session`, {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.data.url) {
+        // Mock success redirect
+        alert("Redirecting to Stripe Sandbox... (Mocking successful upgrade)");
+        setProfile(prev => ({ ...prev, isPro: true }));
+        // Just for demo, update localStorage user data visually if needed
+        let localUser = JSON.parse(localStorage.getItem('roammate_user'));
+        if (localUser) {
+          localUser.isPro = true;
+          localStorage.setItem('roammate_user', JSON.stringify(localUser));
+        }
+      }
+    } catch (err) {
+      toast.error('Failed to initiate checkout');
+    } finally {
+      setIsProcessingPayment(false);
+    }
+  };
+
   if (loading) return <div style={{padding:'2rem', color:'white'}}>Loading profile...</div>;
   if (!profile) return <div style={{padding:'2rem', color:'white'}}>User not found.</div>;
 
@@ -97,6 +166,8 @@ export default function UserProfile({ user, onLogout }) {
     if (activeTab === 'authored') return authoredTrips;
     if (activeTab === 'pending') return pendingTrips;
     if (activeTab === 'joined') return joinedTrips;
+    if (activeTab === 'past') return pastTrips;
+    if (activeTab === 'saved') return savedTripsList;
     return [];
   };
 
@@ -104,6 +175,8 @@ export default function UserProfile({ user, onLogout }) {
     if (activeTab === 'authored') return 'Authored Adventures';
     if (activeTab === 'pending') return 'Pending Requests';
     if (activeTab === 'joined') return 'Joined Adventures';
+    if (activeTab === 'past') return 'Past Memories & Trips';
+    if (activeTab === 'saved') return 'Wishlist & Saved Trips';
     return '';
   };
 
@@ -141,6 +214,7 @@ export default function UserProfile({ user, onLogout }) {
                  <h2 className="card-name">
                    {profile.name || profile.username}
                    {profile.isVerified && <span className="v-badge" title="Verified Traveler">✔️</span>}
+                   {profile.isPro && <span className="pro-badge" style={{background: 'linear-gradient(135deg, #F59E0B, #EF4444)', color: 'white', fontSize: '0.6rem', padding: '0.1rem 0.4rem', borderRadius: '4px', verticalAlign: 'middle', marginLeft: '0.5rem', textTransform: 'uppercase', letterSpacing: '1px'}}>PRO</span>}
                  </h2>
                  <p className="card-username">@{profile.username}</p>
                  
@@ -153,13 +227,34 @@ export default function UserProfile({ user, onLogout }) {
                     </div>
                  </div>
 
+                 {profile.reviewCount > 0 && (
+                   <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem', marginBottom: '1.5rem', color: '#F59E0B' }}>
+                      <span className="material-symbols-outlined" style={{fontVariationSettings: '"FILL" 1'}}>star</span>
+                      <span style={{ fontWeight: 'bold', fontSize: '1.1rem' }}>{profile.avgRating}</span>
+                      <span style={{ color: '#94A3B8' }}>({profile.reviewCount} reviews)</span>
+                   </div>
+                 )}
+
                  <p className="card-bio">{profile.bio || "This traveler hasn't written a bio yet."}</p>
                  
+                 {user && user.id === id && !profile.isPro && (
+                    <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1.5rem' }}>
+                       <button 
+                         onClick={handleGoPro}
+                         disabled={isProcessingPayment}
+                         style={{ background: 'linear-gradient(135deg, #F59E0B, #EF4444)', border: 'none', padding: '0.65rem 1.5rem', color: '#fff', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '0.5rem', boxShadow: '0 4px 15px rgba(245, 158, 11, 0.4)' }}
+                       >
+                         <span className="material-symbols-outlined">workspace_premium</span>
+                         {isProcessingPayment ? 'Processing...' : 'Upgrade to PRO'}
+                       </button>
+                    </div>
+                 )}
+
                  {user && user.id !== id && (
-                    <div style={{ display: 'flex', gap: '1rem', marginBottom: '2rem' }}>
+                    <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '2rem', flexWrap: 'wrap', justifyContent: 'center' }}>
                        <button 
                          className={`preview-action-btn ${isFollowing ? '' : 'primary'}`}
-                         style={{ opacity: 1, background: isFollowing ? '#1E293B' : 'linear-gradient(135deg, #3B82F6, #8B5CF6)', color: '#fff' }}
+                         style={{ opacity: 1, background: isFollowing ? '#1E293B' : 'linear-gradient(135deg, #3B82F6, #8B5CF6)', color: '#fff', flex: 1 }}
                          onClick={handleFollowToggle}
                          disabled={followProcessing}
                        >
@@ -167,10 +262,26 @@ export default function UserProfile({ user, onLogout }) {
                        </button>
                        <button 
                          className="preview-action-btn"
-                         style={{ opacity: 1, background: '#1E293B', color: '#fff', border: '1px solid #334155' }}
+                         style={{ opacity: 1, background: '#1E293B', color: '#fff', border: '1px solid #334155', flex: 1 }}
                          onClick={() => navigate('/messages')}
                        >
                          Message
+                       </button>
+                       <button 
+                         className="preview-action-btn"
+                         style={{ opacity: 1, background: 'transparent', color: '#EF4444', border: '1px solid rgba(239, 68, 68, 0.3)', padding: '0.5rem', borderRadius: '0.5rem' }}
+                         onClick={handleReportUser}
+                         title="Report User"
+                       >
+                         <span className="material-symbols-outlined" style={{fontSize: '1.25rem'}}>flag</span>
+                       </button>
+                       <button 
+                         className="preview-action-btn"
+                         style={{ opacity: 1, background: 'transparent', color: '#EF4444', border: '1px solid rgba(239, 68, 68, 0.3)', padding: '0.5rem', borderRadius: '0.5rem' }}
+                         onClick={handleBlockUser}
+                         title="Block User"
+                       >
+                         <span className="material-symbols-outlined" style={{fontSize: '1.25rem'}}>block</span>
                        </button>
                     </div>
                  )}
@@ -245,6 +356,16 @@ export default function UserProfile({ user, onLogout }) {
                     onClick={() => setActiveTab('joined')}
                     style={{ background: 'none', border: 'none', color: activeTab === 'joined' ? '#3B82F6' : '#94A3B8', fontWeight: activeTab === 'joined' ? 'bold' : 'normal', padding: '0.5rem', cursor: 'pointer', borderBottom: activeTab === 'joined' ? '2px solid #3B82F6' : 'none' }}>
                     Joined ({joinedTrips.length})
+                  </button>
+                  <button 
+                    onClick={() => setActiveTab('past')}
+                    style={{ background: 'none', border: 'none', color: activeTab === 'past' ? '#3B82F6' : '#94A3B8', fontWeight: activeTab === 'past' ? 'bold' : 'normal', padding: '0.5rem', cursor: 'pointer', borderBottom: activeTab === 'past' ? '2px solid #3B82F6' : 'none' }}>
+                    Past Trips ({pastTrips.length})
+                  </button>
+                  <button 
+                    onClick={() => setActiveTab('saved')}
+                    style={{ background: 'none', border: 'none', color: activeTab === 'saved' ? '#3B82F6' : '#94A3B8', fontWeight: activeTab === 'saved' ? 'bold' : 'normal', padding: '0.5rem', cursor: 'pointer', borderBottom: activeTab === 'saved' ? '2px solid #3B82F6' : 'none', whiteSpace: 'nowrap' }}>
+                    Saved ({savedTripsList.length})
                   </button>
                 </>
               )}

@@ -4,6 +4,17 @@ const UserContext = createContext();
 
 export const useUser = () => useContext(UserContext);
 
+// Decode JWT payload without verifying signature (client-side check only)
+const isTokenExpired = (token) => {
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    // exp is in seconds; Date.now() is in ms
+    return payload.exp * 1000 < Date.now();
+  } catch {
+    return true; // Treat malformed tokens as expired
+  }
+};
+
 export const UserProvider = ({ children }) => {
   const [user, setUser] = useState(null);
 
@@ -12,6 +23,12 @@ export const UserProvider = ({ children }) => {
     const token = localStorage.getItem('roammate_token');
     const storedUser = localStorage.getItem('roammate_user');
     if (token && storedUser) {
+      // Clear session if token is already expired
+      if (isTokenExpired(token)) {
+        localStorage.removeItem('roammate_token');
+        localStorage.removeItem('roammate_user');
+        return;
+      }
       try {
         setUser(JSON.parse(storedUser));
       } catch (e) {

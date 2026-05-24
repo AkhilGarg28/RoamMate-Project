@@ -3,6 +3,7 @@ import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import TopNavBar from '../components/layout/TopNavBar';
 import { toast } from 'react-hot-toast';
+import ReviewModal from '../components/modals/ReviewModal';
 import './Dashboard.css';
 
 const API_DASHBOARD = 'http://localhost:5000/api/trips/dashboard/me';
@@ -12,6 +13,7 @@ export default function Dashboard({ user, onLogout }) {
   const [data, setData] = useState({ hosted: [], pendingSent: [], joined: [], incomingRequests: [] });
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('hosted');
+  const [selectedReviewTrip, setSelectedReviewTrip] = useState(null);
   const navigate = useNavigate();
 
   const fetchDashboard = async () => {
@@ -60,6 +62,21 @@ export default function Dashboard({ user, onLogout }) {
       fetchDashboard();
     } catch (err) {
       toast.error(`Failed to ${action} request.`);
+    }
+  };
+
+  const handleKeepChatting = async (tripId) => {
+    try {
+      const token = localStorage.getItem('roammate_token');
+      await axios.post(`http://localhost:5000/api/messages/prejoin`, 
+        { tripId }, 
+        {
+          headers: { Authorization: `Bearer ${token}` }
+        }
+      );
+      navigate('/messages');
+    } catch (err) {
+      toast.error('Failed to start chat.');
     }
   };
 
@@ -124,6 +141,7 @@ export default function Dashboard({ user, onLogout }) {
                           </div>
                         </div>
                         <div className="trip-actions">
+                          <button className="dash-btn primary" onClick={() => navigate(`/itinerary/${trip._id}`)}>Itinerary</button>
                           <button className="dash-btn danger" onClick={() => handleDeleteTrip(trip._id)}>Delete Trip</button>
                         </div>
                       </div>
@@ -145,6 +163,7 @@ export default function Dashboard({ user, onLogout }) {
                         <div className="req-btns">
                           <button className="dash-btn accept" onClick={() => handleRequest(req.tripId, req.requester?._id, 'accept')}>Accept</button>
                           <button className="dash-btn reject" onClick={() => handleRequest(req.tripId, req.requester?._id, 'reject')}>Reject</button>
+                          <button className="dash-btn primary" onClick={() => handleKeepChatting(req.tripId)}>Chat</button>
                         </div>
                       </div>
                     ))}
@@ -185,6 +204,10 @@ export default function Dashboard({ user, onLogout }) {
                           </div>
                         </div>
                         <div className="trip-actions">
+                          {trip.status === 'completed' && (
+                            <button className="dash-btn accept" onClick={() => setSelectedReviewTrip(trip)}>Leave a Review</button>
+                          )}
+                          <button className="dash-btn primary" onClick={() => navigate(`/itinerary/${trip._id}`)}>Itinerary</button>
                           <button className="dash-btn primary" onClick={() => navigate('/messages')}>Go to Chat</button>
                         </div>
                       </div>
@@ -196,6 +219,14 @@ export default function Dashboard({ user, onLogout }) {
           </div>
         </section>
       </main>
+
+      {selectedReviewTrip && (
+        <ReviewModal
+          trip={selectedReviewTrip}
+          targetUser={selectedReviewTrip.createdBy}
+          onClose={() => setSelectedReviewTrip(null)}
+        />
+      )}
     </div>
   );
 }

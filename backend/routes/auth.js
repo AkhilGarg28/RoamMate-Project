@@ -40,8 +40,17 @@ router.post('/signup', async (req, res) => {
     
     await newUser.save();
     
-    const token = jwt.sign({ id: newUser._id, username: newUser.username }, JWT_SECRET, { expiresIn: '1d' });
-    res.status(201).json({ message: 'User created successfully', token, user: { id: newUser._id, username: newUser.username } });
+    const userResponse = {
+      id: newUser._id,
+      username: newUser.username,
+      email: newUser.email,
+      profilePhoto: newUser.profilePhoto,
+      travelDNA: newUser.travelDNA,
+      interests: newUser.interests,
+      isPro: newUser.isPro
+    };
+    const token = jwt.sign({ id: newUser._id, username: newUser.username }, JWT_SECRET, { expiresIn: '7d' });
+    res.status(201).json({ message: 'User created successfully', token, user: userResponse });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -58,8 +67,21 @@ router.post('/login', async (req, res) => {
     const validPassword = await bcrypt.compare(password, user.password);
     if (!validPassword) return res.status(400).json({ error: 'Invalid credentials' });
 
-    const token = jwt.sign({ id: user._id, username: user.username }, JWT_SECRET, { expiresIn: '1d' });
-    res.status(200).json({ message: 'Logged in successfully', token, user: { id: user._id, username: user.username } });
+    if (user.flagged) {
+      return res.status(403).json({ error: 'Account suspended for violating terms.' });
+    }
+
+    const userResponse = {
+      id: user._id,
+      username: user.username,
+      email: user.email,
+      profilePhoto: user.profilePhoto,
+      travelDNA: user.travelDNA,
+      interests: user.interests,
+      isPro: user.isPro
+    };
+    const token = jwt.sign({ id: user._id, username: user.username }, JWT_SECRET, { expiresIn: '7d' });
+    res.status(200).json({ message: 'Logged in successfully', token, user: userResponse });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

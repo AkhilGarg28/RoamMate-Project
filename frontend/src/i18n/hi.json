@@ -1,0 +1,52 @@
+{
+  "common": {
+    "loading": "लोड हो रहा है...",
+    "error": "एक त्रुटि हुई",
+    "success": "सफलता!",
+    "cancel": "रद्द करें",
+    "save": "सहेजें",
+    "delete": "हटाएं",
+    "edit": "संपादित करें",
+    "submit": "जमा करें",
+    "search": "खोजें",
+    "filter": "फ़िल्टर",
+    "close": "बंद करें"
+  },
+  "nav": {
+    "home": "होम",
+    "discover": "खोजें",
+    "trips": "मेरी यात्राएं",
+    "experiences": "अनुभव",
+    "messages": "संदेश",
+    "profile": "प्रोफ़ाइल",
+    "logout": "लॉग आउट"
+  },
+  "auth": {
+    "login": "लॉग इन",
+    "signup": "साइन अप",
+    "email": "ईमेल",
+    "password": "पासवर्ड",
+    "forgotPassword": "पासवर्ड भूल गए?",
+    "noAccount": "खाता नहीं है?",
+    "hasAccount": "पहले से खाता है?"
+  },
+  "trips": {
+    "createTrip": "यात्रा बनाएं",
+    "myTrips": "मेरी यात्राएं",
+    "joinTrip": "यात्रा में शामिल हों",
+    "tripDetails": "यात्रा विवरण",
+    "destination": "गंतव्य",
+    "date": "तारीख",
+    "budget": "बजट",
+    "members": "सदस्य",
+    "description": "विवरण"
+  },
+  "profile": {
+    "editProfile": "प्रोफ़ाइल संपादित करें",
+    "settings": "सेटिंग्स",
+    "verification": "सत्यापन",
+    "subscription": "सदस्यता",
+    "travelPassport": "यात्रा पासपोर्ट",
+    "achievements": "उपलब्धियां"
+  }
+}

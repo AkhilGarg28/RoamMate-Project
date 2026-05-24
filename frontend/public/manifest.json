@@ -1,0 +1,36 @@
+{
+  "name": "RoamMate - Travel Companion Platform",
+  "short_name": "RoamMate",
+  "description": "Connect with travelers, plan trips, and explore the world together",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#667eea",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["travel", "social", "lifestyle"],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Discover Trips",
+      "short_name": "Discover",
+      "description": "Browse and discover new trips",
+      "url": "/discover",
+      "icons": [{ "src": "/favicon.svg", "sizes": "96x96" }]
+    },
+    {
+      "name": "My Trips",
+      "short_name": "Trips",
+      "description": "View your trips",
+      "url": "/dashboard",
+      "icons": [{ "src": "/favicon.svg", "sizes": "96x96" }]
+    }
+  ]
+}

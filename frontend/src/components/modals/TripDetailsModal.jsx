@@ -2,11 +2,31 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import axios from 'axios';
 import { toast } from 'react-hot-toast';
+import { useNavigate } from 'react-router-dom';
 import './TripDetailsModal.css';
 
 export default function TripDetailsModal({ trip, onClose }) {
   const [message, setMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [budgetConfidence, setBudgetConfidence] = useState(null);
+  const navigate = useNavigate();
+
+  React.useEffect(() => {
+    if (trip && trip._id) {
+      const fetchConfidence = async () => {
+        try {
+          const token = localStorage.getItem('roammate_token');
+          const res = await axios.get(`http://localhost:5000/api/trips/${trip._id}/budget-confidence`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          setBudgetConfidence(res.data);
+        } catch (err) {
+          console.error("Failed to load budget confidence", err);
+        }
+      };
+      fetchConfidence();
+    }
+  }, [trip]);
 
   if (!trip) return null;
 
@@ -33,6 +53,26 @@ export default function TripDetailsModal({ trip, onClose }) {
       onClose();
     } catch (err) {
       toast.error(err.response?.data?.error || err.message || 'Failed to send request');
+      console.error(err);
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleAskHost = async () => {
+    try {
+      setIsSubmitting(true);
+      const token = localStorage.getItem('roammate_token');
+      await axios.post(`http://localhost:5000/api/messages/prejoin`, 
+        { tripId: trip._id }, 
+        {
+          headers: { Authorization: `Bearer ${token}` }
+        }
+      );
+      toast.success('Chat started! Redirecting to messenger...');
+      onClose();
+      navigate('/messages');
+    } catch (err) {
+      toast.error(err.response?.data?.error || err.message || 'Failed to start chat');
       console.error(err);
     } finally {
       setIsSubmitting(false);
@@ -90,6 +130,18 @@ export default function TripDetailsModal({ trip, onClose }) {
             </div>
           </div>
 
+          {budgetConfidence && (
+            <div style={{background: 'rgba(59, 130, 246, 0.1)', border: '1px solid rgba(59, 130, 246, 0.3)', borderRadius: '8px', padding: '1rem', marginBottom: '1.5rem'}}>
+              <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem'}}>
+                <h4 style={{margin:0, display:'flex', alignItems:'center', gap:'0.5rem', color: 'var(--lp-primary)'}}>
+                  <span className="material-symbols-outlined">analytics</span> Smart Budget Confidence
+                </h4>
+                <b style={{color: budgetConfidence.confidence > 70 ? '#10B981' : '#F59E0B'}}>{budgetConfidence.confidence}%</b>
+              </div>
+              <p style={{margin:0, fontSize: '0.85rem', color: 'var(--lp-text-secondary)'}}>{budgetConfidence.suggestion}</p>
+            </div>
+          )}
+
           <div className="modal-description">
             <h3>The Game Plan</h3>
             <p>{trip.description || "No description provided."}</p>
@@ -104,13 +156,32 @@ export default function TripDetailsModal({ trip, onClose }) {
               onChange={(e) => setMessage(e.target.value)}
               rows="3"
             />
-            <button 
-              className="btn-send-request primary-gradient"
-              onClick={handleSendRequest}
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? 'Sending...' : 'Send Join Request'}
-            </button>
+            <div style={{display: 'flex', gap: '1rem'}}>
+              <button 
+                className="btn-send-request primary-gradient"
+                onClick={handleSendRequest}
+                disabled={isSubmitting}
+                style={{flex: 1}}
+              >
+                {isSubmitting ? 'Sending...' : 'Send Join Request'}
+              </button>
+              <button 
+                className="btn-ask-host"
+                onClick={handleAskHost}
+                disabled={isSubmitting}
+                style={{
+                  flex: 1, 
+                  background: 'transparent', 
+                  border: '1px solid var(--primary)', 
+                  color: 'var(--primary)', 
+                  borderRadius: 'var(--radius-md)', 
+                  fontWeight: 600,
+                  cursor: 'pointer'
+                }}
+              >
+                Ask Host
+              </button>
+            </div>
           </div>
         </div>
       </motion.div>

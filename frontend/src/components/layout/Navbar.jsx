@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTheme } from '../../context/ThemeContext';
 import './Navbar.css';
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
-  const [theme, setTheme] = useState(() => localStorage.getItem('roammate_theme') || 'system');
+  const { resolvedTheme, setTheme } = useTheme();
   const navigate = useNavigate();
 
   // Handle Scroll transparency
@@ -12,33 +13,12 @@ export default function Navbar() {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50);
     };
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Handle Theme Logic
-  useEffect(() => {
-    localStorage.setItem('roammate_theme', theme);
-    const applyTheme = () => {
-      if (theme === 'system') {
-        const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-      } else {
-        document.documentElement.setAttribute('data-theme', theme);
-      }
-    };
-
-    applyTheme(); // apply immediately
-
-    const mql = window.matchMedia('(prefers-color-scheme: dark)');
-    mql.addEventListener('change', applyTheme);
-    return () => mql.removeEventListener('change', applyTheme);
-  }, [theme]);
-
-  const cycleTheme = () => {
-    if (theme === 'system') setTheme('light');
-    else if (theme === 'light') setTheme('dark');
-    else setTheme('system');
+  const toggleTheme = () => {
+    setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
   };
 
   return (
@@ -50,17 +30,32 @@ export default function Navbar() {
         {/* Right Side Controls */}
         <div className="lp-nav-actions">
           
-          {/* Theme Switcher */}
-          <button 
-            className="lp-theme-toggle" 
-            onClick={cycleTheme} 
-            aria-label="Toggle Theme"
-            title={`Theme: ${theme}`}
+          {/* Theme Switcher Toggle */}
+          <div 
+            className={`lp-theme-switch ${resolvedTheme === 'dark' ? 'is-dark' : 'is-light'}`}
+            onClick={toggleTheme}
+            role="checkbox"
+            aria-checked={resolvedTheme === 'dark'}
+            tabIndex={0}
+            aria-label="Toggle Theme Switch"
+            title={`Switch to ${resolvedTheme === 'dark' ? 'Light Mode' : 'Dark Mode'}`}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleTheme();
+              }
+            }}
           >
-            {theme === 'system' && <span className="material-symbols-outlined">brightness_medium</span>}
-            {theme === 'light' && <span className="material-symbols-outlined">light_mode</span>}
-            {theme === 'dark' && <span className="material-symbols-outlined">dark_mode</span>}
-          </button>
+            <div className="lp-theme-switch-track">
+              <span className="material-symbols-outlined icon-sun">light_mode</span>
+              <span className="material-symbols-outlined icon-moon">dark_mode</span>
+            </div>
+            <div className="lp-theme-switch-thumb">
+              <span className="material-symbols-outlined">
+                {resolvedTheme === 'dark' ? 'dark_mode' : 'light_mode'}
+              </span>
+            </div>
+          </div>
 
           {/* Auth Routing Buttons */}
           <Link to="/login" className="lp-btn-login">Log In</Link>

@@ -57,8 +57,24 @@
   --lp-text: #0f172a;
   --lp-text-secondary: #64748b;
   --lp-border: #e2e8f0;
-  --lp-primary: #3b82f6;
   --lp-primary-dim: rgba(59, 130, 246, 0.1);
+
+  /* Z-Index Management System
+   * --z-map: 1          - Map layers (lowest)
+   * --z-base: 10        - Base content layer
+   * --z-navbar: 1000    - Navigation bars (top and bottom)
+   * --z-dropdown: 1500  - Dropdown menus and popovers
+   * --z-modal: 2000     - Modal dialogs and overlays
+   * --z-overlay: 2500   - Full-screen overlays
+   * --z-max: 9999       - Highest priority (chat widget, notifications)
+   */
+  --z-map: 1;
+  --z-base: 10;
+  --z-dropdown: 1500;
+  --z-navbar: 1000;
+  --z-modal: 2000;
+  --z-overlay: 2500;
+  --z-max: 9999;
 }
 
 [data-theme='dark'] {
@@ -133,6 +149,7 @@ input, textarea, select {
 
 .main-content {
   flex: 1;
+  padding-top: 80px; /* Accounts for global fixed navbars to prevent overlaps */
 }
 
 /* Hidden scrollbar util */
@@ -150,7 +167,39 @@ input, textarea, select {
 }
 
 .glass-panel {
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+  background: rgba(255, 255, 255, 0.9); /* Increased opacity for better readability */
+  backdrop-filter: blur(8px); /* Reduced blur for better readability */
+  -webkit-backdrop-filter: blur(8px);
+  text-shadow: 0 1px 2px rgba(0,0,0,0.1); /* Text shadow for better readability */
+}
+
+[data-theme='dark'] .glass-panel {
+  background: rgba(15, 23, 42, 0.9); /* Increased opacity for better readability */
+}
+
+/* Mobile Touch Target Optimization */
+@media (max-width: 768px) {
+  button, 
+  .icon-btn, 
+  .bottom-nav-item, 
+  .drawer-link,
+  .nav-link {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+  
+  .bottom-nav-item {
+    justify-content: center;
+  }
+  
+  .icon-btn {
+    min-width: 44px;
+    justify-content: center;
+  }
+  
+  .icon-btn {
+    min-width: 44px;
+    justify-content: center;
+  }
 }

@@ -16,7 +16,14 @@ const messageSchema = new mongoose.Schema({
   },
   content: {
     type: String,
-    required: true,
+    required: function() {
+      // Content is required if there is no media URL
+      return !this.mediaUrl;
+    }
+  },
+  mediaUrl: {
+    type: String,
+    default: null
   }
 }, { timestamps: true });
 

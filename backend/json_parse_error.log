@@ -1,0 +1,5 @@
+{
+  "error": "Unexpected token 'I', \"I'm sorry,\"... is not valid JSON",
+  "rawResponse": "I'm sorry, my AI services are currently unavailable due to API quota limits. Please try again later.",
+  "cleanedResponse": "I'm sorry, my AI services are currently unavailable due to API quota limits. Please try again later."
+}

@@ -18,12 +18,17 @@ const storage = multer.diskStorage({
     cb(null, Date.now() + path.extname(file.originalname));
   }
 });
-const upload = multer({ storage });
+const upload = multer({ 
+  storage,
+  limits: { fileSize: 20 * 1024 * 1024 } // 20MB
+});
 
 // GET Profile
 router.get('/profile', verifyToken, async (req, res) => {
   try {
-    const user = await User.findById(req.user.id).select('-password');
+    const user = await User.findById(req.user.id)
+      .select('-password')
+      .populate('savedTrips');
     if (!user) return res.status(404).json({ error: 'User not found' });
     res.json(user);
   } catch (error) {
@@ -116,6 +121,56 @@ router.post('/:id/follow', verifyToken, async (req, res) => {
     await targetUser.save();
 
     res.json({ success: true, isFollowing: !isFollowing });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST Report User (F-04)
+router.post('/:id/report', verifyToken, async (req, res) => {
+  try {
+    const targetUserId = req.params.id;
+    const { reason } = req.body;
+    
+    // In a real app, save to an Admin Report collection.
+    // For now we'll increment a report count or just flag them.
+    const targetUser = await User.findById(targetUserId);
+    if (!targetUser) return res.status(404).json({ error: "User not found" });
+
+    // Flag immediately if reported (or maybe after X reports)
+    targetUser.flagged = true;
+    await targetUser.save();
+
+    res.json({ success: true, message: "User reported successfully. Our team will review this." });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST Block User (F-04)
+router.post('/:id/block', verifyToken, async (req, res) => {
+  try {
+    const targetUserId = req.params.id;
+    const currentUserId = req.user.id;
+    
+    if (targetUserId === currentUserId) return res.status(400).json({ error: "Cannot block yourself" });
+
+    const currentUser = await User.findById(currentUserId);
+    if (!currentUser.blockedUsers.includes(targetUserId)) {
+      currentUser.blockedUsers.push(targetUserId);
+      
+      // Also automatically unfollow if following
+      currentUser.following.pull(targetUserId);
+      const targetUser = await User.findById(targetUserId);
+      if (targetUser) {
+        targetUser.followers.pull(currentUserId);
+        await targetUser.save();
+      }
+      
+      await currentUser.save();
+    }
+
+    res.json({ success: true, message: "User blocked successfully." });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

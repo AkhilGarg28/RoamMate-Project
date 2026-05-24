@@ -1,0 +1,359 @@
+.quiz-page,
+.quiz-result-page {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 3rem 2rem;
+}
+
+.quiz-loading {
+  text-align: center;
+  padding: 3rem;
+  color: var(--text-primary);
+}
+
+.quiz-header,
+.result-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.result-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.result-header .material-symbols-outlined {
+  font-size: 80px;
+  color: var(--primary-color);
+}
+
+.quiz-header h1,
+.result-header h1 {
+  margin: 0 0 0.5rem 0;
+  font-size: 2.5rem;
+  color: var(--text-primary);
+}
+
+.quiz-header p {
+  margin: 0;
+  font-size: 1.125rem;
+  color: var(--text-secondary);
+}
+
+.quiz-progress {
+  margin-bottom: 2rem;
+}
+
+.progress-bar {
+  height: 8px;
+  background: var(--border-color);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 0.5rem;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.progress-text {
+  display: block;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.quiz-card,
+.result-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 2.5rem;
+}
+
+.quiz-card h2 {
+  margin: 0 0 2rem 0;
+  font-size: 1.5rem;
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.option-btn {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: var(--hover-bg);
+  border: 2px solid var(--border-color);
+  border-radius: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.option-btn:hover {
+  border-color: var(--primary-color);
+  background: var(--accent-bg);
+}
+
+.option-btn.selected {
+  border-color: var(--primary-color);
+  background: var(--accent-bg);
+}
+
+.option-radio {
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--border-color);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.option-btn.selected .option-radio {
+  border-color: var(--primary-color);
+  background: var(--primary-color);
+  color: white;
+}
+
+.option-radio .material-symbols-outlined {
+  font-size: 16px;
+}
+
+.option-label {
+  flex: 1;
+  color: var(--text-primary);
+  font-size: 1rem;
+}
+
+.quiz-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-done {
+  padding: 0.875rem 2rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--hover-bg);
+}
+
+.btn-secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dna-type {
+  text-align: center;
+  padding: 2rem;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-radius: 12px;
+  margin-bottom: 2rem;
+}
+
+.dna-type h2 {
+  margin: 0 0 1rem 0;
+  font-size: 2.5rem;
+}
+
+.dna-type p {
+  margin: 0;
+  font-size: 1.125rem;
+  opacity: 0.95;
+}
+
+.result-section {
+  margin-bottom: 2rem;
+}
+
+.result-section h3 {
+  margin: 0 0 1rem 0;
+  color: var(--text-primary);
+}
+
+.traits-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.trait-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1rem;
+  background: var(--accent-bg);
+  color: var(--accent-color);
+  border-radius: 20px;
+  font-weight: 500;
+}
+
+.trait-badge .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.destinations-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.destination-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: var(--hover-bg);
+  border-radius: 8px;
+  color: var(--text-primary);
+}
+
+.destination-item .material-symbols-outlined {
+  color: var(--primary-color);
+  font-size: 24px;
+}
+
+.tips-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.tips-list li {
+  padding: 1rem;
+  background: var(--hover-bg);
+  border-left: 4px solid var(--primary-color);
+  border-radius: 4px;
+  margin-bottom: 0.75rem;
+  color: var(--text-primary);
+}
+
+.btn-done {
+  width: 100%;
+  margin-top: 1rem;
+  background: var(--primary-color);
+  color: white;
+  border: none;
+}
+
+.btn-done:hover {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+}
+
+/* Dark Theme Overrides for Better Visibility */
+[data-theme='dark'] .quiz-card,
+[data-theme='dark'] .result-card {
+  color: #F8FAFC;
+  background: #1E293B;
+  border-color: #334155;
+}
+
+[data-theme='dark'] .quiz-header h1,
+[data-theme='dark'] .result-header h1,
+[data-theme='dark'] .quiz-card h2,
+[data-theme='dark'] .result-section h3 {
+  color: #F8FAFC;
+}
+
+[data-theme='dark'] .quiz-header p,
+[data-theme='dark'] .progress-text {
+  color: #E2E8F0; 
+  opacity: 1;
+}
+
+[data-theme='dark'] .quiz-loading {
+  color: #F8FAFC;
+}
+
+[data-theme='dark'] .option-btn {
+  background: #0F172A;
+  border-color: #475569;
+  color: #F8FAFC;
+}
+
+[data-theme='dark'] .option-btn:hover {
+  border-color: #818CF8;
+  background: #1E293B;
+}
+
+[data-theme='dark'] .option-btn.selected {
+  border-color: #818CF8;
+  background: rgba(129, 140, 248, 0.25); 
+  color: #FFFFFF;
+}
+
+[data-theme='dark'] .option-btn.selected .option-radio {
+  border-color: #818CF8;
+  background: #818CF8;
+}
+
+[data-theme='dark'] .option-label {
+  color: #F8FAFC;
+}
+
+[data-theme='dark'] .progress-fill {
+  background: linear-gradient(135deg, #818CF8 0%, #C084FC 100%);
+}
+
+[data-theme='dark'] .progress-bar {
+  background: #334155;
+}
+
+[data-theme='dark'] .destination-item,
+[data-theme='dark'] .tips-list li {
+  background: #1E293B;
+  color: #F8FAFC;
+  border-color: #475569;
+}
+
+[data-theme='dark'] .trait-badge {
+  background: rgba(129, 140, 248, 0.2);
+  color: #A5B4FC;
+}

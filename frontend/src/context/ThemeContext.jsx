@@ -37,7 +37,7 @@ export const ThemeProvider = ({ children }) => {
   const themeLabel = theme === 'system' ? 'System' : theme === 'light' ? 'Light' : 'Dark';
 
   return (
-    <ThemeContext.Provider value={{ theme, resolvedTheme, cycleTheme, themeLabel }}>
+    <ThemeContext.Provider value={{ theme, resolvedTheme, setTheme, cycleTheme, themeLabel }}>
       {children}
     </ThemeContext.Provider>
   );

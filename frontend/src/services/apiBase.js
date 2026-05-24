@@ -1,0 +1,40 @@
+import axios from 'axios';
+
+const trimTrailingSlashes = (value) => String(value || '').replace(/\/+$/, '');
+
+export const getApiBaseUrl = () => {
+  const configuredBase = trimTrailingSlashes(
+    import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+  );
+
+  return configuredBase.endsWith('/api') ? configuredBase : `${configuredBase}/api`;
+};
+
+export const API_BASE_URL = getApiBaseUrl();
+
+export const getServerBaseUrl = () => API_BASE_URL.replace(/\/api$/, '');
+
+// Global axios interceptor — clears session and redirects to login on auth failures
+axios.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error.response?.status;
+    const errorMsg = error.response?.data?.error || '';
+
+    const isAuthError =
+      status === 401 ||
+      (status === 400 && errorMsg === 'Invalid token');
+
+    if (isAuthError) {
+      // Clear stale credentials
+      localStorage.removeItem('roammate_token');
+      localStorage.removeItem('roammate_user');
+      // Redirect to login if not already there
+      if (!window.location.pathname.startsWith('/login')) {
+        window.location.href = '/login';
+      }
+    }
+
+    return Promise.reject(error);
+  }
+);

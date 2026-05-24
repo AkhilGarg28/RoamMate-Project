@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { MapContainer, TileLayer, Marker, Popup, useMap, LayersControl } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, useMap, LayersControl, Circle } from 'react-leaflet';
 import MarkerClusterGroup from 'react-leaflet-cluster';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -106,7 +106,7 @@ function MapArea({ trips, onSelectTrip, searchedLocation, userLocation }) {
   const defaultPosition = [48.8566, 2.3522];
 
   return (
-    <div className="map-container" style={{ height: '100%', width: '100%', borderRadius: 'inherit' }}>
+    <div className="map-container" style={{ height: '100%', width: '100%', minHeight: '500px', position: 'relative', zIndex: 1, borderRadius: 'inherit' }}>
       <MapContainer center={defaultPosition} zoom={4} style={{ height: '100%', width: '100%', zIndex: 1 }} zoomControl={false}>
         <LayersControl position="topright">
           <LayersControl.BaseLayer name="Street / Labels View" checked>
@@ -138,9 +138,16 @@ function MapArea({ trips, onSelectTrip, searchedLocation, userLocation }) {
         )}
 
         {searchedLocation && (
-          <Marker position={[searchedLocation.lat, searchedLocation.lng]} icon={createSearchedMarker()}>
-             <Popup className="premium-popup"><b>Searched Location</b></Popup>
-          </Marker>
+          <>
+            <Marker position={[searchedLocation.lat, searchedLocation.lng]} icon={createSearchedMarker()}>
+               <Popup className="premium-popup"><b>Searched Location</b></Popup>
+            </Marker>
+            <Circle 
+               center={[searchedLocation.lat, searchedLocation.lng]} 
+               pathOptions={{ fillColor: '#ef4444', color: '#ef4444', weight: 1, fillOpacity: 0.1 }}
+               radius={300 * 1000} // 300km radius matching backend default search
+            />
+          </>
         )}
 
         <MarkerClusterGroup

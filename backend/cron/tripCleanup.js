@@ -5,12 +5,15 @@ const Trip = require('../models/Trip');
 function startCronJobs() {
   cron.schedule('0 0 * * *', async () => {
     try {
-      console.log('Running daily cleanup job: deleting expired trips...');
+      console.log('Running daily cleanup job: marking expired trips as completed...');
       const currentDate = new Date();
       currentDate.setHours(0, 0, 0, 0); // Start of today
 
-      const result = await Trip.deleteMany({ date: { $lt: currentDate } });
-      console.log(`Cleanup complete: deleted ${result.deletedCount} expired trips.`);
+      const result = await Trip.updateMany(
+        { date: { $lt: currentDate }, status: 'active' },
+        { $set: { status: 'completed' } }
+      );
+      console.log(`Cleanup complete: marked ${result.modifiedCount} expired trips as completed.`);
     } catch (error) {
       console.error('Error executing trip cleanup cron job:', error);
     }

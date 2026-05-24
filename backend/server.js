@@ -12,6 +12,18 @@ const tripRoutes = require('./routes/trips');
 const userRoutes = require('./routes/users');
 const notificationRoutes = require('./routes/notifications');
 const messageRoutes = require('./routes/messages');
+const reviewRoutes = require('./routes/reviews');
+const aiRoutes = require('./routes/ai');
+const itineraryRoutes = require('./routes/itinerary');
+const verificationRoutes = require('./routes/verification');
+const emergencyRoutes = require('./routes/emergency');
+const subscriptionRoutes = require('./routes/subscription');
+const experienceRoutes = require('./routes/experiences');
+const passportRoutes = require('./routes/passport');
+const memoryRoutes = require('./routes/memories');
+const quizRoutes = require('./routes/quiz');
+const searchRoutes = require('./routes/search');
+const paymentRoutes = require('./routes/payments');
 const startCronJobs = require('./cron/tripCleanup');
 
 const app = express();
@@ -102,6 +114,26 @@ io.on('connection', (socket) => {
     socket.to(conversationId).emit('stop_typing', { conversationId, username });
   });
 
+  // Location Sharing (F-08)
+  socket.on('share_location', ({ conversationId, username, userId, lat, lng }) => {
+    socket.to(conversationId).emit('receive_location', { conversationId, username, userId, lat, lng });
+  });
+
+  socket.on('stop_location', ({ conversationId, userId }) => {
+    socket.to(conversationId).emit('participant_stopped_location', { conversationId, userId });
+  });
+
+  // Itinerary collaboration
+  socket.on('join_trip', (tripId) => {
+    socket.join(tripId);
+    console.log(`Socket ${socket.id} joined trip ${tripId}`);
+  });
+
+  socket.on('leave_trip', (tripId) => {
+    socket.leave(tripId);
+    console.log(`Socket ${socket.id} left trip ${tripId}`);
+  });
+
   socket.on('disconnect', () => {
     console.log('User Disconnected', socket.id);
     let disconnectedUser = null;
@@ -124,6 +156,18 @@ app.use('/api/trips', tripRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/messages', messageRoutes);
+app.use('/api/reviews', reviewRoutes);
+app.use('/api/ai', aiRoutes);
+app.use('/api/itinerary', itineraryRoutes);
+app.use('/api/verification', verificationRoutes);
+app.use('/api/emergency', emergencyRoutes);
+app.use('/api/subscription', subscriptionRoutes);
+app.use('/api/experiences', experienceRoutes);
+app.use('/api/passport', passportRoutes);
+app.use('/api/memories', memoryRoutes);
+app.use('/api/quiz', quizRoutes);
+app.use('/api/search', searchRoutes);
+app.use('/api/payments', paymentRoutes);
  
 // Database Connection
 const PORT = process.env.PORT || 5000;

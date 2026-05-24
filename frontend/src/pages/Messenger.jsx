@@ -3,6 +3,8 @@ import axios from 'axios';
 import { io } from 'socket.io-client';
 import { useUser } from '../context/UserContext';
 import GroupInfoModal from '../components/modals/GroupInfoModal';
+import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import L from 'leaflet';
 import './Messenger.css';
 
 export default function Messenger() {
@@ -17,7 +19,12 @@ export default function Messenger() {
   const [typingData, setTypingData] = useState({}); // { conversationId: username }
   const [unreadMap, setUnreadMap] = useState({}); // { conversationId: count }
   const [isGroupInfoOpen, setIsGroupInfoOpen] = useState(false);
+  const [sharedLocations, setSharedLocations] = useState({}); // { [userId]: { lat, lng, username } }
+  const [isSharingLocation, setIsSharingLocation] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   const typingTimeoutRef = useRef(null);
+  const locationIntervalRef = useRef(null);
+  const fileInputRef = useRef(null);
   
   const socketRef = useRef();
   const messagesEndRef = useRef(null);
@@ -70,10 +77,32 @@ export default function Messenger() {
         });
       });
 
+      socketRef.current.on('receive_location', (data) => {
+        if (data.conversationId === activeConvoId) {
+          setSharedLocations(prev => ({
+            ...prev,
+            [data.userId]: { lat: data.lat, lng: data.lng, username: data.username }
+          }));
+        }
+      });
+
+      socketRef.current.on('participant_stopped_location', (data) => {
+        if (data.conversationId === activeConvoId) {
+           setSharedLocations(prev => {
+             const next = { ...prev };
+             delete next[data.userId];
+             return next;
+           });
+        }
+      });
+
       // Request online users on connect
       socketRef.current.emit('get_online_users');
 
-      return () => socketRef.current.disconnect();
+      return () => {
+        if (locationIntervalRef.current) clearInterval(locationIntervalRef.current);
+        socketRef.current.disconnect();
+      };
     }
   }, [user, activeConvoId]);
 
@@ -126,6 +155,40 @@ export default function Messenger() {
       console.error(err);
     }
   };
+
+  const handleFileUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file || !activeConvoId) return;
+    
+    setIsUploading(true);
+    const formData = new FormData();
+    formData.append('image', file);
+
+    try {
+      const uploadRes = await axios.post('http://localhost:5000/api/users/upload', formData, {
+        headers: { 
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'multipart/form-data'
+        }
+      });
+      
+      const mediaUrl = uploadRes.data.url;
+      
+      await axios.post('http://localhost:5000/api/messages', {
+        conversationId: activeConvoId,
+        content: '',
+        mediaUrl
+      }, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+    } catch (err) {
+      console.error(err);
+      toast.error('Failed to upload media');
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
   const handleTyping = (e) => {
     setInputText(e.target.value);
     if (!activeConvoId || !socketRef.current) return;
@@ -138,6 +201,40 @@ export default function Messenger() {
       socketRef.current.emit('stop_typing', { conversationId: activeConvoId, username: user.username });
     }, 2000);
   };
+  
+  const handleToggleLocation = () => {
+    if (isSharingLocation) {
+      if (locationIntervalRef.current) clearInterval(locationIntervalRef.current);
+      socketRef.current.emit('stop_location', { conversationId: activeConvoId, userId: user.id || user._id });
+      setIsSharingLocation(false);
+      setSharedLocations(prev => {
+        const next = {...prev};
+        delete next[user.id || user._id];
+        return next;
+      });
+    } else {
+      if (!navigator.geolocation) return alert('Geolocation not supported');
+      setIsSharingLocation(true);
+      const sendLoc = () => {
+        navigator.geolocation.getCurrentPosition(pos => {
+           socketRef.current.emit('share_location', {
+             conversationId: activeConvoId,
+             userId: user.id || user._id,
+             username: user.username,
+             lat: pos.coords.latitude,
+             lng: pos.coords.longitude
+           });
+           setSharedLocations(prev => ({
+            ...prev,
+            [user.id || user._id]: { lat: pos.coords.latitude, lng: pos.coords.longitude, username: 'You' }
+           }));
+        });
+      };
+      sendLoc();
+      locationIntervalRef.current = setInterval(sendLoc, 10000); // 10 seconds
+    }
+  };
+
   const activeConvo = conversations.find(c => c.conversationId === activeConvoId);
 
   return (
@@ -181,24 +278,50 @@ export default function Messenger() {
         <section className="messenger-main">
           {activeConvoId ? (
             <>
-              <header className="active-chat-header glass-panel" onClick={() => setIsGroupInfoOpen(true)}>
-                 <div className="chat-header-info">
-                    <img src={activeConvo?.photoUrl || "https://ui-avatars.com/api/?name=" + activeConvo?.name} alt="Group" style={{width: 40, height: 40, borderRadius: '50%'}} />
+              <header className="active-chat-header glass-panel" style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
+                 <div className="chat-header-info" onClick={() => setIsGroupInfoOpen(true)} style={{cursor: 'pointer', display: 'flex', alignItems: 'center'}}>
+                    <img src={activeConvo?.photoUrl || "https://ui-avatars.com/api/?name=" + activeConvo?.name} alt="Group" style={{width: 40, height: 40, borderRadius: '50%', marginRight: '10px'}} />
                     <div>
-                      <h2>{activeConvo?.name}</h2>
+                      <h2 style={{margin:0}}>{activeConvo?.name}</h2>
                       {activeConvo?.isGroup && <p style={{fontSize: '0.8rem', color: 'var(--lp-text-secondary)', marginTop: 0}}>Tap here for group info</p>}
                     </div>
                  </div>
+                 
+                 {activeConvo?.isGroup && activeConvo?.status !== 'completed' && (
+                   <button 
+                     onClick={handleToggleLocation}
+                     style={{background: isSharingLocation ? 'rgba(239, 68, 68, 0.2)' : 'rgba(59, 130, 246, 0.2)', border: 'none', padding: '0.5rem', borderRadius: '50%', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: isSharingLocation ? '#ef4444' : '#3b82f6'}}
+                     title={isSharingLocation ? "Stop Sharing Location" : "Share Live Location"}
+                   >
+                     <span className="material-symbols-outlined">{isSharingLocation ? "location_off" : "my_location"}</span>
+                   </button>
+                 )}
               </header>
 
+              {Object.keys(sharedLocations).length > 0 && (
+                 <div style={{width: '100%', height: '120px', background: '#e2e8f0', overflow: 'hidden', borderBottom: '1px solid var(--lp-border)'}}>
+                   <MapContainer center={[Object.values(sharedLocations)[0].lat, Object.values(sharedLocations)[0].lng]} zoom={13} style={{height: '100%', width: '100%'}} zoomControl={false}>
+                      <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+                      {Object.values(sharedLocations).map((loc, i) => (
+                        <Marker key={i} position={[loc.lat, loc.lng]}>
+                           <Popup>{loc.username}</Popup>
+                        </Marker>
+                      ))}
+                   </MapContainer>
+                 </div>
+              )}
+
               <div className="message-thread no-scrollbar">
-                 {messages.map(m => {
+                  {messages.map(m => {
                     const isMine = m.senderId._id === user?._id || m.senderId === user?._id;
                     return (
                        <div key={m._id} className={`msg-row ${isMine ? 'sent' : 'received'}`}>
                           {!isMine && <img src={m.senderId.profilePhoto || "https://ui-avatars.com/api/?name=" + m.senderId.username} alt="U" className="msg-avatar" />}
                           <div className="msg-content-wrapper">
-                             <div className={`msg-bubble ${isMine ? 'sent' : 'received'}`}>{m.content}</div>
+                             <div className={`msg-bubble ${isMine ? 'sent' : 'received'}`} style={{padding: m.mediaUrl ? '0.5rem' : '0.8rem 1rem'}}>
+                               {m.mediaUrl && <img src={m.mediaUrl} alt="attachment" style={{maxWidth: '100%', borderRadius: '8px', marginBottom: m.content ? '8px' : '0'}} />}
+                               {m.content && <span>{m.content}</span>}
+                             </div>
                              {isMine ? (
                                <div className="msg-meta-sent">
                                  <span>{new Date(m.createdAt).toLocaleTimeString()}</span>
@@ -215,13 +338,38 @@ export default function Messenger() {
               </div>
 
               <footer className="chat-footer">
-                {typingData[activeConvoId] && (
-                  <p style={{fontSize: '0.75rem', color: 'var(--lp-text-secondary)', padding: '0 1rem', margin: '0 0 0.5rem 0', fontStyle: 'italic'}}>{typingData[activeConvoId]} is typing...</p>
+                {activeConvo?.status === 'completed' ? (
+                  <div style={{width: '100%', textAlign: 'center', padding: '1rem', background: 'rgba(0, 0, 0, 0.05)', color: 'var(--lp-text-secondary)', borderRadius: '8px'}}>
+                    <span className="material-symbols-outlined" style={{verticalAlign: 'middle', marginRight: '8px'}}>auto_awesome</span>
+                    This trip has been completed. The chat is now locked and archived.
+                  </div>
+                ) : (
+                  <>
+                    {typingData[activeConvoId] && (
+                      <p style={{fontSize: '0.75rem', color: 'var(--lp-text-secondary)', padding: '0 1rem', margin: '0 0 0.5rem 0', fontStyle: 'italic'}}>{typingData[activeConvoId]} is typing...</p>
+                    )}
+                    <form className="chat-input-wrapper" onSubmit={sendMessage} style={{display: 'flex', alignItems: 'center'}}>
+                      <button 
+                        type="button" 
+                        className="icon-btn" 
+                        style={{color: 'var(--lp-text-secondary)', marginRight: '8px', cursor: 'pointer', background: 'transparent', border: 'none'}}
+                        onClick={() => fileInputRef.current?.click()}
+                        disabled={isUploading}
+                      >
+                        <span className="material-symbols-outlined">{isUploading ? 'hourglass_empty' : 'image'}</span>
+                      </button>
+                      <input 
+                        type="file" 
+                        ref={fileInputRef} 
+                        style={{display: 'none'}} 
+                        accept="image/*" 
+                        onChange={handleFileUpload} 
+                      />
+                      <input className="chat-textarea no-scrollbar" style={{outline: 'none', background: 'transparent', flex: 1}} value={inputText} onChange={handleTyping} placeholder="Type a message..." />
+                      <button type="submit" className="chat-send-btn primary-gradient"><span className="material-symbols-outlined">send</span></button>
+                    </form>
+                  </>
                 )}
-                <form className="chat-input-wrapper" onSubmit={sendMessage}>
-                  <input className="chat-textarea no-scrollbar" style={{outline: 'none', background: 'transparent'}} value={inputText} onChange={handleTyping} placeholder="Type a message..." />
-                  <button type="submit" className="chat-send-btn primary-gradient"><span className="material-symbols-outlined">send</span></button>
-                </form>
               </footer>
             </>
           ) : (

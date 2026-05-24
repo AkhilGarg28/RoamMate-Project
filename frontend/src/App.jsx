@@ -10,9 +10,18 @@ import CreateTrip from './pages/CreateTrip';
 import EditProfile from './pages/EditProfile';
 import UserProfile from './pages/UserProfile';
 import Dashboard from './pages/Dashboard';
+import AITripPlanner from './pages/AITripPlanner';
+import Experiences from './pages/Experiences';
+import TravelPassport from './pages/TravelPassport';
+import TravelDNAQuiz from './pages/TravelDNAQuiz';
+import ProSubscription from './pages/ProSubscription';
+import VerifyIdentity from './pages/VerifyIdentity';
+import ItineraryPage from './pages/ItineraryPage';
 
 // Layout
 import Layout from './components/layout/Layout';
+import ChatWidget from './components/ChatWidget';
+import TravelDNAModal from './components/modals/TravelDNAModal';
 import { ThemeProvider } from './context/ThemeContext';
 import { useUser } from './context/UserContext';
 import { Toaster } from 'react-hot-toast';
@@ -90,7 +99,89 @@ function App() {
             path="/user/:id" 
             element={ <UserProfile user={user} onLogout={handleLogout} /> } 
           />
+
+          {/* New Routes */}
+          <Route 
+            path="/plan" 
+            element={
+              user ? (
+                <Layout user={user} onLogout={handleLogout}>
+                  <AITripPlanner user={user} />
+                </Layout>
+              ) : <Navigate to="/login" />
+            } 
+          />
+
+          <Route 
+            path="/experiences" 
+            element={
+              user ? (
+                <Layout user={user} onLogout={handleLogout}>
+                  <Experiences user={user} />
+                </Layout>
+              ) : <Navigate to="/login" />
+            } 
+          />
+
+          <Route 
+            path="/passport" 
+            element={
+              user ? (
+                <Layout user={user} onLogout={handleLogout}>
+                  <TravelPassport user={user} />
+                </Layout>
+              ) : <Navigate to="/login" />
+            } 
+          />
+
+          <Route 
+            path="/quiz" 
+            element={
+              user ? (
+                <Layout user={user} onLogout={handleLogout}>
+                  <TravelDNAQuiz user={user} />
+                </Layout>
+              ) : <Navigate to="/login" />
+            } 
+          />
+
+          <Route 
+            path="/subscription" 
+            element={
+              user ? (
+                <Layout user={user} onLogout={handleLogout}>
+                  <ProSubscription user={user} />
+                </Layout>
+              ) : <Navigate to="/login" />
+            } 
+          />
+
+          <Route 
+            path="/verify-identity" 
+            element={
+              user ? (
+                <Layout user={user} onLogout={handleLogout}>
+                  <VerifyIdentity />
+                </Layout>
+              ) : <Navigate to="/login" />
+            } 
+          />
+
+          <Route
+            path="/itinerary/:tripId"
+            element={
+              user ? (
+                <Layout user={user} onLogout={handleLogout}>
+                  <ItineraryPage />
+                </Layout>
+              ) : <Navigate to="/login" />
+            }
+          />
           </Routes>
+
+          {/* Global Components */}
+          {user && <ChatWidget />}
+          {user && <TravelDNAModal open={user.travelDNA === null || user.travelDNA === undefined || user.travelDNA === ''} />}
         </div>
       </Router>
     </ThemeProvider>

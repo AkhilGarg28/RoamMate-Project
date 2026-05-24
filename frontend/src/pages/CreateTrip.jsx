@@ -247,7 +247,7 @@ export default function CreateTrip({ user }) {
   };
 
   return (
-    <div className="create-trip-layout">
+    <div className="create-trip-layout main-content">
       
       {/* ---------------- MAP MODAL OVERLAY ---------------- */}
       <AnimatePresence>

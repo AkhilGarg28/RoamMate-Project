@@ -1,0 +1,52 @@
+{
+  "common": {
+    "loading": "Cargando...",
+    "error": "Ocurrió un error",
+    "success": "¡Éxito!",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "submit": "Enviar",
+    "search": "Buscar",
+    "filter": "Filtrar",
+    "close": "Cerrar"
+  },
+  "nav": {
+    "home": "Inicio",
+    "discover": "Descubrir",
+    "trips": "Mis Viajes",
+    "experiences": "Experiencias",
+    "messages": "Mensajes",
+    "profile": "Perfil",
+    "logout": "Cerrar Sesión"
+  },
+  "auth": {
+    "login": "Iniciar Sesión",
+    "signup": "Registrarse",
+    "email": "Correo Electrónico",
+    "password": "Contraseña",
+    "forgotPassword": "¿Olvidaste tu contraseña?",
+    "noAccount": "¿No tienes una cuenta?",
+    "hasAccount": "¿Ya tienes una cuenta?"
+  },
+  "trips": {
+    "createTrip": "Crear Viaje",
+    "myTrips": "Mis Viajes",
+    "joinTrip": "Unirse al Viaje",
+    "tripDetails": "Detalles del Viaje",
+    "destination": "Destino",
+    "date": "Fecha",
+    "budget": "Presupuesto",
+    "members": "Miembros",
+    "description": "Descripción"
+  },
+  "profile": {
+    "editProfile": "Editar Perfil",
+    "settings": "Configuración",
+    "verification": "Verificación",
+    "subscription": "Suscripción",
+    "travelPassport": "Pasaporte de Viaje",
+    "achievements": "Logros"
+  }
+}

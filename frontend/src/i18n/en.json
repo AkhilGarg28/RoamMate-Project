@@ -1,0 +1,52 @@
+{
+  "common": {
+    "loading": "Loading...",
+    "error": "An error occurred",
+    "success": "Success!",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "submit": "Submit",
+    "search": "Search",
+    "filter": "Filter",
+    "close": "Close"
+  },
+  "nav": {
+    "home": "Home",
+    "discover": "Discover",
+    "trips": "My Trips",
+    "experiences": "Experiences",
+    "messages": "Messages",
+    "profile": "Profile",
+    "logout": "Logout"
+  },
+  "auth": {
+    "login": "Login",
+    "signup": "Sign Up",
+    "email": "Email",
+    "password": "Password",
+    "forgotPassword": "Forgot Password?",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?"
+  },
+  "trips": {
+    "createTrip": "Create Trip",
+    "myTrips": "My Trips",
+    "joinTrip": "Join Trip",
+    "tripDetails": "Trip Details",
+    "destination": "Destination",
+    "date": "Date",
+    "budget": "Budget",
+    "members": "Members",
+    "description": "Description"
+  },
+  "profile": {
+    "editProfile": "Edit Profile",
+    "settings": "Settings",
+    "verification": "Verification",
+    "subscription": "Subscription",
+    "travelPassport": "Travel Passport",
+    "achievements": "Achievements"
+  }
+}

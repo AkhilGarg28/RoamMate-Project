@@ -16,6 +16,7 @@ const API_URL = 'http://localhost:5000/api/trips';
 
 export default function Discover({ user, onLogout }) {
   const [trips, setTrips] = useState([]);
+  const [recommendedTrips, setRecommendedTrips] = useState([]);
   const [isMapView, setIsMapView] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchedLocation, setSearchedLocation] = useState(null);
@@ -63,6 +64,18 @@ export default function Discover({ user, onLogout }) {
       }
       const res = await axios.get(url);
       setTrips(res.data);
+      
+      if (user) {
+        const token = localStorage.getItem('roammate_token');
+        let recUrl = `${API_URL}/recommended`;
+        if (location) {
+          recUrl += `?lat=${location.lat}&lng=${location.lng}`;
+        }
+        const recRes = await axios.get(recUrl, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        setRecommendedTrips(recRes.data);
+      }
     } catch (err) {
       console.error(err);
     }
@@ -182,11 +195,27 @@ export default function Discover({ user, onLogout }) {
           </div>
 
           <div className="discover-split-layout">
-            <SidebarFilters filters={filters} setFilters={setFilters} />
+            <div style={{display: 'flex', flexDirection: 'column', flex: 1, width: '100%', height: '100%'}}>
+              {/* RECOMMENDED FOR YOU */}
+              {user && recommendedTrips.length > 0 && (
+                <div style={{ marginBottom: '1.5rem' }}>
+                  <h3 style={{fontSize: '1.2rem', marginBottom: '1rem', color: 'var(--lp-text)'}}>✨ Recommended for You</h3>
+                  <div className="no-scrollbar" style={{display: 'flex', overflowX: 'auto', gap: '1rem', paddingBottom: '0.5rem'}}>
+                    {recommendedTrips.map(trip => (
+                       <div style={{minWidth: '280px', flex: '0 0 auto'}} key={trip._id}>
+                         <TripListCard trip={trip} onSelectTrip={handleSelectTrip} />
+                       </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              
+              <div className="discover-dynamic-area-split" style={{flex: 1, display: 'flex'}}>
+                <SidebarFilters filters={filters} setFilters={setFilters} />
 
-            {/* DYNAMIC CONTENT AREA - SPLIT MAP/LIST */}
-            <div className="discover-dynamic-area-split">
-            <AnimatePresence mode="wait">
+                {/* DYNAMIC CONTENT AREA - SPLIT MAP/LIST */}
+                <div style={{flex: 1, position: 'relative', display: 'flex', width: '100%', height: '100%'}}>
+                <AnimatePresence mode="wait">
               {isMapView ? (
                 <motion.div 
                   key="map"
@@ -260,6 +289,8 @@ export default function Discover({ user, onLogout }) {
                 </motion.div>
               )}
             </AnimatePresence>
+                </div>
+              </div>
             </div>
           </div>
         </main>

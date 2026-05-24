@@ -38,6 +38,14 @@ const tripSchema = new mongoose.Schema({
   imageUrl: {
     type: String,
   },
+  status: {
+    type: String,
+    enum: ['active', 'completed', 'cancelled'],
+    default: 'active'
+  },
+  tags: [{ 
+    type: String 
+  }],
   pendingRequests: [{
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     message: String,
@@ -46,7 +54,12 @@ const tripSchema = new mongoose.Schema({
   acceptedMembers: [{
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User'
-  }]
+  }],
+  itinerary: [{
+    day: Number,
+    title: String,
+    activities: [String]
+  }],
 }, { timestamps: true });
 
 module.exports = mongoose.model('Trip', tripSchema);
