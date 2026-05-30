@@ -6,7 +6,7 @@ const JWT_SECRET = process.env.JWT_SECRET || 'roammate_secret_key_123';
 
 exports.signup = async (req, res) => {
   try {
-    const { username, email, password } = req.body;
+    const { username, email, password, name, interests, preferredDestinations, country } = req.body;
 
     const existingUser = await User.findOne({ $or: [{ email }, { username }] });
     if (existingUser) {
@@ -19,7 +19,14 @@ exports.signup = async (req, res) => {
     const newUser = new User({
       username,
       email,
-      password: hashedPassword
+      password: hashedPassword,
+      name: name || '',
+      interests: interests || [],
+      preferences: {
+        interests: interests || [],
+        preferredDestinations: preferredDestinations || []
+      },
+      country: country || ''
     });
     
     await newUser.save();
@@ -28,9 +35,12 @@ exports.signup = async (req, res) => {
       id: newUser._id,
       username: newUser.username,
       email: newUser.email,
+      name: newUser.name,
       profilePhoto: newUser.profilePhoto,
       travelDNA: newUser.travelDNA,
       interests: newUser.interests,
+      preferences: newUser.preferences,
+      country: newUser.country,
       isPro: newUser.isPro
     };
     const token = jwt.sign({ id: newUser._id, username: newUser.username }, JWT_SECRET, { expiresIn: '7d' });

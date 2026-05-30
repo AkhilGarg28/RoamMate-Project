@@ -51,18 +51,17 @@
   top: 0;
   z-index: 100;
   padding: 1rem 1.5rem;
-  background: var(--lp-glass-bg, rgba(255, 255, 255, 0.9)); /* Increased opacity for better readability */
-  backdrop-filter: blur(8px); /* Reduced blur for better readability */
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid var(--lp-border, rgba(0, 0, 0, 0.1));
-  border-radius: 1rem;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05); /* Subtle shadow on scroll */
+  background: var(--lp-glass-bg, rgba(255, 255, 255, 0.95));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--lp-border, rgba(0, 0, 0, 0.08));
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
 }
 
 [data-theme='dark'] .discover-top-controls-container {
-  background: var(--lp-glass-bg, rgba(15, 23, 42, 0.9)); /* Increased opacity for better readability */
-  border: 1px solid var(--lp-border, rgba(255, 255, 255, 0.1));
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  background: var(--lp-glass-bg, rgba(15, 23, 42, 0.95));
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
 }
 
 .top-controls-content {
@@ -82,236 +81,25 @@
   grid-column: 3;
   display: flex;
   justify-content: flex-end;
-}
-
-.search-icon {
-  color: var(--lp-text-secondary);
-}
-
-.quick-search-input {
-  flex: 1;
-  background: transparent;
-  border: none;
-  outline: none;
-  padding: 0.5rem 1rem;
-  color: var(--lp-text-primary);
-  font-size: 1rem;
-  font-family: inherit;
-}
-
-.search-action-btn {
-  padding: 0.6rem 1.5rem;
-  border: none;
-  border-radius: 99px;
-  color: white;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform 0.2s ease;
-}
-
-.search-action-btn:hover {
-  transform: scale(1.05);
-}
-
-.view-toggle {
-  display: flex;
-  background: var(--lp-glass-bg);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--lp-border);
-  border-radius: 99px;
-  padding: 0.3rem;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.05);
-}
-
-.toggle-btn {
-  display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.6rem 1.25rem;
-  border: none;
-  background: transparent;
-  color: var(--lp-text-secondary);
-  font-weight: 600;
-  border-radius: 99px;
-  cursor: pointer;
-  transition: all 0.3s ease;
 }
 
-.toggle-btn.active {
-  background: var(--lp-bg-alt);
-  color: var(--lp-accent);
-  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-}
-
-/* DYNAMIC CONTENT AREA */
-.discover-dynamic-area {
-  flex: 1;
-  position: relative;
-  background-color: var(--lp-bg-base);
-  border-radius: 0;
-  display: flex;
-  height: 100%;
-}
-
-/* SEARCH CONTAINER */
-.search-container {
-  width: 100%;
-  display: flex;
-}
-
-/* MAP WRAPPER */
-.map-wrapper {
-  width: 100%;
-  height: 100%;
-  min-height: 500px;
-  position: relative;
-  display: flex;
-  flex: 1;
-  border-radius: 1rem;
-  overflow: visible;
-  border: 1px solid var(--lp-border);
-  box-shadow: 0 15px 40px rgba(0,0,0,0.1);
-}
-
-/* MAP CONTAINER - Z-INDEX FIX */
-.map-container {
-  z-index: var(--z-map); /* Use CSS variable for z-index management - lowest layer */
-  position: relative;
-  height: 100%;
-  width: 100%;
-}
-
-.map-gradient-overlay {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  box-shadow: inset 0 0 50px rgba(0,0,0,0.1);
-  z-index: 1000;
-}
-
-/* LOCATE ME BUTTON */
-.locate-me-btn {
-  position: absolute;
-  bottom: 2rem;
-  right: 2rem;
-  z-index: 1001;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  border: 1px solid var(--lp-border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--lp-accent, #3b82f6);
-  cursor: pointer;
-  background: var(--lp-bg-alt, #ffffff);
-  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-  transition: all 0.2s ease;
-}
-
-.locate-me-btn:hover {
-  transform: scale(1.1);
-  color: var(--lp-text-primary);
-}
-
-/* CUSTOM LEAFLET PIN STYLING */
-.custom-leaflet-pin {
-  background: transparent;
-  border: none;
-}
-
-/* PREMIUM POPUP STYLING */
-.premium-popup .leaflet-popup-content-wrapper {
-  background: var(--lp-bg-alt, #ffffff) !important;
-  color: var(--lp-text-primary) !important;
-  border-radius: 1rem;
-  box-shadow: 0 20px 40px rgba(0,0,0,0.2);
-  padding: 5px;
-}
-.premium-popup .leaflet-popup-content {
-  margin: 10px;
-}
-.premium-popup .leaflet-popup-tip {
-  background: var(--lp-bg-alt, #ffffff) !important;
-}
-
-/* LIST WRAPPER */
-.list-wrapper {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  padding: 1.5rem;
-  overflow-y: auto;
-  width: 100%;
-  height: 100%;
-  min-height: 600px;
-  border-radius: 1rem;
-}
-
-/* (Floating top navbar overlay styles removed to support structured layout) */
-
-/* Search Bar (Left) */
-.glass-search-bar {
-  pointer-events: auto; /* Re-enable clicks for search */
-  display: flex;
-  align-items: center;
-  background: var(--lp-bg-card, rgba(255,255,255,0.9)); /* Increased opacity for better readability */
-  backdrop-filter: blur(8px); /* Reduced blur for better readability */
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid var(--lp-border, rgba(0,0,0,0.1));
-  border-radius: 2rem;
-  padding: 0.5rem 0.5rem 0.5rem 1.5rem;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.1);
-  min-width: 400px;
-  max-width: 600px;
-}
-
-[data-theme='dark'] .glass-search-bar {
-  background: rgba(15, 23, 42, 0.7);
-  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
-}
-
-.glass-search-bar .quick-search-input {
-  flex: 1;
-  background: transparent;
-  border: none;
-  color: var(--lp-text-primary);
-  font-size: 1rem;
-  padding: 0.5rem 1rem;
-  outline: none;
-}
-
-.glass-search-bar .search-action-btn {
-  padding: 0.6rem 1.5rem;
-  border-radius: 1.5rem;
-  border: none;
-  font-weight: 600;
-  cursor: pointer;
-  background: var(--lp-accent, #3b82f6);
-  color: #fff;
-  transition: opacity 0.2s;
-}
-.glass-search-bar .search-action-btn:hover {
-  opacity: 0.9;
-}
-
-/* Toggle Views (Right) */
+/* VIEW TOGGLES */
 .glass-view-toggle {
-  pointer-events: auto; /* Re-enable clicks */
+  pointer-events: auto;
   display: flex;
-  background: var(--lp-bg-card, rgba(255,255,255,0.9)); /* Increased opacity for better readability */
-  backdrop-filter: blur(8px); /* Reduced blur for better readability */
+  background: var(--lp-bg-card, rgba(255,255,255,0.9));
+  backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border: 1px solid var(--lp-border, rgba(0,0,0,0.1));
   border-radius: 2rem;
   padding: 0.35rem;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.06);
 }
 
 [data-theme='dark'] .glass-view-toggle {
   background: rgba(15, 23, 42, 0.7);
+  border-color: rgba(255,255,255,0.1);
   box-shadow: 0 8px 32px rgba(0,0,0,0.4);
 }
 
@@ -319,12 +107,13 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.5rem 1.25rem;
+  padding: 0.55rem 1.25rem;
   border: none;
   background: transparent;
   border-radius: 1.5rem;
   color: var(--lp-text-secondary);
-  font-weight: 500;
+  font-weight: 700;
+  font-size: 0.9rem;
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -343,10 +132,121 @@
   background: var(--lp-border, rgba(30, 41, 59, 0.8));
 }
 
+/* MAP WRAPPER */
+.map-wrapper {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  display: flex;
+  flex: 1;
+}
+
+.map-container {
+  z-index: 1;
+  position: relative;
+  height: 100%;
+  width: 100%;
+}
+
+.map-gradient-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 40px rgba(0,0,0,0.08);
+  z-index: 5;
+}
+
+/* LOCATE ME BUTTON */
+.locate-me-btn {
+  position: absolute;
+  bottom: 2rem;
+  right: 2rem;
+  z-index: 1001;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--lp-border, rgba(0,0,0,0.1));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--lp-accent, #3b82f6);
+  cursor: pointer;
+  background: var(--lp-bg-card, #ffffff);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.locate-me-btn:hover {
+  transform: scale(1.08) translateY(-2px);
+  color: var(--lp-text-primary);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.18);
+}
+
+/* CUSTOM LEAFLET PIN STYLING */
+.custom-leaflet-pin-container {
+  background: transparent;
+  border: none;
+}
+
+/* Price tag Marker glow on hover */
+.custom-map-price-tag {
+  transition: all 0.2s ease-in-out;
+}
+.custom-map-price-tag:hover {
+  transform: scale(1.08);
+  background: var(--lp-accent, #3b82f6) !important;
+  color: white !important;
+  border-color: white !important;
+  box-shadow: 0 6px 15px rgba(59,130,246,0.4) !important;
+}
+
+/* PREMIUM POPUP STYLING */
+.premium-popup .leaflet-popup-content-wrapper {
+  background: var(--lp-bg-card, #ffffff) !important;
+  color: var(--lp-text-primary) !important;
+  border-radius: 1.25rem;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.22);
+  padding: 6px;
+  border: 1px solid var(--lp-border, rgba(0,0,0,0.08));
+}
+.premium-popup .leaflet-popup-content {
+  margin: 10px;
+}
+.premium-popup .leaflet-popup-tip {
+  background: var(--lp-bg-card, #ffffff) !important;
+}
+
+/* LIST WRAPPER */
+.list-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 1.5rem;
+  overflow-y: auto;
+  width: 100%;
+  height: 100%;
+}
+
+/* TRIP GRID RESPONSIVE LAYOUT */
 .trip-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 1.5rem;
+  width: 100%;
+  padding-bottom: 2rem;
+}
+
+@media (max-width: 1200px) {
+  .trip-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .trip-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .empty-state {
@@ -354,87 +254,126 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 100%;
+  height: 60vh;
   color: var(--lp-text-secondary);
   text-align: center;
+  gap: 0.5rem;
 }
 
 .empty-state h2 {
   font-family: 'Outfit', sans-serif;
-  font-size: 2rem;
-  margin-bottom: 0.5rem;
+  font-size: 1.8rem;
+  margin: 0;
   color: var(--lp-text-primary);
 }
 
-/* RESPONSIVE DESIGN */
-@media (max-width: 992px) {
-  .discover-layout {
-    flex-direction: column;
-  }
-  .discover-content {
-    flex-direction: column;
-  }
-  .discover-split-layout {
-    flex-direction: column;
-    overflow-y: auto; /* Scroll vertically on small screens */
-  }
+/* MOBILE DRAWERS AND OVERLAYS */
+.mobile-filter-drawer-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 4, 10, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 1200;
+  display: flex;
+  justify-content: flex-start;
 }
 
-@media (max-width: 600px) {
-  .top-controls-content {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-  .search-center-wrapper, .toggle-right-wrapper {
-    width: 100%;
-    justify-content: center;
-  }
-  .glass-search-bar {
-    min-width: 100%;
-  }
-  .view-toggle {
-    justify-content: center;
-  }
-  .trip-grid {
-    grid-template-columns: 1fr;
-  }
+.mobile-filter-drawer-content {
+  width: 320px;
+  height: 100%;
+  background: var(--lp-bg-base);
+  box-shadow: 10px 0 35px rgba(0,0,0,0.18);
+  position: relative;
+  display: flex;
+  flex-direction: column;
 }
 
-/* UI DELETED - COMPONENTS IN FILTERBAR */
+.drawer-close-row {
+  position: absolute;
+  top: 1.25rem;
+  right: 1rem;
+  z-index: 100;
+}
 
-/* NEW UI - RIGHT PANEL */
+.close-drawer-btn {
+  background: var(--lp-bg-alt, #f1f5f9);
+  border: 1px solid var(--lp-border, rgba(0,0,0,0.1));
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--lp-text-primary);
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  transition: transform 0.2s ease;
+}
+.close-drawer-btn:hover {
+  transform: scale(1.1);
+}
+[data-theme='dark'] .close-drawer-btn {
+  background: rgba(30, 41, 59, 0.8);
+}
+
+.mobile-filter-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1.2rem;
+  border: 1px solid var(--lp-border, rgba(0,0,0,0.1));
+  border-radius: 2rem;
+  background: var(--lp-bg-card, rgba(255,255,255,0.9));
+  color: var(--lp-text-primary);
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  margin-right: 0.5rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  transition: all 0.2s ease;
+}
+.mobile-filter-btn:hover {
+  background: var(--lp-bg-alt, #f1f5f9);
+  border-color: var(--lp-text-primary);
+}
+[data-theme='dark'] .mobile-filter-btn {
+  background: rgba(15, 23, 42, 0.7);
+  border-color: rgba(255,255,255,0.1);
+}
+
+/* TRIP DETAILS PANEL OVERLAY ON MAP */
 .trip-details-panel {
   position: absolute;
-  top: 5.5rem;
+  top: 1.5rem;
   right: 1.5rem;
   bottom: 1.5rem;
   width: 380px;
-  background: var(--lp-glass-bg, rgba(255, 255, 255, 0.95)); /* Increased opacity for better readability */
-  backdrop-filter: blur(12px); /* Reduced blur for better readability */
+  background: var(--lp-glass-bg, rgba(255, 255, 255, 0.95));
+  backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--lp-border, rgba(0,0,0,0.1));
-  border-radius: 1rem;
+  border-radius: 1.25rem;
   padding: 1.5rem;
   z-index: 500;
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+  box-shadow: -10px 10px 45px rgba(0,0,0,0.15);
   overflow-y: auto;
 }
 
 [data-theme='dark'] .trip-details-panel {
-  background: var(--lp-glass-bg, rgba(15, 23, 42, 0.95)); /* Increased opacity for better readability */
+  background: var(--lp-glass-bg, rgba(15, 23, 42, 0.95));
   border: 1px solid var(--lp-border, rgba(255,255,255,0.1));
 }
 
 .panel-header {
   font-family: 'Outfit', sans-serif;
   font-size: 1.4rem;
-  font-weight: 700;
-  border-bottom: 2px solid var(--lp-border);
-  padding-bottom: 0.5rem;
+  font-weight: 800;
+  border-bottom: 1px solid var(--lp-border);
+  padding-bottom: 0.75rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -450,5 +389,39 @@
 .nearby-trips-list {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.25rem;
+}
+
+/* RESPONSIVE TOGGLES */
+@media (max-width: 992px) {
+  .discover-dynamic-area-split .sidebar-filters-container {
+    display: none !important; /* Hide inline filters on Tablet/Mobile */
+  }
+  .discover-split-layout {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 600px) {
+  .top-controls-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .search-center-wrapper, .toggle-right-wrapper {
+    width: 100%;
+    justify-content: center;
+  }
+  .glass-search-bar {
+    min-width: 100%;
+  }
+  .mobile-filter-drawer-content {
+    width: 290px;
+  }
+  .trip-details-panel {
+    width: calc(100% - 3rem);
+    top: 1rem;
+    left: 1.5rem;
+    bottom: 1rem;
+  }
 }

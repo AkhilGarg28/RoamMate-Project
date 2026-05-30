@@ -141,6 +141,10 @@ export default function CreateTrip({ user }) {
     toast.success('Draft cleared!');
   };
 
+  const handlePrevious = () => {
+    setStep(prev => Math.max(1, prev - 1));
+  };
+
   // Autocomplete Location Handlers with Debounce
   const handleMapSearch = (e) => {
     const val = e.target.value;
