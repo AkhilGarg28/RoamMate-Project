@@ -93,7 +93,7 @@ describe('ChatWidget AI backend integration', () => {
     openChat();
     sendMessage('Where should I go?');
 
-    expect(await screen.findByText('Please log in to use the chat feature.')).toBeInTheDocument();
+    expect(await screen.findByText('🔒 Your session has expired. Please log in again to use the chat.')).toBeInTheDocument();
     expect(fetch).not.toHaveBeenCalled();
   });
 });

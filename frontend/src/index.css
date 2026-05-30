@@ -2,7 +2,29 @@
 @import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200');
 
 :root {
-  /* Core Colors from PRD */
+  /* Spacing Scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  /* Typography Scale */
+  --font-xs: 0.75rem;
+  --font-sm: 0.875rem;
+  --font-base: 1rem;
+  --font-lg: 1.125rem;
+  --font-xl: 1.25rem;
+  --font-2xl: 1.5rem;
+  --font-3xl: 1.875rem;
+  --font-4xl: 2.25rem;
+  --font-5xl: 3rem;
+  --font-6xl: 4rem;
+
+  /* Core Colors */
   --primary: #0058bb;
   --primary-dim: #004ca4;
   --on-primary: #f0f2ff;
@@ -19,55 +41,55 @@
   --tertiary-container: #feb300;
   --on-tertiary-container: #523700;
 
-  /* Surfaces & Backgrounds */
-  --surface: #f5f6f7;
-  --surface-bright: #f5f6f7;
-  --on-surface: #2c2f30;
-  --on-surface-variant: #595c5d;
+  /* HSL Tailored Surfaces & Backgrounds (Light Theme) */
+  --surface: #f8fafc;
+  --surface-bright: #ffffff;
+  --on-surface: #0f172a;
+  --on-surface-variant: #475569;
 
   --surface-container-lowest: #ffffff;
-  --surface-container-low: #eff1f2;
-  --surface-container: #e6e8ea;
-  --surface-container-high: #e0e3e4;
-  --surface-container-highest: #dadddf;
+  --surface-container-low: #f1f5f9;
+  --surface-container: #e2e8f0;
+  --surface-container-high: #cbd5e1;
+  --surface-container-highest: #94a3b8;
 
   /* Outlines */
-  --outline: #757778;
-  --outline-variant: #abadae;
+  --outline: #64748b;
+  --outline-variant: #cbd5e1;
 
   /* Fonts */
-  --font-headline: 'Plus Jakarta Sans', sans-serif;
-  --font-body: 'Inter', sans-serif;
+  --font-headline: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+  --font-body: 'Plus Jakarta Sans', 'Inter', sans-serif;
 
   /* Utility details */
-  --radius-sm: 0.25rem;
+  --radius-sm: 0.375rem;
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
   --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
   --radius-full: 9999px;
   
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.04), 0 4px 6px -4px rgb(0 0 0 / 0.04);
   --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
 
   /* Dashboard / Component Specific Theme Variables (Light) */
   --lp-bg: #f8fafc;
-  --lp-surface: #ffffff;
+  --lp-surface: rgba(255, 255, 255, 0.85);
   --lp-text: #0f172a;
-  --lp-text-secondary: #64748b;
-  --lp-border: #e2e8f0;
-  --lp-primary-dim: rgba(59, 130, 246, 0.1);
+  --lp-text-secondary: #475569;
+  --lp-border: rgba(0, 0, 0, 0.08);
+  --lp-primary: #0058bb;
+  --lp-primary-dim: rgba(0, 88, 187, 0.08);
 
-  /* Z-Index Management System
-   * --z-map: 1          - Map layers (lowest)
-   * --z-base: 10        - Base content layer
-   * --z-navbar: 1000    - Navigation bars (top and bottom)
-   * --z-dropdown: 1500  - Dropdown menus and popovers
-   * --z-modal: 2000     - Modal dialogs and overlays
-   * --z-overlay: 2500   - Full-screen overlays
-   * --z-max: 9999       - Highest priority (chat widget, notifications)
-   */
+  /* Legacy Theme Compatibility Mappings */
+  --text-primary: var(--on-surface);
+  --text-secondary: var(--on-surface-variant);
+  --card-bg: var(--surface-bright);
+  --border-color: var(--outline-variant);
+
+  /* Z-Index Management System */
   --z-map: 1;
   --z-base: 10;
   --z-dropdown: 1500;
@@ -78,17 +100,28 @@
 }
 
 [data-theme='dark'] {
-  --surface: #0f172a;
+  --surface: #020617;
+  --surface-bright: #0f172a;
   --on-surface: #cbd5e1;
+  --on-surface-variant: #94a3b8;
+
+  --surface-container-lowest: #020617;
+  --surface-container-low: #0a0f1d;
+  --surface-container: #0f172a;
+  --surface-container-high: #1e293b;
+  --surface-container-highest: #334155;
+
+  --outline: #475569;
+  --outline-variant: #1e293b;
   
   /* Dashboard / Component Specific Theme Variables (Dark) */
-  --lp-bg: #0f172a;
-  --lp-surface: rgba(30, 41, 59, 0.95);
+  --lp-bg: #020617;
+  --lp-surface: rgba(15, 23, 42, 0.85);
   --lp-text: #f8fafc;
   --lp-text-secondary: #94a3b8;
-  --lp-border: #334155;
-  --lp-primary: #60a5fa;
-  --lp-primary-dim: rgba(96, 165, 250, 0.15);
+  --lp-border: rgba(255, 255, 255, 0.08);
+  --lp-primary: #38bdf8;
+  --lp-primary-dim: rgba(56, 189, 248, 0.15);
 }
 
 /* Material Symbols config */

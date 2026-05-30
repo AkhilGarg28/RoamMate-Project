@@ -15,6 +15,13 @@ import { UserProvider } from '../../context/UserContext';
 // Mock axios
 vi.mock('axios');
 
+// Mock currency utilities
+vi.mock('../../utils/currency', () => ({
+  getLocalCurrencyInfo: () => ({ code: 'INR', symbol: '₹' }),
+  getLocalCurrencyInfoSync: () => ({ code: 'INR', symbol: '₹' }),
+  formatBudget: (amount, code) => (code === 'INR' ? `₹${amount}` : `$${amount}`),
+}));
+
 // Mock geolocation - use Object.defineProperty to override the getter
 const mockGeolocation = {
   getCurrentPosition: vi.fn(),
@@ -394,7 +401,7 @@ describe('Property 2: Preservation - Trip Display in List View', () => {
       ),
       { numRuns: 5, timeout: 10000 } // Reduced runs, increased timeout
     );
-  });
+  }, 30000);
 
   it('PRESERVATION TEST: Trip cards display budget and date information', async () => {
     // **Validates: Requirements 3.4**

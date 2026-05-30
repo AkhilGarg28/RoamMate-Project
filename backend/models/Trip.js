@@ -18,6 +18,10 @@ const tripSchema = new mongoose.Schema({
     lat: { type: Number, required: true },
     lng: { type: Number, required: true },
   },
+  location: {
+    type: { type: String, default: 'Point', enum: ['Point'] },
+    coordinates: { type: [Number], required: true } // [lng, lat]
+  },
   date: {
     type: Date,
     required: true,
@@ -61,5 +65,7 @@ const tripSchema = new mongoose.Schema({
     activities: [String]
   }],
 }, { timestamps: true });
+
+tripSchema.index({ location: '2dsphere' });
 
 module.exports = mongoose.model('Trip', tripSchema);

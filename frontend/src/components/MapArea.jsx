@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
-import { MapContainer, TileLayer, Marker, Popup, useMap, LayersControl, Circle } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, useMap, Circle } from 'react-leaflet';
 import MarkerClusterGroup from 'react-leaflet-cluster';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { formatBudget } from '../utils/currency';
+import { useTheme } from '../context/ThemeContext';
 
 // Fix for default marker icon in leaflet under webpack/vite
 delete L.Icon.Default.prototype._getIconUrl;
@@ -17,7 +18,7 @@ L.Icon.Default.mergeOptions({
 const createCustomMarker = (trip) => {
   const isGroup = trip.tripType === 'Group';
   const html = `
-    <div style="
+    <div class="glowing-leaflet-pin" style="
       background: var(--lp-gradient-primary, linear-gradient(135deg, #3b82f6 0%, #6366f1 100%));
       width: 36px; height: 36px;
       border-radius: 50% 50% 50% 0;
@@ -25,6 +26,7 @@ const createCustomMarker = (trip) => {
       border: 3px solid white;
       box-shadow: 0 5px 15px rgba(0,0,0,0.3);
       display: flex; align-items: center; justify-content: center;
+      transition: transform 0.2s ease;
     ">
        <span style="transform: rotate(45deg); color: white; font-size: 16px;">
          ${isGroup ? '👥' : '👤'}
@@ -71,7 +73,7 @@ const createUserMarker = () => {
 const createSearchedMarker = () => {
   const html = `
     <div style="
-      background-color: var(--lp-accent, #ef4444);
+      background-color: var(--lp-primary, #ef4444);
       width: 16px; height: 16px;
       border-radius: 50%;
       border: 3px solid white;
@@ -104,24 +106,19 @@ function MapController({ center, zoom = 4, autoFitBounds, trips, userLocation })
 function MapArea({ trips, onSelectTrip, searchedLocation, userLocation }) {
   // Center roughly on Europe/World initially
   const defaultPosition = [48.8566, 2.3522];
+  const { resolvedTheme } = useTheme();
+
+  const tileUrl = resolvedTheme === 'dark'
+    ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+    : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
 
   return (
     <div className="map-container" style={{ height: '100%', width: '100%', minHeight: '500px', position: 'relative', zIndex: 1, borderRadius: 'inherit' }}>
       <MapContainer center={defaultPosition} zoom={4} style={{ height: '100%', width: '100%', zIndex: 1 }} zoomControl={false}>
-        <LayersControl position="topright">
-          <LayersControl.BaseLayer name="Street / Labels View" checked>
-            <TileLayer
-              attribution='&copy; OpenStreetMap contributors'
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            />
-          </LayersControl.BaseLayer>
-          <LayersControl.BaseLayer name="Satellite View">
-            <TileLayer
-              attribution='&copy; Esri'
-              url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-            />
-          </LayersControl.BaseLayer>
-        </LayersControl>
+        <TileLayer
+          attribution='&copy; <a href="https://carto.com/">CARTO</a>'
+          url={tileUrl}
+        />
         
         <MapController 
           center={searchedLocation} 
@@ -144,7 +141,7 @@ function MapArea({ trips, onSelectTrip, searchedLocation, userLocation }) {
             </Marker>
             <Circle 
                center={[searchedLocation.lat, searchedLocation.lng]} 
-               pathOptions={{ fillColor: '#ef4444', color: '#ef4444', weight: 1, fillOpacity: 0.1 }}
+               pathOptions={{ fillColor: '#38bdf8', color: '#38bdf8', weight: 1, fillOpacity: 0.1 }}
                radius={300 * 1000} // 300km radius matching backend default search
             />
           </>
@@ -164,19 +161,19 @@ function MapArea({ trips, onSelectTrip, searchedLocation, userLocation }) {
                 icon={createCustomMarker(trip)}
               >
                 <Popup className="premium-popup">
-                  <div style={{ textAlign: 'center' }}>
+                  <div style={{ textAlign: 'center', width: '220px' }}>
                     <img src={trip.imageUrl || 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?q=80&w=400&fit=crop'} alt="Trip" style={{ width: '100%', height: '100px', objectFit: 'cover', borderRadius: '8px', marginBottom: '8px' }} />
-                    <h3 style={{ margin: '0 0 5px 0', fontSize: '1.2rem', fontWeight: 'bold' }}>{trip.locationName}</h3>
-                    <p style={{ margin: '0 0 10px 0', color: '#666', fontSize: '0.9rem' }}>
+                    <h3 style={{ margin: '0 0 5px 0', fontSize: '1.1rem', fontWeight: 'bold', color: 'var(--lp-text)' }}>{trip.locationName}</h3>
+                    <p style={{ margin: '0 0 10px 0', color: 'var(--lp-text-secondary)', fontSize: '0.85rem' }}>
                       {tripDate} • <b>{budget}</b>
                     </p>
                     <button 
                       onClick={() => onSelectTrip(trip)}
                       style={{
-                        background: 'linear-gradient(135deg, #3b82f6 0%, #6366f1 100%)',
+                        background: 'var(--lp-primary)',
                         color: 'white', border: 'none', padding: '8px 16px',
                         borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer',
-                        width: '100%', marginTop: '5px'
+                        width: '100%', marginTop: '5px', fontSize: '0.9rem'
                       }}
                     >
                       View Details

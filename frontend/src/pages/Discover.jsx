@@ -6,7 +6,7 @@ import TopNavBar from '../components/layout/TopNavBar';
 import SearchBar from '../components/SearchBar';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { getLocalCurrencyInfo, formatBudget } from '../utils/currency';
+import { getLocalCurrencyInfoSync, formatBudget } from '../utils/currency';
 import SidebarFilters from '../components/filters/SidebarFilters';
 import TripDetailsModal from '../components/modals/TripDetailsModal';
 import { Toaster } from 'react-hot-toast';
@@ -27,7 +27,7 @@ export default function Discover({ user, onLogout }) {
   const navigate = useNavigate();
 
   // Filters State
-  const currencyInfo = getLocalCurrencyInfo();
+  const currencyInfo = getLocalCurrencyInfoSync();
   const maxBudgetValue = currencyInfo.code === 'INR' ? 100000 : 2000;
   const [filters, setFilters] = useState({
     budget: [0, maxBudgetValue],

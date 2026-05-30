@@ -26,6 +26,17 @@ import { ThemeProvider } from './context/ThemeContext';
 import { useUser } from './context/UserContext';
 import { Toaster } from 'react-hot-toast';
 
+// A route wrapper that redirects to /quiz if user exists but has not set up their Travel DNA
+function ProtectedRoute({ user, children }) {
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+  if (!user.travelDNA) {
+    return <Navigate to="/quiz" replace />;
+  }
+  return children;
+}
+
 function App() {
   const { user, loginUser: handleLogin, logoutUser: handleLogout } = useUser();
 
@@ -50,7 +61,11 @@ function App() {
             path="/" 
             element={
               user ? (
-                <Discover user={user} onLogout={handleLogout} />
+                user.travelDNA ? (
+                  <Discover user={user} onLogout={handleLogout} />
+                ) : (
+                  <Navigate to="/quiz" replace />
+                )
               ) : <LandingPage />
             } 
           />
@@ -58,40 +73,40 @@ function App() {
           <Route 
             path="/messages" 
             element={
-              user ? (
+              <ProtectedRoute user={user}>
                 <Layout user={user} onLogout={handleLogout}>
                   <Messenger user={user} />
                 </Layout>
-              ) : <Navigate to="/login" />
+              </ProtectedRoute>
             } 
           />
           
           <Route 
             path="/create-trip" 
             element={
-              user ? (
+              <ProtectedRoute user={user}>
                 <Layout user={user} onLogout={handleLogout}>
                   <CreateTrip user={user} />
                 </Layout>
-              ) : <Navigate to="/login" />
+              </ProtectedRoute>
             } 
           />
           
           <Route 
             path="/edit-profile" 
             element={
-              user ? (
+              <ProtectedRoute user={user}>
                  <EditProfile user={user} onLogout={handleLogout} />
-              ) : <Navigate to="/login" />
+              </ProtectedRoute>
             } 
           />
 
           <Route 
             path="/dashboard" 
             element={
-              user ? (
+              <ProtectedRoute user={user}>
                  <Dashboard user={user} onLogout={handleLogout} />
-              ) : <Navigate to="/login" />
+              </ProtectedRoute>
             } 
           />
           
@@ -104,83 +119,76 @@ function App() {
           <Route 
             path="/plan" 
             element={
-              user ? (
+              <ProtectedRoute user={user}>
                 <Layout user={user} onLogout={handleLogout}>
                   <AITripPlanner user={user} />
                 </Layout>
-              ) : <Navigate to="/login" />
+              </ProtectedRoute>
             } 
           />
 
           <Route 
             path="/experiences" 
             element={
-              user ? (
+              <ProtectedRoute user={user}>
                 <Layout user={user} onLogout={handleLogout}>
                   <Experiences user={user} />
                 </Layout>
-              ) : <Navigate to="/login" />
+              </ProtectedRoute>
             } 
           />
 
           <Route 
             path="/passport" 
             element={
-              user ? (
+              <ProtectedRoute user={user}>
                 <Layout user={user} onLogout={handleLogout}>
                   <TravelPassport user={user} />
                 </Layout>
-              ) : <Navigate to="/login" />
+              </ProtectedRoute>
             } 
           />
 
           <Route 
             path="/quiz" 
             element={
-              user ? (
-                <Layout user={user} onLogout={handleLogout}>
-                  <TravelDNAQuiz user={user} />
-                </Layout>
-              ) : <Navigate to="/login" />
+              user ? <TravelDNAQuiz /> : <Navigate to="/login" replace />
             } 
           />
 
           <Route 
             path="/subscription" 
             element={
-              user ? (
+              <ProtectedRoute user={user}>
                 <Layout user={user} onLogout={handleLogout}>
                   <ProSubscription user={user} />
                 </Layout>
-              ) : <Navigate to="/login" />
+              </ProtectedRoute>
             } 
           />
 
           <Route 
             path="/verify-identity" 
             element={
-              user ? (
+              <ProtectedRoute user={user}>
                 <Layout user={user} onLogout={handleLogout}>
                   <VerifyIdentity />
                 </Layout>
-              ) : <Navigate to="/login" />
+              </ProtectedRoute>
             } 
           />
 
           <Route
             path="/itinerary/:tripId"
             element={
-              user ? (
+              <ProtectedRoute user={user}>
                 <Layout user={user} onLogout={handleLogout}>
                   <ItineraryPage />
                 </Layout>
-              ) : <Navigate to="/login" />
+              </ProtectedRoute>
             }
           />
           </Routes>
-
-          {/* Global Components */}
-          {user && <ChatWidget />}
           {user && <TravelDNAModal open={user.travelDNA === null || user.travelDNA === undefined || user.travelDNA === ''} />}
         </div>
       </Router>

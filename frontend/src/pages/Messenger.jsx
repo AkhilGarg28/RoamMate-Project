@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { io } from 'socket.io-client';
 import { useUser } from '../context/UserContext';
+import { useTheme } from '../context/ThemeContext';
+import { toast } from 'react-hot-toast';
 import GroupInfoModal from '../components/modals/GroupInfoModal';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import L from 'leaflet';
@@ -11,6 +13,7 @@ export default function Messenger() {
   const { user } = useUser();
   const [conversations, setConversations] = useState([]);
   
+  const [chatSearchQuery, setChatSearchQuery] = useState('');
   const [activeConvoId, setActiveConvoId] = useState(null);
   const [messages, setMessages] = useState([]);
   const [inputText, setInputText] = useState('');
@@ -22,6 +25,7 @@ export default function Messenger() {
   const [sharedLocations, setSharedLocations] = useState({}); // { [userId]: { lat, lng, username } }
   const [isSharingLocation, setIsSharingLocation] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const { resolvedTheme } = useTheme();
   const typingTimeoutRef = useRef(null);
   const locationIntervalRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -74,7 +78,7 @@ export default function Messenger() {
            const next = { ...prev };
            delete next[conversationId];
            return next;
-        });
+          });
       });
 
       socketRef.current.on('receive_location', (data) => {
@@ -236,17 +240,39 @@ export default function Messenger() {
   };
 
   const activeConvo = conversations.find(c => c.conversationId === activeConvoId);
+  const filteredConversations = conversations.filter(c => 
+    c.name?.toLowerCase().includes(chatSearchQuery.toLowerCase())
+  );
+
+  const tileUrl = resolvedTheme === 'dark'
+    ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+    : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
 
   return (
     <div className="messenger-layout">
-      <div className="messenger-container max-w-7xl mx-auto">
-        <aside className="messenger-sidebar">
-          <div className="messenger-tabs glass-panel" style={{padding: '1rem', borderBottom: '1px solid rgba(255,255,255,0.1)'}}>
-            <h3 style={{color: 'white', margin: 0}}>Active Conversations</h3>
+      <div className="messenger-container max-w-7xl mx-auto animate-fade-in">
+        <aside className="messenger-sidebar glass-panel">
+          <div className="messenger-tabs" style={{padding: '1.25rem 1.5rem', borderBottom: '1px solid var(--lp-border)'}}>
+            <h3 style={{color: 'var(--lp-text)', margin: 0, fontFamily: 'var(--font-headline)', fontWeight: '800'}}>Chats</h3>
+          </div>
+
+          <div className="messenger-search-wrapper" style={{ padding: '0.75rem 1rem' }}>
+            <input 
+              type="text" 
+              placeholder="Search chat groups..." 
+              value={chatSearchQuery}
+              onChange={e => setChatSearchQuery(e.target.value)}
+              className="chat-search-input"
+              style={{
+                width: '100%', padding: '0.65rem 1rem', borderRadius: '10px', 
+                border: '1px solid var(--lp-border)', background: 'rgba(255,255,255,0.02)',
+                color: 'var(--lp-text)', outline: 'none', fontSize: '0.9rem', fontWeight: '600'
+              }}
+            />
           </div>
 
           <div className="msg-chat-list no-scrollbar">
-              {conversations.length > 0 ? conversations.map(c => (
+              {filteredConversations.length > 0 ? filteredConversations.map(c => (
                 <div key={c.conversationId} className={`chat-list-item ${c.conversationId === activeConvoId ? 'active' : ''}`} onClick={() => loadChat(c)}>
                    <div className="chat-avatar-wrapper">
                       <div className="chat-avatar">
@@ -256,7 +282,7 @@ export default function Messenger() {
                    <div className="chat-item-content">
                       <div className="chat-item-header">
                          <h4>{c.name}</h4>
-                         <span className="chat-time">{c.timestamp ? new Date(c.timestamp).toLocaleTimeString() : ''}</span>
+                         <span className="chat-time">{c.timestamp ? new Date(c.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}</span>
                       </div>
                       {c.isGroup && <p className="chat-members-count" style={{fontSize: '0.75rem', color: 'var(--lp-primary)', marginTop: '-4px', marginBottom: '4px'}}>{c.membersCount} members active</p>}
                        <p className={`chat-preview ${unreadMap[c.conversationId] > 0 ? 'unread' : ''}`}>
@@ -270,38 +296,38 @@ export default function Messenger() {
                     {unreadMap[c.conversationId] > 0 && <span className="chat-unread-count" style={{marginLeft: 'auto'}}>{unreadMap[c.conversationId]}</span>}
                  </div>
               )) : (
-                <p style={{padding: '1rem', color: '#64748B'}}>No active conversations yet.</p>
+                <p style={{padding: '1rem', color: 'var(--lp-text-secondary)', fontSize: '0.9rem', textAlign: 'center'}}>No matching chats.</p>
               )}
           </div>
         </aside>
 
-        <section className="messenger-main">
+        <section className="messenger-main glass-panel">
           {activeConvoId ? (
             <>
-              <header className="active-chat-header glass-panel" style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
+              <header className="active-chat-header" style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem 1.5rem', borderBottom: '1px solid var(--lp-border)'}}>
                  <div className="chat-header-info" onClick={() => setIsGroupInfoOpen(true)} style={{cursor: 'pointer', display: 'flex', alignItems: 'center'}}>
-                    <img src={activeConvo?.photoUrl || "https://ui-avatars.com/api/?name=" + activeConvo?.name} alt="Group" style={{width: 40, height: 40, borderRadius: '50%', marginRight: '10px'}} />
+                    <img src={activeConvo?.photoUrl || "https://ui-avatars.com/api/?name=" + activeConvo?.name} alt="Group" style={{width: 42, height: 42, borderRadius: '50%', marginRight: '12px', objectFit: 'cover'}} />
                     <div>
-                      <h2 style={{margin:0}}>{activeConvo?.name}</h2>
+                      <h3 style={{margin:0, color: 'var(--lp-text)', fontFamily: 'var(--font-headline)', fontWeight: '800'}}>{activeConvo?.name}</h3>
                       {activeConvo?.isGroup && <p style={{fontSize: '0.8rem', color: 'var(--lp-text-secondary)', marginTop: 0}}>Tap here for group info</p>}
                     </div>
                  </div>
                  
                  {activeConvo?.isGroup && activeConvo?.status !== 'completed' && (
-                   <button 
-                     onClick={handleToggleLocation}
-                     style={{background: isSharingLocation ? 'rgba(239, 68, 68, 0.2)' : 'rgba(59, 130, 246, 0.2)', border: 'none', padding: '0.5rem', borderRadius: '50%', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: isSharingLocation ? '#ef4444' : '#3b82f6'}}
-                     title={isSharingLocation ? "Stop Sharing Location" : "Share Live Location"}
-                   >
-                     <span className="material-symbols-outlined">{isSharingLocation ? "location_off" : "my_location"}</span>
-                   </button>
+                    <button 
+                      onClick={handleToggleLocation}
+                      style={{background: isSharingLocation ? 'rgba(239, 68, 68, 0.15)' : 'var(--lp-primary-dim)', border: 'none', padding: '0.6rem', borderRadius: '50%', cursor: 'pointer', display: 'flex', alignItems: 'center', justifycontent: 'center', color: isSharingLocation ? '#ef4444' : 'var(--lp-primary)'}}
+                      title={isSharingLocation ? "Stop Sharing Location" : "Share Live Location"}
+                    >
+                      <span className="material-symbols-outlined">{isSharingLocation ? "location_off" : "my_location"}</span>
+                    </button>
                  )}
               </header>
 
               {Object.keys(sharedLocations).length > 0 && (
-                 <div style={{width: '100%', height: '120px', background: '#e2e8f0', overflow: 'hidden', borderBottom: '1px solid var(--lp-border)'}}>
+                 <div style={{width: '100%', height: '140px', background: 'var(--surface-container-high)', overflow: 'hidden', borderBottom: '1px solid var(--lp-border)'}}>
                    <MapContainer center={[Object.values(sharedLocations)[0].lat, Object.values(sharedLocations)[0].lng]} zoom={13} style={{height: '100%', width: '100%'}} zoomControl={false}>
-                      <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+                      <TileLayer url={tileUrl} />
                       {Object.values(sharedLocations).map((loc, i) => (
                         <Marker key={i} position={[loc.lat, loc.lng]}>
                            <Popup>{loc.username}</Popup>

@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { motion } from 'framer-motion';
 import TopNavBar from '../components/layout/TopNavBar';
+import { toast } from 'react-hot-toast';
 import './EditProfile.css'; // Inheriting the deep dark theme layouts from EditProfile
 
 const API_USERS = 'http://localhost:5000/api/users';
@@ -138,7 +139,7 @@ export default function UserProfile({ user, onLogout }) {
           localStorage.setItem('roammate_user', JSON.stringify(localUser));
         }
       }
-    } catch (err) {
+    } catch {
       toast.error('Failed to initiate checkout');
     } finally {
       setIsProcessingPayment(false);
@@ -155,7 +156,7 @@ export default function UserProfile({ user, onLogout }) {
        await axios.delete(`http://localhost:5000/api/trips/${tripId}`, {
          headers: { Authorization: `Bearer ${token}` }
        });
-       setUserTrips(prev => prev.filter(t => t._id !== tripId));
+       setAuthoredTrips(prev => prev.filter(t => t._id !== tripId));
     } catch (err) {
        console.error(err);
        alert("Failed to delete trip");

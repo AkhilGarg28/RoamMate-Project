@@ -85,7 +85,16 @@ const Magnetic = ({ children }) => {
     };
   }, []);
 
-  return React.cloneElement(children, { ref });
+  return React.cloneElement(children, {
+    ref: (el) => {
+      ref.current = el;
+      if (typeof children.ref === 'function') {
+        children.ref(el);
+      } else if (children.ref && typeof children.ref === 'object') {
+        children.ref.current = el;
+      }
+    }
+  });
 };
 
 // Available locations for the map interactive search
