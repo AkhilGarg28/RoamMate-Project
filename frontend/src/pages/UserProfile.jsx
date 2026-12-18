@@ -4,8 +4,9 @@ import axios from 'axios';
 import { motion } from 'framer-motion';
 import TopNavBar from '../components/layout/TopNavBar';
 import './EditProfile.css'; // Inheriting the deep dark theme layouts from EditProfile
+import { API_BASE_URL } from '../config';
 
-const API_USERS = 'http://localhost:5000/api/users';
+const API_USERS = `${API_BASE_URL}/api/users`;
 
 export default function UserProfile({ user, onLogout }) {
   const { id } = useParams();
@@ -26,7 +27,7 @@ export default function UserProfile({ user, onLogout }) {
       const res = await axios.get(`${API_USERS}/${id}`);
       setProfile(res.data);
       
-      const tripsRes = await axios.get('http://localhost:5000/api/trips');
+      const tripsRes = await axios.get(`${API_BASE_URL}/api/trips`);
       setUserTrips(tripsRes.data.filter(t => t.hostId && t.hostId._id === id));
       
       if (user) {
@@ -70,7 +71,7 @@ export default function UserProfile({ user, onLogout }) {
     if (!window.confirm("Are you sure you want to permanently delete this trip?")) return;
     try {
        const token = localStorage.getItem('roammate_token');
-       await axios.delete(`http://localhost:5000/api/trips/${tripId}`, {
+       await axios.delete(`${API_BASE_URL}/api/trips/${tripId}`, {
          headers: { Authorization: `Bearer ${token}` }
        });
        setUserTrips(prev => prev.filter(t => t._id !== tripId));

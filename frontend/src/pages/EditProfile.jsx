@@ -3,9 +3,10 @@ import axios from 'axios';
 import { motion } from 'framer-motion';
 import TopNavBar from '../components/layout/TopNavBar';
 import './EditProfile.css';
+import { API_BASE_URL } from '../config';
 
-const API_PROFILE = 'http://localhost:5000/api/users/profile';
-const API_UPLOAD = 'http://localhost:5000/api/users/upload';
+const API_PROFILE = `${API_BASE_URL}/api/users/profile`;
+const API_UPLOAD = `${API_BASE_URL}/api/users/upload`;
 
 const INTERESTS_LIST = ['Adventure', 'Trekking', 'Beaches', 'Road Trips', 'Solo Travel', 'Luxury', 'Photography', 'Culture', 'Food', 'Nature'];
 

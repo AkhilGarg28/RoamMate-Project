@@ -6,6 +6,7 @@ import L from 'leaflet';
 import { motion, AnimatePresence } from 'framer-motion';
 import 'leaflet/dist/leaflet.css';
 import './CreateTrip.css';
+import { API_BASE_URL } from '../config';
 
 // Custom Map Marker styling with Bounce Animation
 const markerIcon = new L.DivIcon({
@@ -15,8 +16,8 @@ const markerIcon = new L.DivIcon({
   iconAnchor: [20, 40]
 });
 
-const API_URL = 'http://localhost:5000/api/trips';
-const UPLOAD_URL = 'http://localhost:5000/api/users/upload';
+const API_URL = `${API_BASE_URL}/api/trips`;
+const UPLOAD_URL = `${API_BASE_URL}/api/users/upload`;
 
 // Dynamic Map Location Selector
 function LocationSelector({ position, setPosition, setTempLocationName }) {
