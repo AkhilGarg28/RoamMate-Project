@@ -1,16 +1,22 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { motion } from 'framer-motion';
+import { motion as Motion } from 'framer-motion';
 import TopNavBar from '../components/layout/TopNavBar';
 import { toast } from 'react-hot-toast';
-import './EditProfile.css'; // Inheriting the deep dark theme layouts from EditProfile
+import { useUser } from '../context/UserContext';
+import ReviewsList from '../components/ReviewsList';
+import { API_BASE_URL } from '../services/apiBase';
+import './EditProfile.css';
 
-const API_USERS = 'http://localhost:5000/api/users';
+const API_USERS = `${API_BASE_URL}/users`;
 
 export default function UserProfile({ user, onLogout }) {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { setUser } = useUser();
+  const currentUserId = user?.id || user?._id;
+  const isOwnProfile = Boolean(currentUserId && currentUserId === id);
   const [profile, setProfile] = useState(null);
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [activeTab, setActiveTab] = useState('authored');
@@ -23,53 +29,51 @@ export default function UserProfile({ user, onLogout }) {
   const [isFollowing, setIsFollowing] = useState(false);
   const [followProcessing, setFollowProcessing] = useState(false);
 
-  useEffect(() => {
-    fetchUserData();
-  }, [id]);
-
-  const fetchUserData = async () => {
+  const fetchUserData = useCallback(async () => {
     try {
       setLoading(true);
       const res = await axios.get(`${API_USERS}/${id}`);
       setProfile(res.data);
-      
-      const tripsRes = await axios.get('http://localhost:5000/api/trips');
-      const allTrips = tripsRes.data;
-      
+
+      const tripsRes = await axios.get(`${API_BASE_URL}/trips`);
+      const allTrips = Array.isArray(tripsRes.data) ? tripsRes.data : [];
+
       setAuthoredTrips(allTrips.filter(t => (t.createdBy?._id === id || t.createdBy === id) && t.status !== 'completed'));
-      
-      setPendingTrips(allTrips.filter(t => 
+
+      setPendingTrips(allTrips.filter(t =>
         t.pendingRequests?.some(r => r.userId?._id === id || r.userId === id || r === id) && t.status !== 'completed'
       ));
-      
-      setJoinedTrips(allTrips.filter(t => 
+
+      setJoinedTrips(allTrips.filter(t =>
         t.acceptedMembers?.some(m => m._id === id || m === id) && t.status !== 'completed'
       ));
 
-      setPastTrips(allTrips.filter(t => 
-        t.status === 'completed' && 
+      setPastTrips(allTrips.filter(t =>
+        t.status === 'completed' &&
         (t.createdBy?._id === id || t.createdBy === id || t.acceptedMembers?.some(m => m._id === id || m === id))
       ));
-      
-      if (user) {
-         // Check if current user is following this profile
-         const followingIds = res.data.followers.map(f => f._id || f);
-         setIsFollowing(followingIds.includes(user.id));
 
-         // If looking at our own profile, load our populated savedTrips
-         if (user.id === id && res.data.savedTrips) {
-           setSavedTripsList(res.data.savedTrips);
-         }
+      if (currentUserId) {
+        const followingIds = (res.data.followers || []).map(f => f._id || f);
+        setIsFollowing(followingIds.includes(currentUserId));
+
+        if (currentUserId === id && res.data.savedTrips) {
+          setSavedTripsList(res.data.savedTrips);
+        }
       }
       setLoading(false);
     } catch (err) {
       console.error(err);
       setLoading(false);
     }
-  };
+  }, [id, currentUserId]);
+
+  useEffect(() => {
+    fetchUserData();
+  }, [fetchUserData]);
 
   const handleFollowToggle = async () => {
-    if (!user) return alert("Log in to connect with travelers.");
+    if (!user) return toast.error("Log in to connect with travelers.");
     try {
       setFollowProcessing(true);
       const token = localStorage.getItem('roammate_token');
@@ -77,11 +81,10 @@ export default function UserProfile({ user, onLogout }) {
         headers: { Authorization: `Bearer ${token}` }
       });
       setIsFollowing(res.data.isFollowing);
-      // Optimistically update counts
       if (res.data.isFollowing) {
-         setProfile(prev => ({...prev, followers: [...prev.followers, user.id]}));
+         setProfile(prev => ({...prev, followers: [...(prev.followers || []), currentUserId]}));
       } else {
-         setProfile(prev => ({...prev, followers: prev.followers.filter(f => f._id !== user.id && f !== user.id)}));
+         setProfile(prev => ({...prev, followers: (prev.followers || []).filter(f => f._id !== currentUserId && f !== currentUserId)}));
       }
     } catch (err) {
       console.error(err);
@@ -91,33 +94,33 @@ export default function UserProfile({ user, onLogout }) {
   };
 
   const handleReportUser = async () => {
-    if (!user) return alert("Log in to report users.");
+    if (!user) return toast.error("Log in to report users.");
     if (!window.confirm("Are you sure you want to report this user to moderation?")) return;
     try {
       const token = localStorage.getItem('roammate_token');
       await axios.post(`${API_USERS}/${id}/report`, { reason: 'Inappropriate content' }, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      alert('User reported. Our Trust & Safety team will review the account.');
+      toast.success('User reported. Our Trust & Safety team will review the account.');
     } catch (err) {
       console.error(err);
-      alert('Failed to report user.');
+      toast.error('Failed to report user.');
     }
   };
 
   const handleBlockUser = async () => {
-    if (!user) return alert("Log in to block users.");
+    if (!user) return toast.error("Log in to block users.");
     if (!window.confirm("Are you sure you want to block this user?")) return;
     try {
       const token = localStorage.getItem('roammate_token');
       await axios.post(`${API_USERS}/${id}/block`, {}, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      alert('User blocked.');
-      navigate('/discover');
+      toast.success('User blocked.');
+      navigate('/');
     } catch (err) {
       console.error(err);
-      alert('Failed to block user.');
+      toast.error('Failed to block user.');
     }
   };
 
@@ -125,15 +128,14 @@ export default function UserProfile({ user, onLogout }) {
     try {
       setIsProcessingPayment(true);
       const token = localStorage.getItem('roammate_token');
-      const res = await axios.post(`http://localhost:5000/api/payments/checkout-session`, {}, {
+      const res = await axios.post(`${API_BASE_URL}/payments/checkout-session`, {}, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      if (res.data.url) {
-        // Mock success redirect
-        alert("Redirecting to Stripe Sandbox... (Mocking successful upgrade)");
+      if (res.data.url || res.data.success) {
+        toast.success("RoamMate Pro activated!");
         setProfile(prev => ({ ...prev, isPro: true }));
-        // Just for demo, update localStorage user data visually if needed
-        let localUser = JSON.parse(localStorage.getItem('roammate_user'));
+        setUser(prev => prev ? { ...prev, isPro: true } : prev);
+        let localUser = JSON.parse(localStorage.getItem('roammate_user') || 'null');
         if (localUser) {
           localUser.isPro = true;
           localStorage.setItem('roammate_user', JSON.stringify(localUser));
@@ -146,20 +148,21 @@ export default function UserProfile({ user, onLogout }) {
     }
   };
 
-  if (loading) return <div style={{padding:'2rem', color:'white'}}>Loading profile...</div>;
-  if (!profile) return <div style={{padding:'2rem', color:'white'}}>User not found.</div>;
+  if (loading) return <div style={{padding:'2rem', color:'var(--lp-text)'}}>Loading profile...</div>;
+  if (!profile) return <div style={{padding:'2rem', color:'var(--lp-text)'}}>User not found.</div>;
 
   const handleDeleteTrip = async (tripId) => {
     if (!window.confirm("Are you sure you want to permanently delete this trip?")) return;
     try {
        const token = localStorage.getItem('roammate_token');
-       await axios.delete(`http://localhost:5000/api/trips/${tripId}`, {
+       await axios.delete(`${API_BASE_URL}/trips/${tripId}`, {
          headers: { Authorization: `Bearer ${token}` }
        });
        setAuthoredTrips(prev => prev.filter(t => t._id !== tripId));
+       toast.success("Trip deleted.");
     } catch (err) {
        console.error(err);
-       alert("Failed to delete trip");
+       toast.error("Failed to delete trip");
     }
   };
 
@@ -193,7 +196,7 @@ export default function UserProfile({ user, onLogout }) {
         
         {/* PUBLIC PREVIEW CARD */}
         <div className="profile-preview-pane" style={{ flex: '0 0 600px' }}>
-           <motion.div 
+           <Motion.div 
              className="user-profile-card glow-card"
              initial={{ scale: 0.95, opacity: 0 }}
              animate={{ scale: 1, opacity: 1 }}
@@ -208,7 +211,7 @@ export default function UserProfile({ user, onLogout }) {
               </div>
               
               <div className="card-avatar-wrapper">
-                 <img src={profile.photoUrl || `https://ui-avatars.com/api/?name=${profile.username}`} alt="avatar" className="card-avatar" />
+                 <img src={profile.profilePhoto || profile.photoUrl || `https://ui-avatars.com/api/?name=${profile.username}`} alt="avatar" className="card-avatar" />
               </div>
 
               <div className="card-body">
@@ -219,26 +222,26 @@ export default function UserProfile({ user, onLogout }) {
                  </h2>
                  <p className="card-username">@{profile.username}</p>
                  
-                 <div style={{ display: 'flex', justifyContent: 'center', gap: '2rem', marginBottom: '1.5rem', color: '#A0AEC0' }}>
+                 <div style={{ display: 'flex', justifyContent: 'center', gap: '2rem', marginBottom: '1.5rem', color: 'var(--lp-text-secondary)' }}>
                     <div>
-                       <span style={{ color: '#fff', fontWeight: 800 }}>{profile.tripsCompleted || 0}</span> Trips
+                       <span style={{ color: 'var(--lp-text)', fontWeight: 800 }}>{profile.tripsCompleted || (authoredTrips.length + joinedTrips.length + pastTrips.length)}</span> Trips
                     </div>
                     <div>
-                       <span style={{ color: '#fff', fontWeight: 800 }}>{getConnectionsCount()}</span> Connections
+                       <span style={{ color: 'var(--lp-text)', fontWeight: 800 }}>{getConnectionsCount()}</span> Connections
                     </div>
                  </div>
 
-                 {profile.reviewCount > 0 && (
+                 {(profile.totalReviews || profile.reviewCount || 0) > 0 && (
                    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem', marginBottom: '1.5rem', color: '#F59E0B' }}>
                       <span className="material-symbols-outlined" style={{fontVariationSettings: '"FILL" 1'}}>star</span>
-                      <span style={{ fontWeight: 'bold', fontSize: '1.1rem' }}>{profile.avgRating}</span>
-                      <span style={{ color: '#94A3B8' }}>({profile.reviewCount} reviews)</span>
+                      <span style={{ fontWeight: 'bold', fontSize: '1.1rem' }}>{profile.averageRating ?? profile.avgRating}</span>
+                      <span style={{ color: '#94A3B8' }}>({profile.totalReviews ?? profile.reviewCount} reviews)</span>
                    </div>
                  )}
 
                  <p className="card-bio">{profile.bio || "This traveler hasn't written a bio yet."}</p>
                  
-                 {user && user.id === id && !profile.isPro && (
+                 {isOwnProfile && !profile.isPro && (
                     <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1.5rem' }}>
                        <button 
                          onClick={handleGoPro}
@@ -251,7 +254,7 @@ export default function UserProfile({ user, onLogout }) {
                     </div>
                  )}
 
-                 {user && user.id !== id && (
+                 {user && !isOwnProfile && (
                     <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '2rem', flexWrap: 'wrap', justifyContent: 'center' }}>
                        <button 
                          className={`preview-action-btn ${isFollowing ? '' : 'primary'}`}
@@ -335,18 +338,23 @@ export default function UserProfile({ user, onLogout }) {
                    </div>
                  )}
               </div>
-           </motion.div>
+           </Motion.div>
         </div>
 
         {/* TRIPS PANE */}
         <div className="profile-preview-pane" style={{ flex: '1', maxWidth: '600px' }}>
-           <div style={{ display: 'flex', gap: '1rem', borderBottom: '1px solid #1E293B', marginBottom: '1.5rem', overflowX: 'auto', paddingBottom: '0.5rem' }}>
+           <div style={{ display: 'flex', gap: '1rem', borderBottom: '1px solid var(--lp-border)', marginBottom: '1.5rem', overflowX: 'auto', paddingBottom: '0.5rem' }}>
               <button 
                 onClick={() => setActiveTab('authored')}
                 style={{ background: 'none', border: 'none', color: activeTab === 'authored' ? '#3B82F6' : '#94A3B8', fontWeight: activeTab === 'authored' ? 'bold' : 'normal', padding: '0.5rem', cursor: 'pointer', borderBottom: activeTab === 'authored' ? '2px solid #3B82F6' : 'none' }}>
                 Created ({authoredTrips.length})
               </button>
-              {user && user.id === id && (
+              <button 
+                onClick={() => setActiveTab('reviews')}
+                style={{ background: 'none', border: 'none', color: activeTab === 'reviews' ? '#3B82F6' : '#94A3B8', fontWeight: activeTab === 'reviews' ? 'bold' : 'normal', padding: '0.5rem', cursor: 'pointer', borderBottom: activeTab === 'reviews' ? '2px solid #3B82F6' : 'none' }}>
+                Reviews ({profile.totalReviews ?? profile.reviewCount ?? 0})
+              </button>
+              {isOwnProfile && (
                 <>
                   <button 
                     onClick={() => setActiveTab('pending')}
@@ -372,16 +380,18 @@ export default function UserProfile({ user, onLogout }) {
               )}
            </div>
 
-           <h3 className="preview-label">{getTabLabel()}</h3>
-           {currentTripsList().length === 0 ? (
+           <h3 className="preview-label">{activeTab === 'reviews' ? 'Traveler Reviews' : getTabLabel()}</h3>
+           {activeTab === 'reviews' ? (
+              <ReviewsList userId={id} />
+           ) : currentTripsList().length === 0 ? (
               <p style={{color: '#94A3B8'}}>No trips found in this category.</p>
            ) : (
               <div style={{display: 'flex', flexDirection: 'column', gap: '1rem'}}>
                  {currentTripsList().map(trip => (
-                    <div key={trip._id} className="glow-card" style={{display: 'flex', flexDirection: 'column', padding: '1.5rem', background: '#0F172A', borderRadius: '1rem', border: '1px solid #1E293B'}}>
+                    <div key={trip._id} className="glow-card" style={{display: 'flex', flexDirection: 'column', padding: '1.5rem', background: 'var(--lp-card)', borderRadius: '1rem', border: '1px solid var(--lp-border)'}}>
                        <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start'}}>
-                          <h4 style={{margin: 0, fontSize: '1.25rem', color: '#fff'}}>{trip.title || trip.locationName}</h4>
-                          {activeTab === 'authored' && user && user.id === id && (
+                          <h4 style={{margin: 0, fontSize: '1.25rem', color: 'var(--lp-text)'}}>{trip.title || trip.locationName}</h4>
+                          {activeTab === 'authored' && isOwnProfile && (
                              <button onClick={() => handleDeleteTrip(trip._id)} style={{background: 'rgba(239,68,68,0.1)', color: '#ef4444', border: 'none', padding: '0.5rem', borderRadius: '8px', cursor: 'pointer', display: 'flex'}}>
                                 <span className="material-symbols-outlined" style={{fontSize: '1.2rem'}}>delete</span>
                              </button>

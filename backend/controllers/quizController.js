@@ -98,11 +98,47 @@ exports.getQuiz = async (req, res) => {
   }
 };
 
+function buildFallbackTravelDNA(answers) {
+  const activity = answers['3'];
+  const dest = answers['6'];
+  const budget = answers['7'];
+  const pace = answers['8'];
+
+  let dnaType = 'Cultural Explorer';
+  if (activity === 'adventure' || dest === 'nature') dnaType = 'Adventurer';
+  else if (budget === 'luxury' || answers['1'] === 'luxury') dnaType = 'Luxury Seeker';
+  else if (budget === 'budget') dnaType = 'Budget Backpacker';
+  else if (activity === 'relaxation' || pace === 'relaxed') dnaType = 'Relaxation Seeker';
+  else if (activity === 'food') dnaType = 'Foodie Traveler';
+  else if (dest === 'urban') dnaType = 'Urban Explorer';
+
+  return {
+    dnaType,
+    description: `You travel with a ${pace || 'balanced'} pace and gravitate toward ${dest || 'memorable'} landscapes and ${activity || 'authentic'} experiences. You connect best with companions who share your rhythm and curiosity.`,
+    traits: [
+      `${pace ? pace.charAt(0).toUpperCase() + pace.slice(1) : 'Balanced'} Paced`,
+      `${activity ? activity.charAt(0).toUpperCase() + activity.slice(1) : 'Curious'} Driven`,
+      `${budget ? budget.charAt(0).toUpperCase() + budget.slice(1) : 'Moderate'} Budget`,
+      'Squad Friendly'
+    ],
+    idealDestinations: dest === 'nature'
+      ? ['Manali, India', 'Reykjavik, Iceland', 'Queenstown, NZ']
+      : dest === 'beach'
+        ? ['Bali, Indonesia', 'Goa, India', 'Santorini, Greece']
+        : ['Tokyo, Japan', 'Paris, France', 'Jaipur, India'],
+    travelTips: [
+      'Align daily wake-up times and pace with your trip crew before booking.',
+      'Use shared expense tracking early so group costs stay transparent.',
+      'Leave at least one unscheduled half-day for spontaneous local discoveries.'
+    ]
+  };
+}
+
 // Submit quiz and get Travel DNA
 exports.submitQuiz = async (req, res) => {
   try {
     const { answers } = req.body;
-    const userId = req.user.id;
+    const userId = req.user.id || req.user._id;
 
     if (!answers || Object.keys(answers).length < 8) {
       return res.status(400).json({
@@ -135,10 +171,15 @@ Analyze these answers and create a unique Travel DNA profile. Return ONLY valid 
 
 Return ONLY the JSON, no markdown formatting.`;
 
-    // Call Gemini
-    const response = await generateContent(prompt);
-    const cleanedResponse = cleanJsonResponse(response);
-    const travelDNA = JSON.parse(cleanedResponse);
+    let travelDNA;
+    try {
+      const response = await generateContent(prompt);
+      const cleanedResponse = cleanJsonResponse(response);
+      travelDNA = JSON.parse(cleanedResponse);
+    } catch (aiError) {
+      console.warn('Quiz AI fallback triggered:', aiError.message);
+      travelDNA = buildFallbackTravelDNA(answers);
+    }
 
     // Update user's Travel DNA
     await User.findByIdAndUpdate(userId, {

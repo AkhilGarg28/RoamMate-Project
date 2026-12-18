@@ -2,7 +2,7 @@
 // Bug 8 Exploration Test: General UI issues
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { BrowserRouter } from 'react-router-dom';
 import axios from 'axios';
@@ -277,7 +277,6 @@ describe('Bug 8 Exploration: General UI issues', () => {
     if (cards.length > 0) {
       const firstCard = cards[0];
       const backgroundColor = getComputedStyleValue(firstCard, 'background-color');
-      const textColor = getComputedStyleValue(firstCard, 'color');
 
       // EXPECTED TO FAIL: Colors might be hardcoded instead of using CSS variables
       // In dark theme, background should be dark and text should be light

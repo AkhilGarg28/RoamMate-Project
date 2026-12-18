@@ -291,6 +291,14 @@
   box-shadow: 0 4px 15px var(--lp-accent-glow);
 }
 
+.quiz-btn-submit:disabled {
+  background: var(--lp-border, #334155);
+  color: var(--lp-text-secondary, #cbd5e1);
+  box-shadow: none;
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+
 .quiz-btn-submit:hover:not(:disabled) {
   transform: translateY(-2px);
   box-shadow: 0 8px 25px var(--lp-accent-glow);

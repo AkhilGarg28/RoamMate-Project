@@ -214,8 +214,8 @@ const memoryArb = fc.record({
   location: fc.option(
     fc.record({
       name: fc.string({ minLength: 1, maxLength: 100 }),
-      lat: fc.double({ min: -90, max: 90 }),
-      lng: fc.double({ min: -180, max: 180 }),
+      lat: fc.double({ min: -90, max: 90, noNaN: true }),
+      lng: fc.double({ min: -180, max: 180, noNaN: true }),
     }),
     { nil: undefined }
   ),
@@ -224,7 +224,7 @@ const memoryArb = fc.record({
 const expenseArb = fc.record({
   tripId: fc.string({ minLength: 10, maxLength: 24 }),
   title: fc.string({ minLength: 1, maxLength: 100 }),
-  amount: fc.double({ min: 0.01, max: 100000 }),
+  amount: fc.double({ min: 0.01, max: 100000, noNaN: true }),
   currency: fc.constantFrom('INR', 'USD', 'EUR', 'GBP'),
   paidBy: fc.string({ minLength: 10, maxLength: 24 }),
   splitAmong: fc.array(fc.string({ minLength: 10, maxLength: 24 }), { maxLength: 10 }),
@@ -246,10 +246,10 @@ const experienceArb = fc.record({
   category: fc.constantFrom('adventure', 'cultural', 'food', 'nature', 'urban', 'wellness', 'other'),
   location: fc.record({
     name: fc.string({ minLength: 1, maxLength: 100 }),
-    lat: fc.double({ min: -90, max: 90 }),
-    lng: fc.double({ min: -180, max: 180 }),
+    lat: fc.double({ min: -90, max: 90, noNaN: true }),
+    lng: fc.double({ min: -180, max: 180, noNaN: true }),
   }),
-  price: fc.double({ min: 1, max: 10000 }),
+  price: fc.double({ min: 1, max: 10000, noNaN: true }),
   duration: fc.integer({ min: 1, max: 24 }),
   maxParticipants: fc.integer({ min: 1, max: 50 }),
 });

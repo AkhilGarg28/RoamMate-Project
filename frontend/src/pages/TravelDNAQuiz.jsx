@@ -4,6 +4,7 @@ import axios from 'axios';
 import { useUser } from '../context/UserContext';
 import gsap from 'gsap';
 import toast, { Toaster } from 'react-hot-toast';
+import { API_BASE_URL } from '../services/apiBase';
 import './TravelDNAQuiz.css';
 
 // Icon mapper for all 32 options to show visual indicators on quiz cards
@@ -78,7 +79,7 @@ export default function TravelDNAQuiz() {
     try {
       const token = localStorage.getItem('roammate_token');
       const response = await axios.get(
-        'http://localhost:5000/api/quiz',
+        `${API_BASE_URL}/quiz`,
         {
           headers: { Authorization: `Bearer ${token}` }
         }
@@ -107,37 +108,49 @@ export default function TravelDNAQuiz() {
 
   const handleNext = () => {
     if (currentQuestion < questions.length - 1) {
-      // GSAP slide out left animation
-      gsap.to(cardRef.current, {
-        x: -50,
-        opacity: 0,
-        duration: 0.25,
-        onComplete: () => {
-          setCurrentQuestion(prev => prev + 1);
-          gsap.fromTo(cardRef.current, 
-            { x: 50, opacity: 0 },
-            { x: 0, opacity: 1, duration: 0.35, ease: 'power2.out' }
-          );
-        }
-      });
+      if (cardRef.current) {
+        gsap.killTweensOf(cardRef.current);
+        gsap.to(cardRef.current, {
+          x: -50,
+          opacity: 0,
+          duration: 0.2,
+          onComplete: () => {
+            setCurrentQuestion(prev => Math.min(prev + 1, questions.length - 1));
+            if (cardRef.current) {
+              gsap.fromTo(cardRef.current,
+                { x: 50, opacity: 0 },
+                { x: 0, opacity: 1, duration: 0.28, ease: 'power2.out' }
+              );
+            }
+          }
+        });
+      } else {
+        setCurrentQuestion(prev => Math.min(prev + 1, questions.length - 1));
+      }
     }
   };
 
   const handlePrevious = () => {
     if (currentQuestion > 0) {
-      // GSAP slide out right animation
-      gsap.to(cardRef.current, {
-        x: 50,
-        opacity: 0,
-        duration: 0.25,
-        onComplete: () => {
-          setCurrentQuestion(prev => prev - 1);
-          gsap.fromTo(cardRef.current, 
-            { x: -50, opacity: 0 },
-            { x: 0, opacity: 1, duration: 0.35, ease: 'power2.out' }
-          );
-        }
-      });
+      if (cardRef.current) {
+        gsap.killTweensOf(cardRef.current);
+        gsap.to(cardRef.current, {
+          x: 50,
+          opacity: 0,
+          duration: 0.2,
+          onComplete: () => {
+            setCurrentQuestion(prev => Math.max(prev - 1, 0));
+            if (cardRef.current) {
+              gsap.fromTo(cardRef.current,
+                { x: -50, opacity: 0 },
+                { x: 0, opacity: 1, duration: 0.28, ease: 'power2.out' }
+              );
+            }
+          }
+        });
+      } else {
+        setCurrentQuestion(prev => Math.max(prev - 1, 0));
+      }
     }
   };
 
@@ -153,7 +166,7 @@ export default function TravelDNAQuiz() {
     try {
       const token = localStorage.getItem('roammate_token');
       const response = await axios.post(
-        'http://localhost:5000/api/quiz/submit',
+        `${API_BASE_URL}/quiz/submit`,
         { answers },
         {
           headers: { Authorization: `Bearer ${token}` }

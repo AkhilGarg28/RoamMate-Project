@@ -60,7 +60,7 @@ export default function Navbar() {
           {/* Auth Routing Buttons */}
           <Link to="/login" className="lp-btn-login">Log In</Link>
           <button 
-            onClick={() => navigate('/login')} 
+            onClick={() => navigate('/signup')} 
             className="lp-btn-signup"
           >
             Sign Up

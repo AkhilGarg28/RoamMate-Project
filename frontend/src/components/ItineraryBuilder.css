@@ -124,13 +124,17 @@
 }
 
 .btn-primary {
-  background: var(--primary-color);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: linear-gradient(135deg, #3B82F6, #8B5CF6);
   color: white;
   border: none;
 }
 
 .btn-primary:hover {
-  background: var(--primary-hover);
+  filter: brightness(1.08);
 }
 
 .btn-secondary {

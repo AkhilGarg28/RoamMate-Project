@@ -459,7 +459,7 @@ USER PROFILE:
 - Name: ${user.name}
 - Interests: ${user.interests?.join(', ') || 'Not specified'}
 - Travel Style: ${user.travelDNA || 'Not specified'}
-- Budget Preference: ${user.country === 'IN' ? 'INR' : 'USD'}
+- Budget Preference: ${user.country === 'US' ? 'USD' : 'INR'}
 - Location: ${user.country || 'Not specified'}
 
 AVAILABLE TRIPS:

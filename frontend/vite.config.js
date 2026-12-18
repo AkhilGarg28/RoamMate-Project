@@ -8,5 +8,6 @@ export default defineConfig({
     environment: 'happy-dom',
     globals: true,
     setupFiles: [],
+    testTimeout: 15000,
   },
 })

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { getLocalCurrencyInfo, getLocalCurrencyInfoSync, formatBudget } from '../currency.js';
 
 describe('Currency Utility Functions', () => {
@@ -35,7 +35,7 @@ describe('Currency Utility Functions', () => {
       Intl.DateTimeFormat = originalDateTimeFormat;
     });
 
-    it('should return USD for non-Indian timezones', () => {
+    it('should return INR for non-Indian timezones since INR is the default', () => {
       const originalDateTimeFormat = Intl.DateTimeFormat;
       Intl.DateTimeFormat = vi.fn(() => ({
         resolvedOptions: () => ({ timeZone: 'America/New_York' })
@@ -43,15 +43,15 @@ describe('Currency Utility Functions', () => {
 
       const result = getLocalCurrencyInfoSync();
       
-      expect(result.symbol).toBe('$');
-      expect(result.code).toBe('USD');
-      expect(result.formatting.locale).toBe('en-US');
-      expect(result.formatting.currency).toBe('USD');
+      expect(result.symbol).toBe('₹');
+      expect(result.code).toBe('INR');
+      expect(result.formatting.locale).toBe('en-IN');
+      expect(result.formatting.currency).toBe('INR');
 
       Intl.DateTimeFormat = originalDateTimeFormat;
     });
 
-    it('should default to USD on error', () => {
+    it('should default to INR on error', () => {
       const originalDateTimeFormat = Intl.DateTimeFormat;
       Intl.DateTimeFormat = vi.fn(() => {
         throw new Error('Timezone detection failed');
@@ -59,8 +59,8 @@ describe('Currency Utility Functions', () => {
 
       const result = getLocalCurrencyInfoSync();
       
-      expect(result.symbol).toBe('$');
-      expect(result.code).toBe('USD');
+      expect(result.symbol).toBe('₹');
+      expect(result.code).toBe('INR');
 
       Intl.DateTimeFormat = originalDateTimeFormat;
     });
@@ -79,8 +79,8 @@ describe('Currency Utility Functions', () => {
       expect(formatBudget(5000, 'USD')).toBe('$5,000');
     });
 
-    it('should default to USD when no currency code provided', () => {
-      expect(formatBudget(10000)).toBe('$10,000');
+    it('should default to INR when no currency code provided', () => {
+      expect(formatBudget(10000)).toBe('₹10,000');
     });
 
     it('should handle small amounts correctly', () => {
@@ -113,7 +113,7 @@ describe('Currency Utility Functions', () => {
       Intl.DateTimeFormat = originalDateTimeFormat;
     });
 
-    it('should default to USD when timezone is non-Indian', async () => {
+    it('should default to INR when timezone is non-Indian', async () => {
       // Mock timezone to be non-Indian
       const originalDateTimeFormat = Intl.DateTimeFormat;
       Intl.DateTimeFormat = vi.fn(() => ({
@@ -122,8 +122,8 @@ describe('Currency Utility Functions', () => {
 
       const result = await getLocalCurrencyInfo();
       
-      expect(result.symbol).toBe('$');
-      expect(result.code).toBe('USD');
+      expect(result.symbol).toBe('₹');
+      expect(result.code).toBe('INR');
 
       Intl.DateTimeFormat = originalDateTimeFormat;
     });

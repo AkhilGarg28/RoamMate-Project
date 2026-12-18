@@ -1,9 +1,20 @@
 const Trip = require('../models/Trip');
 const Message = require('../models/Message');
 const Expense = require('../models/Expense');
+const Itinerary = require('../models/Itinerary');
+const Memory = require('../models/Memory');
 const User = require('../models/User');
 const Notification = require('../models/Notification');
+const TravelPassport = require('../models/TravelPassport');
 const { getCache, setCache, clearCache } = require('../utils/cache');
+
+const isTripParticipant = (trip, userId) => {
+  if (!trip || !userId) return false;
+  const uid = userId.toString();
+  const hostId = (trip.createdBy?._id || trip.createdBy)?.toString();
+  if (hostId === uid) return true;
+  return (trip.acceptedMembers || []).some(m => (m._id || m).toString() === uid);
+};
 
 // Helper function for legacy fallback distance calculations (if needed)
 function getDistanceFromLatLonInKm(lat1, lon1, lat2, lon2) {
@@ -27,32 +38,53 @@ exports.getAllTrips = async (req, res) => {
     const cachedData = getCache(cacheKey);
     if (cachedData) return res.json(cachedData);
 
-    let query = { status: 'active' };
+    let trips = [];
 
     if (lat && lng && radius) {
       const userLat = parseFloat(lat);
       const userLng = parseFloat(lng);
-      const maxRadiusMeters = parseFloat(radius) * 1000; // km to meters
-      
-      query.location = {
-        $nearSphere: {
-          $geometry: {
-            type: 'Point',
-            coordinates: [userLng, userLat]
-          },
-          $maxDistance: maxRadiusMeters
+      const radiusKm = parseFloat(radius);
+      const maxRadiusMeters = radiusKm * 1000;
+
+      if (!Number.isNaN(userLat) && !Number.isNaN(userLng) && !Number.isNaN(radiusKm)) {
+        try {
+          trips = await Trip.find({
+            status: 'active',
+            location: {
+              $nearSphere: {
+                $geometry: {
+                  type: 'Point',
+                  coordinates: [userLng, userLat]
+                },
+                $maxDistance: maxRadiusMeters
+              }
+            }
+          })
+            .populate('createdBy', 'username name profilePhoto isVerified email')
+            .populate('pendingRequests.userId', 'username')
+            .populate('acceptedMembers', 'username');
+        } catch (geoErr) {
+          console.warn('Geo query fallback activated:', geoErr.message);
+          const allActive = await Trip.find({ status: 'active' })
+            .populate('createdBy', 'username name profilePhoto isVerified email')
+            .populate('pendingRequests.userId', 'username')
+            .populate('acceptedMembers', 'username')
+            .sort('-createdAt');
+          trips = allActive.filter(t => {
+            if (!t.coordinates?.lat || !t.coordinates?.lng) return false;
+            return getDistanceFromLatLonInKm(userLat, userLng, t.coordinates.lat, t.coordinates.lng) <= radiusKm;
+          });
         }
-      };
+      }
     }
 
-    let trips = await Trip.find(query)
-      .populate('createdBy', 'username name profilePhoto isVerified email')
-      .populate('pendingRequests.userId', 'username')
-      .populate('acceptedMembers', 'username')
-      .sort('-createdAt');
-
-    // If query has no coords, sort by createdAt. 
-    // If query has coords, Mongo $nearSphere sorts by distance automatically.
+    if (!lat || !lng || !radius) {
+      trips = await Trip.find({ status: 'active' })
+        .populate('createdBy', 'username name profilePhoto isVerified email')
+        .populate('pendingRequests.userId', 'username')
+        .populate('acceptedMembers', 'username')
+        .sort('-createdAt');
+    }
 
     setCache(cacheKey, trips, 30);
     res.json(trips);
@@ -134,6 +166,7 @@ exports.getDashboardMe = async (req, res) => {
     const userId = req.user.id;
     
     const hosted = await Trip.find({ createdBy: userId })
+      .populate('createdBy', 'username name profilePhoto')
       .populate('pendingRequests.userId', 'username profilePhoto')
       .populate('acceptedMembers', 'username profilePhoto')
       .sort({ createdAt: -1 });
@@ -227,9 +260,14 @@ exports.createTrip = async (req, res) => {
     });
     
     await newTrip.save();
-    
+
     await User.findByIdAndUpdate(req.user.id, { $push: { tripsCreated: newTrip._id } });
-    
+    await TravelPassport.findOneAndUpdate(
+      { userId: req.user.id },
+      { $inc: { totalTrips: 1, 'stats.tripsCreated': 1, totalPoints: 25 } },
+      { upsert: true, returnDocument: 'after' }
+    );
+
     clearCache('trips_');
     res.status(201).json(newTrip);
   } catch (err) {
@@ -355,15 +393,29 @@ exports.deleteTrip = async (req, res) => {
   try {
     const trip = await Trip.findById(req.params.id);
     if (!trip) return res.status(404).json({ error: 'Trip not found' });
+    if (!isTripParticipant(trip, req.user.id)) {
+      return res.status(403).json({ error: 'Only trip participants can generate itineraries' });
+    }
     
     if (trip.createdBy.toString() !== req.user.id) {
       return res.status(403).json({ error: 'Only the host can delete this trip' });
     }
     
     await Trip.findByIdAndDelete(req.params.id);
-    await Message.deleteMany({ tripId: req.params.id });
+    await Promise.all([
+      Message.deleteMany({ tripId: req.params.id }),
+      Expense.deleteMany({ tripId: req.params.id }),
+      Itinerary.deleteMany({ tripId: req.params.id }),
+      Memory.deleteMany({ tripId: req.params.id }),
+      Notification.deleteMany({ tripId: req.params.id }),
+      User.updateMany(
+        { $or: [{ tripsCreated: req.params.id }, { savedTrips: req.params.id }] },
+        { $pull: { tripsCreated: req.params.id, savedTrips: req.params.id } }
+      )
+    ]);
     
     clearCache('trips_');
+    clearCache(`trip_${req.params.id}`);
     res.json({ message: 'Trip deleted successfully' });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -373,6 +425,12 @@ exports.deleteTrip = async (req, res) => {
 // 11. GET expenses
 exports.getExpenses = async (req, res) => {
   try {
+    const trip = await Trip.findById(req.params.id);
+    if (!trip) return res.status(404).json({ error: 'Trip not found' });
+    if (!isTripParticipant(trip, req.user.id)) {
+      return res.status(403).json({ error: 'Access denied: trip participants only' });
+    }
+
     const expenses = await Expense.find({ tripId: req.params.id })
       .populate('paidBy', 'username profilePhoto')
       .populate('splitAmong', 'username profilePhoto')
@@ -388,11 +446,15 @@ exports.addExpense = async (req, res) => {
   try {
     const tripId = req.params.id;
     const { title, amount, currency, paidBy, splitAmong } = req.body;
+    const trip = await Trip.findById(tripId);
+    if (!trip) return res.status(404).json({ error: 'Trip not found' });
+    if (!isTripParticipant(trip, req.user.id)) {
+      return res.status(403).json({ error: 'Access denied: trip participants only' });
+    }
     
     let finalSplitAmong = splitAmong;
     if (!finalSplitAmong || finalSplitAmong.length === 0) {
-      const trip = await Trip.findById(tripId);
-      finalSplitAmong = [trip.createdBy, ...trip.acceptedMembers];
+      finalSplitAmong = [trip.createdBy, ...(trip.acceptedMembers || [])];
     }
 
     const expense = new Expense({
@@ -414,11 +476,18 @@ exports.addExpense = async (req, res) => {
 // 13. PUT settle expense
 exports.settleExpense = async (req, res) => {
   try {
-    const expense = await Expense.findByIdAndUpdate(
-      req.params.expenseId,
+    const trip = await Trip.findById(req.params.id);
+    if (!trip) return res.status(404).json({ error: 'Trip not found' });
+    if (!isTripParticipant(trip, req.user.id)) {
+      return res.status(403).json({ error: 'Access denied: trip participants only' });
+    }
+
+    const expense = await Expense.findOneAndUpdate(
+      { _id: req.params.expenseId, tripId: req.params.id },
       { settled: true },
       { new: true }
     );
+    if (!expense) return res.status(404).json({ error: 'Expense not found' });
     res.json(expense);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -454,6 +523,9 @@ exports.generateItinerary = async (req, res) => {
   try {
     const trip = await Trip.findById(req.params.id);
     if (!trip) return res.status(404).json({ error: 'Trip not found' });
+    if (!isTripParticipant(trip, req.user.id)) {
+      return res.status(403).json({ error: 'Only trip participants can generate itineraries' });
+    }
     
     const { days } = req.body;
     let numDays = days || 3;
@@ -487,6 +559,9 @@ exports.getBudgetConfidence = async (req, res) => {
   try {
     const trip = await Trip.findById(req.params.id);
     if (!trip) return res.status(404).json({ error: 'Trip not found' });
+    if (!isTripParticipant(trip, req.user.id)) {
+      return res.status(403).json({ error: 'Only trip participants can generate itineraries' });
+    }
     if (!trip.budget) return res.json({ confidence: 0, suggestion: 'No budget set.' });
 
     let confidenceScore = 85; 

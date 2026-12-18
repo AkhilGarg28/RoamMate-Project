@@ -5,11 +5,6 @@ import * as fc from 'fast-check';
 // and test the real logic via a re-importable helper approach.
 // Instead, we test fetchSuggestions directly and mock global fetch.
 
-// Helper to build a Nominatim-style result
-function makeNominatimResult(displayName, lat, lon) {
-  return { display_name: displayName, lat: String(lat), lon: String(lon) };
-}
-
 describe('GeocodingService', () => {
   beforeEach(() => {
     vi.resetAllMocks();

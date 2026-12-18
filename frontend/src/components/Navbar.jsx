@@ -1,23 +1,26 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { useUser } from '../context/UserContext';
-// import { useTheme } from '../context/ThemeContext'; // assuming theme toggle is handled elsewhere or we include a basic one
 import ProUpgradeModal from './ProUpgradeModal';
-// i18next would normally be imported, if available. We will mock the language click behavior or try to use a global if available
-// import i18next from 'i18next';
 
 export default function Navbar() {
   const { user, logoutUser } = useUser();
   const location = useLocation();
-  const navigate = useNavigate();
   
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
+  const [prevPath, setPrevPath] = useState(location.pathname);
   const [showPro, setShowPro] = useState(false);
   
   const [language, setLanguage] = useState(localStorage.getItem('i18nextLng') || 'en');
   
   const dropdownRef = useRef(null);
+
+  if (prevPath !== location.pathname) {
+    setPrevPath(location.pathname);
+    setShowMobileMenu(false);
+    setShowDropdown(false);
+  }
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -29,12 +32,6 @@ export default function Navbar() {
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
-
-  // Close menus on route change
-  useEffect(() => {
-    setShowMobileMenu(false);
-    setShowDropdown(false);
-  }, [location]);
 
   const handleLanguageToggle = (lang) => {
     setLanguage(lang);

@@ -11,7 +11,7 @@ export default function TravelDNAModal({ open }) {
       left: 0,
       right: 0,
       bottom: 0,
-      backgroundColor: 'var(--bg-primary, #ffffff)',
+      backgroundColor: 'var(--lp-bg, #020617)',
       zIndex: 9999,
       overflowY: 'auto'
     }}>

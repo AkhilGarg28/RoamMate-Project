@@ -4,7 +4,8 @@ const User = require('../models/User');
 // Get subscription plans
 exports.getPlans = async (req, res) => {
   try {
-    const currency = req.user?.country === 'IN' ? 'INR' : 'USD';
+    const user = req.user ? await User.findById(req.user.id || req.user._id).select('country') : null;
+    const currency = user?.country === 'US' ? 'USD' : 'INR';
 
     const plans = {
       free: {
@@ -60,7 +61,7 @@ exports.getPlans = async (req, res) => {
 // Get user's subscription
 exports.getSubscription = async (req, res) => {
   try {
-    const userId = req.user._id;
+    const userId = req.user.id || req.user._id;
 
     let subscription = await Subscription.findOne({ userId }).lean();
 
@@ -94,7 +95,7 @@ exports.getSubscription = async (req, res) => {
 exports.subscribe = async (req, res) => {
   try {
     const { plan, paymentMethod, transactionId } = req.body;
-    const userId = req.user._id;
+    const userId = req.user.id || req.user._id;
 
     // Validation
     if (!['pro_monthly', 'pro_yearly'].includes(plan)) {
@@ -113,8 +114,9 @@ exports.subscribe = async (req, res) => {
 
     // Check existing subscription
     let subscription = await Subscription.findOne({ userId });
+    const currentUser = await User.findById(userId).select('country');
 
-    const currency = req.user.country === 'IN' ? 'INR' : 'USD';
+    const currency = currentUser?.country === 'US' ? 'USD' : 'INR';
     const amount = plan === 'pro_monthly' 
       ? (currency === 'INR' ? 499 : 9.99)
       : (currency === 'INR' ? 4999 : 99.99);
@@ -183,7 +185,7 @@ exports.subscribe = async (req, res) => {
 // Cancel subscription
 exports.cancelSubscription = async (req, res) => {
   try {
-    const userId = req.user._id;
+    const userId = req.user.id || req.user._id;
 
     const subscription = await Subscription.findOne({ userId });
 
@@ -224,7 +226,7 @@ exports.cancelSubscription = async (req, res) => {
 // Reactivate subscription
 exports.reactivateSubscription = async (req, res) => {
   try {
-    const userId = req.user._id;
+    const userId = req.user.id || req.user._id;
 
     const subscription = await Subscription.findOne({ userId });
 

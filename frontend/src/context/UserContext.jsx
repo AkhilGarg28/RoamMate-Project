@@ -1,7 +1,8 @@
-import React, { createContext, useState, useEffect, useContext } from 'react';
+import React, { createContext, useState, useContext } from 'react';
 
 const UserContext = createContext();
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useUser = () => useContext(UserContext);
 
 // Decode JWT payload without verifying signature (client-side check only)
@@ -15,31 +16,36 @@ const isTokenExpired = (token) => {
   }
 };
 
-export const UserProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
+const readStoredUser = () => {
+  const token = localStorage.getItem('roammate_token');
+  const storedUser = localStorage.getItem('roammate_user');
+  if (!token || !storedUser) return null;
+  if (isTokenExpired(token)) {
+    localStorage.removeItem('roammate_token');
+    localStorage.removeItem('roammate_user');
+    return null;
+  }
+  try {
+    return JSON.parse(storedUser);
+  } catch (e) {
+    console.error("Failed to parse user from local storage", e);
+    return null;
+  }
+};
 
-  useEffect(() => {
-    // Restore user session on mount
-    const token = localStorage.getItem('roammate_token');
-    const storedUser = localStorage.getItem('roammate_user');
-    if (token && storedUser) {
-      // Clear session if token is already expired
-      if (isTokenExpired(token)) {
-        localStorage.removeItem('roammate_token');
-        localStorage.removeItem('roammate_user');
-        return;
-      }
-      try {
-        setUser(JSON.parse(storedUser));
-      } catch (e) {
-        console.error("Failed to parse user from local storage", e);
-      }
-    }
-  }, []);
+export const UserProvider = ({ children }) => {
+  const [user, setUser] = useState(() => readStoredUser());
 
   const updateUser = (updatedUser) => {
-    setUser(updatedUser);
-    localStorage.setItem('roammate_user', JSON.stringify(updatedUser));
+    setUser(prev => {
+      const next = typeof updatedUser === 'function' ? updatedUser(prev) : updatedUser;
+      if (next) {
+        localStorage.setItem('roammate_user', JSON.stringify(next));
+      } else {
+        localStorage.removeItem('roammate_user');
+      }
+      return next;
+    });
   };
 
   const loginUser = (userData, token) => {

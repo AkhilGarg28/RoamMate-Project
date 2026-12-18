@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion as Motion } from 'framer-motion';
 import axios from 'axios';
 import { toast } from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
+import { API_BASE_URL } from '../../services/apiBase';
 import './TripDetailsModal.css';
 
 export default function TripDetailsModal({ trip, onClose }) {
@@ -16,7 +17,7 @@ export default function TripDetailsModal({ trip, onClose }) {
       const fetchConfidence = async () => {
         try {
           const token = localStorage.getItem('roammate_token');
-          const res = await axios.get(`http://localhost:5000/api/trips/${trip._id}/budget-confidence`, {
+          const res = await axios.get(`${API_BASE_URL}/trips/${trip._id}/budget-confidence`, {
             headers: { Authorization: `Bearer ${token}` }
           });
           setBudgetConfidence(res.data);
@@ -43,7 +44,7 @@ export default function TripDetailsModal({ trip, onClose }) {
     try {
       setIsSubmitting(true);
       const token = localStorage.getItem('roammate_token');
-      await axios.post(`http://localhost:5000/api/trips/${trip._id}/request`, 
+      await axios.post(`${API_BASE_URL}/trips/${trip._id}/request`, 
         { message }, 
         {
           headers: { Authorization: `Bearer ${token}` }
@@ -62,7 +63,7 @@ export default function TripDetailsModal({ trip, onClose }) {
     try {
       setIsSubmitting(true);
       const token = localStorage.getItem('roammate_token');
-      await axios.post(`http://localhost:5000/api/messages/prejoin`, 
+      await axios.post(`${API_BASE_URL}/messages/prejoin`, 
         { tripId: trip._id }, 
         {
           headers: { Authorization: `Bearer ${token}` }
@@ -81,7 +82,7 @@ export default function TripDetailsModal({ trip, onClose }) {
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <motion.div 
+      <Motion.div 
         className="modal-content glass-panel"
         initial={{ scale: 0.8, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
@@ -184,7 +185,7 @@ export default function TripDetailsModal({ trip, onClose }) {
             </div>
           </div>
         </div>
-      </motion.div>
+      </Motion.div>
     </div>
   );
 }

@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
+import { Search, Plane, BadgeCheck } from 'lucide-react';
+import { API_BASE_URL } from '../services/apiBase';
 import './GlobalSearch.css';
 
 export default function GlobalSearch() {
@@ -10,6 +12,7 @@ export default function GlobalSearch() {
   const [loading, setLoading] = useState(false);
   const debounceRef = useRef(null);
   const wrapperRef = useRef(null);
+  const inputRef = useRef(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -18,8 +21,18 @@ export default function GlobalSearch() {
         setIsOpen(false);
       }
     }
+    function handleShortcut(event) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        inputRef.current?.focus();
+      }
+    }
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleShortcut);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleShortcut);
+    };
   }, []);
 
   const handleSearch = (e) => {
@@ -39,7 +52,7 @@ export default function GlobalSearch() {
 
     debounceRef.current = setTimeout(async () => {
       try {
-        const { data } = await axios.get(`http://localhost:5000/api/search?q=${val}`);
+        const { data } = await axios.get(`${API_BASE_URL}/search?q=${encodeURIComponent(val)}`);
         setResults(data);
       } catch (err) {
         console.error("Search failed", err);
@@ -52,15 +65,20 @@ export default function GlobalSearch() {
   return (
     <div className="global-search-wrapper" ref={wrapperRef}>
       <div className="global-search-input-box">
-        <span className="material-symbols-outlined search-icon">search</span>
+        <Search size={15} strokeWidth={1.75} className="search-icon" aria-hidden="true" />
         <input 
+          ref={inputRef}
           type="text" 
-          placeholder="Search trips, people..." 
+          placeholder="Search trips, destinations..." 
           value={query}
           onChange={handleSearch}
           onFocus={() => { if(query.length >= 2) setIsOpen(true) }}
         />
-        {loading && <span className="search-loading-spinner" />}
+        {loading ? (
+          <span className="search-loading-spinner" />
+        ) : (
+          <kbd className="global-search-kbd">⌘K</kbd>
+        )}
       </div>
 
       {isOpen && (results.users.length > 0 || results.trips.length > 0) && (
@@ -79,7 +97,7 @@ export default function GlobalSearch() {
                      navigate(`/?tripId=${trip._id}`); // Simplified: goes to home, possibly handling open modal if needed or standardizing it
                    }}
                 >
-                  <span className="material-symbols-outlined item-icon">flight_takeoff</span>
+                  <Plane size={15} strokeWidth={1.75} className="item-icon" aria-hidden="true" />
                   <span>{trip.locationName} <small>({new Date(trip.date).toLocaleDateString()})</small></span>
                 </div>
               ))}
@@ -101,7 +119,7 @@ export default function GlobalSearch() {
                 >
                   <img src={user.profilePhoto || `https://ui-avatars.com/api/?name=${user.username}`} alt="avatar" className="search-avatar" />
                   <div style={{display:'flex', flexDirection:'column'}}>
-                    <span>{user.username} {user.isVerified && <span className="material-symbols-outlined verified-badge" style={{fontSize:'14px'}}>verified</span>}</span>
+                    <span>{user.username} {user.isVerified && <BadgeCheck size={14} strokeWidth={2} className="verified-badge" aria-label="Verified" />}</span>
                     <small style={{color:'var(--lp-text-secondary)'}}>{user.name}</small>
                   </div>
                 </div>

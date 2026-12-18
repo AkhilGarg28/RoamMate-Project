@@ -2,23 +2,25 @@ import { useState, useEffect, useRef } from 'react';
 import { X, Send } from 'lucide-react';
 import axios from 'axios';
 import { io } from 'socket.io-client';
+import { toast } from 'react-hot-toast';
+import { API_BASE_URL, getServerBaseUrl } from '../services/apiBase';
 
-const API_URL = 'http://localhost:5000/api/trips';
-const SOCKET_URL = 'http://localhost:5000';
+const API_URL = `${API_BASE_URL}/trips`;
+const SOCKET_URL = getServerBaseUrl();
 
 function ChatMessenger({ trip, user, onClose }) {
   const [messages, setMessages] = useState([]);
   const [inputVal, setInputVal] = useState('');
-  const [socket, setSocket] = useState(null);
   const [accessDenied, setAccessDenied] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
-  
-  const isHost = trip.hostId._id === user.id;
+  const socketRef = useRef(null);
+  const currentUserId = user?.id || user?._id;
+  const hostId = trip?.createdBy?._id || trip?.createdBy || trip?.hostId?._id || trip?.hostId;
+  const isHost = Boolean(currentUserId && hostId && currentUserId === hostId);
 
   const messagesEndRef = useRef(null);
 
   useEffect(() => {
-    // 1. Fetch Chat History
     const fetchChat = async () => {
       try {
         const token = localStorage.getItem('roammate_token');
@@ -35,22 +37,20 @@ function ChatMessenger({ trip, user, onClose }) {
     };
     fetchChat();
 
-    // 2. Setup Socket Connect
     if (!accessDenied) {
       const newSocket = io(SOCKET_URL);
-      setSocket(newSocket);
+      socketRef.current = newSocket;
 
-      newSocket.emit('register_user', user.id);
+      newSocket.emit('register_user', currentUserId);
       newSocket.emit('join_trip_chat', trip._id);
 
       newSocket.on('receive_message', (msg) => {
-        // Need to append populated sender so it matches initial fetch
         setMessages(prev => [...prev, { ...msg, senderId: { _id: msg.senderId, username: 'User' }}]);
       });
 
       return () => newSocket.close();
     }
-  }, [trip._id, accessDenied, user.id]);
+  }, [trip._id, accessDenied, currentUserId]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -58,11 +58,11 @@ function ChatMessenger({ trip, user, onClose }) {
 
   const handleSend = (e) => {
     e.preventDefault();
-    if (!inputVal.trim() || !socket) return;
+    if (!inputVal.trim() || !socketRef.current) return;
 
-    socket.emit('send_message', {
+    socketRef.current.emit('send_message', {
       tripId: trip._id,
-      senderId: user.id,
+      senderId: currentUserId,
       content: inputVal
     });
     
@@ -75,11 +75,10 @@ function ChatMessenger({ trip, user, onClose }) {
       await axios.post(`${API_URL}/${trip._id}/respond`, { requesterId, action: 'accept' }, {
          headers: { Authorization: `Bearer ${token}` }
       });
-      alert('Accepted request!');
-      // Typically we'd refresh the whole dashboard state, 
-      // but for simplicity we rely on the host seeing the chat work.
+      toast.success('Accepted request!');
     } catch (err) {
       console.error(err);
+      toast.error('Failed to accept request');
     }
   };
 
@@ -115,9 +114,9 @@ function ChatMessenger({ trip, user, onClose }) {
              )}
              
              {messages.map((msg, i) => (
-               <div key={i} className={`message ${msg.senderId._id === user.id ? 'message-out' : 'message-in'}`}>
+               <div key={i} className={`message ${(msg.senderId?._id || msg.senderId) === currentUserId ? 'message-out' : 'message-in'}`}>
                  <div style={{ fontSize: '0.7rem', opacity: 0.7, marginBottom: '2px' }}>
-                   {msg.senderId.username || 'Traveler'}
+                   {msg.senderId?.username || 'Traveler'}
                  </div>
                  {msg.content}
                </div>

@@ -1,6 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import axios from 'axios';
 import io from 'socket.io-client';
+import { toast } from 'react-hot-toast';
+import { API_BASE_URL, getServerBaseUrl } from '../services/apiBase';
 import './SOSButton.css';
 
 export default function SOSButton({ tripId }) {
@@ -8,54 +10,13 @@ export default function SOSButton({ tripId }) {
   const [emergencyId, setEmergencyId] = useState(null);
   const [showConfirm, setShowConfirm] = useState(false);
   const [message, setMessage] = useState('');
-  const [socket, setSocket] = useState(null);
-  const [locationInterval, setLocationInterval] = useState(null);
-
-  useEffect(() => {
-    // Setup socket
-    const newSocket = io('http://localhost:5000');
-    setSocket(newSocket);
-
-    // Check for active emergency
-    checkActiveEmergency();
-
-    return () => {
-      if (locationInterval) {
-        clearInterval(locationInterval);
-      }
-      newSocket.disconnect();
-    };
-  }, []);
-
-  const checkActiveEmergency = async () => {
-    try {
-      const token = localStorage.getItem('roammate_token');
-      const response = await axios.get(
-        'http://localhost:5000/api/emergency/active',
-        {
-          headers: { Authorization: `Bearer ${token}` }
-        }
-      );
-
-      if (response.data.success && response.data.data.length > 0) {
-        const userEmergency = response.data.data.find(e => e.userId._id === getUserId());
-        if (userEmergency) {
-          setIsActive(true);
-          setEmergencyId(userEmergency._id);
-          startLocationTracking(userEmergency._id);
-        }
-      }
-    } catch (error) {
-      console.error('Check active emergency error:', error);
-    }
-  };
+  const locationIntervalRef = useRef(null);
 
   const getUserId = () => {
-    // Get user ID from token or context
     const token = localStorage.getItem('roammate_token');
     if (token) {
       const payload = JSON.parse(atob(token.split('.')[1]));
-      return payload.userId;
+      return payload.id || payload._id || payload.userId;
     }
     return null;
   };
@@ -78,13 +39,76 @@ export default function SOSButton({ tripId }) {
     });
   };
 
+  const startLocationTracking = useCallback((eId) => {
+    if (locationIntervalRef.current) {
+      clearInterval(locationIntervalRef.current);
+    }
+    locationIntervalRef.current = setInterval(async () => {
+      try {
+        const location = await getCurrentLocation();
+        const token = localStorage.getItem('roammate_token');
+
+        await axios.put(
+          `${API_BASE_URL}/emergency/${eId}/location`,
+          {
+            lat: location.lat,
+            lng: location.lng
+          },
+          {
+            headers: { Authorization: `Bearer ${token}` }
+          }
+        );
+      } catch (error) {
+        console.error('Update location error:', error);
+      }
+    }, 30000);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const newSocket = io(getServerBaseUrl());
+    const intervalRef = locationIntervalRef;
+
+    const loadActive = async () => {
+      try {
+        const token = localStorage.getItem('roammate_token');
+        if (!token) return;
+        const response = await axios.get(`${API_BASE_URL}/emergency/active`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+
+        if (active && response.data.success && response.data.data.length > 0) {
+          const userEmergency = response.data.data.find(e => e.userId?._id === getUserId());
+          if (userEmergency) {
+            setIsActive(true);
+            setEmergencyId(userEmergency._id);
+            startLocationTracking(userEmergency._id);
+          }
+        }
+      } catch (error) {
+        console.error('Check active emergency error:', error);
+      }
+    };
+
+    loadActive();
+
+    return () => {
+      active = false;
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+      newSocket.disconnect();
+    };
+  }, [startLocationTracking]);
+
   const handleTriggerSOS = async () => {
     try {
       const location = await getCurrentLocation();
       const token = localStorage.getItem('roammate_token');
 
       const response = await axios.post(
-        'http://localhost:5000/api/emergency/trigger',
+        `${API_BASE_URL}/emergency/trigger`,
         {
           tripId: tripId || null,
           lat: location.lat,
@@ -102,37 +126,12 @@ export default function SOSButton({ tripId }) {
         setShowConfirm(false);
         setMessage('');
         startLocationTracking(response.data.data._id);
-        alert('SOS alert sent to your emergency contacts!');
+        toast.success('SOS alert sent to your emergency contacts!');
       }
     } catch (error) {
       console.error('Trigger SOS error:', error);
-      alert(error.response?.data?.error || 'Failed to trigger SOS. Please try again.');
+      toast.error(error.response?.data?.error || 'Failed to trigger SOS. Please try again.');
     }
-  };
-
-  const startLocationTracking = (eId) => {
-    // Update location every 30 seconds
-    const interval = setInterval(async () => {
-      try {
-        const location = await getCurrentLocation();
-        const token = localStorage.getItem('roammate_token');
-
-        await axios.put(
-          `http://localhost:5000/api/emergency/${eId}/location`,
-          {
-            lat: location.lat,
-            lng: location.lng
-          },
-          {
-            headers: { Authorization: `Bearer ${token}` }
-          }
-        );
-      } catch (error) {
-        console.error('Update location error:', error);
-      }
-    }, 30000);
-
-    setLocationInterval(interval);
   };
 
   const handleResolve = async (status) => {
@@ -141,7 +140,7 @@ export default function SOSButton({ tripId }) {
     try {
       const token = localStorage.getItem('roammate_token');
       const response = await axios.post(
-        `http://localhost:5000/api/emergency/${emergencyId}/resolve`,
+        `${API_BASE_URL}/emergency/${emergencyId}/resolve`,
         { status },
         {
           headers: { Authorization: `Bearer ${token}` }
@@ -151,15 +150,15 @@ export default function SOSButton({ tripId }) {
       if (response.data.success) {
         setIsActive(false);
         setEmergencyId(null);
-        if (locationInterval) {
-          clearInterval(locationInterval);
-          setLocationInterval(null);
+        if (locationIntervalRef.current) {
+          clearInterval(locationIntervalRef.current);
+          locationIntervalRef.current = null;
         }
-        alert('Emergency resolved');
+        toast.success('Emergency resolved');
       }
     } catch (error) {
       console.error('Resolve emergency error:', error);
-      alert(error.response?.data?.error || 'Failed to resolve emergency');
+      toast.error(error.response?.data?.error || 'Failed to resolve emergency');
     }
   };
 

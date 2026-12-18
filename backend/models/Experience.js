@@ -32,7 +32,7 @@ const experienceSchema = new mongoose.Schema({
   },
   currency: {
     type: String,
-    default: 'USD'
+    default: 'INR'
   },
   duration: {
     type: Number, // in hours

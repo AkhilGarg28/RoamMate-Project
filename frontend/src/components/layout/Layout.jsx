@@ -1,5 +1,4 @@
 import TopNavBar from './TopNavBar';
-import BottomNavBar from './BottomNavBar';
 
 export default function Layout({ children, user, onLogout }) {
   return (
@@ -8,7 +7,6 @@ export default function Layout({ children, user, onLogout }) {
       <main className="main-content">
         {children}
       </main>
-      <BottomNavBar />
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { Search } from 'lucide-react';
 import * as GeocodingService from '../services/geocoding.js';
 import SuggestionsDropdown from './SuggestionsDropdown.jsx';
 import './SearchBar.css';
@@ -25,15 +26,17 @@ export default function SearchBar({
   isLoading,
 }) {
   const [activeIndex, setActiveIndex] = useState(-1);
+  const [prevSuggestions, setPrevSuggestions] = useState(suggestions);
   const debounceRef = useRef(null);
   const wrapperRef = useRef(null);
 
   // Reset activeIndex when dropdown closes (suggestions become empty)
-  useEffect(() => {
+  if (prevSuggestions !== suggestions) {
+    setPrevSuggestions(suggestions);
     if (!suggestions || suggestions.length === 0) {
       setActiveIndex(-1);
     }
-  }, [suggestions]);
+  }
 
   // Click-outside detection
   useEffect(() => {
@@ -97,10 +100,12 @@ export default function SearchBar({
   return (
     <div className="search-bar-wrapper" ref={wrapperRef}>
       <div className="glass-search-bar">
-        <span className="material-symbols-outlined search-icon">search</span>
+        <Search size={16} strokeWidth={1.75} className="search-icon" aria-hidden="true" />
+        <span className="search-prefix-label">Where to?</span>
+        <span className="search-divider" aria-hidden="true" />
         <input
           type="text"
-          placeholder="Where do you want to wander?"
+          placeholder="Destination • Dates • Guests • Budget"
           className="quick-search-input"
           value={value}
           onChange={handleInputChange}

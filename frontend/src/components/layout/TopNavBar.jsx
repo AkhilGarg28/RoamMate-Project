@@ -2,15 +2,25 @@ import { useState, useRef, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { io } from 'socket.io-client';
+import {
+  Compass,
+  Menu,
+  Sparkles,
+  Bell,
+  Sun,
+  Moon,
+  MessageSquare,
+} from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import GlobalSearch from '../GlobalSearch';
 import i18n from '../../i18n/i18n';
+import { API_BASE_URL, getServerBaseUrl } from '../../services/apiBase';
 import './TopNavBar.css';
 
 export default function TopNavBar({ user, onLogout }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { theme, resolvedTheme, cycleTheme, themeLabel } = useTheme();
+  const { resolvedTheme, cycleTheme, themeLabel } = useTheme();
 
   // Avatar Dropdown
   const [isDropdownOpen, setIsAvatarDropdownOpen] = useState(false);
@@ -56,7 +66,7 @@ export default function TopNavBar({ user, onLogout }) {
       try {
         const token = localStorage.getItem('roammate_token');
         if(!token) return;
-        const res = await axios.get('http://localhost:5000/api/notifications', {
+        const res = await axios.get(`${API_BASE_URL}/notifications`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         setNotifications(res.data);
@@ -68,8 +78,8 @@ export default function TopNavBar({ user, onLogout }) {
     fetchNotifs();
 
     // Socket listeners
-    const socket = io('http://localhost:5000');
-    socket.emit('register_user', user.id);
+    const socket = io(getServerBaseUrl());
+    socket.emit('register_user', user.id || user._id);
     
     socket.on('receive_notification', (newNotif) => {
        setNotifications(prev => [newNotif, ...prev]);
@@ -96,14 +106,14 @@ export default function TopNavBar({ user, onLogout }) {
       const headers = { Authorization: `Bearer ${token}` };
       
       if (actionType === 'accept') {
-        await axios.post(`http://localhost:5000/api/notifications/${notifId}/accept`, {}, { headers });
+        await axios.post(`${API_BASE_URL}/notifications/${notifId}/accept`, {}, { headers });
       } else if (actionType === 'reject') {
-        await axios.delete(`http://localhost:5000/api/notifications/${notifId}`, { headers });
+        await axios.delete(`${API_BASE_URL}/notifications/${notifId}`, { headers });
       } else if (actionType === 'view_profile') {
         setIsNotifOpen(false);
         navigate(`/user/${senderId}`);
         // mark read silently
-        await axios.post(`http://localhost:5000/api/notifications/${notifId}/read`, {}, { headers });
+        await axios.post(`${API_BASE_URL}/notifications/${notifId}/read`, {}, { headers });
       }
 
       // Optimistically remove from list if resolved
@@ -120,7 +130,7 @@ export default function TopNavBar({ user, onLogout }) {
     if (unreadCount === 0) return;
     try {
       const token = localStorage.getItem('roammate_token');
-      await axios.post('http://localhost:5000/api/notifications/mark-all-read', {}, {
+      await axios.post(`${API_BASE_URL}/notifications/mark-all-read`, {}, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setUnreadCount(0);
@@ -159,8 +169,9 @@ export default function TopNavBar({ user, onLogout }) {
   };
 
   return (
+    <>
     <nav className="top-nav-bar glass-panel shadow-sm">
-      <div className="top-nav-content max-w-screen-2xl mx-auto">
+      <div className="top-nav-content">
         <div className="nav-brand-group">
           {/* HAMBURGER */}
           <button 
@@ -169,79 +180,69 @@ export default function TopNavBar({ user, onLogout }) {
             onClick={() => setIsDrawerOpen(true)}
             aria-label="Open Menu"
           >
-            <span className="material-symbols-outlined">menu</span>
+            <Menu size={20} strokeWidth={1.75} />
           </button>
 
-          <span className="nav-brand text-2xl font-bold tracking-tighter text-blue-700">
-            RoamMate
-          </span>
+          <Link to="/" className="nav-brand-link" aria-label="RoamMate Home">
+            <span className="nav-logo-badge" aria-hidden="true">
+              <Compass size={18} strokeWidth={2} />
+            </span>
+            <span className="nav-brand">RoamMate</span>
+          </Link>
 
-          <div className="hidden md-flex" style={{ flex: 1, margin: '0 1rem' }}>
-            <GlobalSearch />
-          </div>
-
-          <div className="nav-links hidden md-flex">
+          <nav className="nav-links hidden md-flex" aria-label="Primary Navigation">
             <Link to="/" className={`nav-link ${location.pathname === '/' ? 'active-link' : ''}`}>Discover Trips</Link>
             <Link to="/create-trip" className={`nav-link ${location.pathname === '/create-trip' ? 'active-link' : ''}`}>Create Trip</Link>
             <Link to="/dashboard" className={`nav-link ${location.pathname === '/dashboard' ? 'active-link' : ''}`}>My Trips</Link>
             <Link to="/messages" className={`nav-link ${location.pathname === '/messages' ? 'active-link' : ''}`}>My Messenger</Link>
-            <Link to="/plan" className={`nav-link ${location.pathname === '/plan' ? 'active-link' : ''}`}>
-              <span style={{ marginRight: '4px' }}>✦</span>AI Planner
-            </Link>
             <Link to="/experiences" className={`nav-link ${location.pathname === '/experiences' ? 'active-link' : ''}`}>Experiences</Link>
-          </div>
+            <Link to="/plan" className={`nav-link nav-ai-pill ${location.pathname === '/plan' ? 'active-ai-pill' : ''}`}>
+              <Sparkles size={13} strokeWidth={2} aria-hidden="true" />
+              <span>AI Planner</span>
+            </Link>
+          </nav>
         </div>
 
         <div className="nav-actions">
-          {/* Language Toggle */}
-          <div className="lang-toggle" style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginRight: '0.5rem' }}>
-            <button
-              onClick={() => handleLanguageChange('en')}
-              style={{
-                background: 'none',
-                border: 'none',
-                color: currentLang === 'en' ? 'var(--lp-primary)' : 'var(--lp-text-secondary)',
-                fontWeight: currentLang === 'en' ? '600' : '400',
-                cursor: 'pointer',
-                fontSize: '0.875rem'
-              }}
-            >
-              EN
-            </button>
-            <span style={{ color: 'var(--lp-text-secondary)' }}>|</span>
-            <button
-              onClick={() => handleLanguageChange('hi')}
-              style={{
-                background: 'none',
-                border: 'none',
-                color: currentLang === 'hi' ? 'var(--lp-primary)' : 'var(--lp-text-secondary)',
-                fontWeight: currentLang === 'hi' ? '600' : '400',
-                cursor: 'pointer',
-                fontSize: '0.875rem'
-              }}
-            >
-              हिं
-            </button>
+          <div className="hidden lg-flex nav-search-slot">
+            <GlobalSearch />
           </div>
 
-          <div className="theme-switch-wrapper" title={`Current Theme: ${themeLabel}`}>
-            <span className="material-symbols-outlined theme-icon">{resolvedTheme === 'dark' ? 'dark_mode' : 'light_mode'}</span>
-            <label className="theme-switch">
-              <input type="checkbox" checked={resolvedTheme === 'dark'} onChange={cycleTheme} />
-              <span className="slider round"></span>
-            </label>
-          </div>
+          {/* Language & Currency Pill */}
+          <button
+            type="button"
+            className="lang-pill-btn"
+            onClick={() => handleLanguageChange(currentLang === 'en' ? 'hi' : 'en')}
+            title="Switch Language (English / Hindi)"
+          >
+            <span>{currentLang === 'hi' ? 'हिं' : 'EN'}</span>
+            <span className="lang-pill-dot">•</span>
+            <span>INR</span>
+          </button>
+
+          <button
+            type="button"
+            className="icon-btn nav-control-btn"
+            onClick={cycleTheme}
+            title={`Current Theme: ${themeLabel}`}
+            aria-label={`Switch theme (${themeLabel})`}
+          >
+            {resolvedTheme === 'dark' ? (
+              <Moon size={16} strokeWidth={1.75} />
+            ) : (
+              <Sun size={16} strokeWidth={1.75} />
+            )}
+          </button>
           
           {/* Notifications Trigger */}
           <div className="notif-container" ref={notifRef}>
              <button 
-                className="icon-btn btn-ghost notification-btn" 
-                onClick={() => {
-                  if (!isNotifOpen) markAllAsRead();
-                  setIsNotifOpen(!isNotifOpen);
-                }}
+                type="button"
+                className="icon-btn nav-control-btn notification-btn" 
+                onClick={() => setIsNotifOpen(!isNotifOpen)}
+                aria-label="Notifications"
              >
-               <span className="material-symbols-outlined">notifications</span>
+               <Bell size={17} strokeWidth={1.75} />
                {unreadCount > 0 && <span className="notification-dot">{unreadCount}</span>}
              </button>
 
@@ -288,7 +289,7 @@ export default function TopNavBar({ user, onLogout }) {
                                         navigate('/messages');
                                         setIsNotifOpen(false);
                                       }}>
-                                        <span className="material-symbols-outlined" style={{fontSize: '16px', marginRight: '4px', verticalAlign: 'middle'}}>chat</span>
+                                        <MessageSquare size={14} strokeWidth={1.75} style={{marginRight: '4px', verticalAlign: 'middle'}} />
                                         Go to Chat
                                       </button>
                                    </div>
@@ -310,6 +311,7 @@ export default function TopNavBar({ user, onLogout }) {
                 className="avatar-img"
               />
             </div>
+            <span className="avatar-online-dot" aria-hidden="true" />
 
             {isDropdownOpen && (
               <div className="avatar-dropdown">
@@ -319,8 +321,14 @@ export default function TopNavBar({ user, onLogout }) {
                 <div className="dropdown-divider"></div>
                 <Link to="/edit-profile" className="dropdown-item" onClick={() => setIsAvatarDropdownOpen(false)}>
                   <span className="material-symbols-outlined">person</span>
-                  Profile
+                  Edit Profile
                 </Link>
+                {(user?.id || user?._id) && (
+                  <Link to={`/user/${user?.id || user?._id}`} className="dropdown-item" onClick={() => setIsAvatarDropdownOpen(false)}>
+                    <span className="material-symbols-outlined">badge</span>
+                    Public Profile
+                  </Link>
+                )}
                 <Link to="/passport" className="dropdown-item" onClick={() => setIsAvatarDropdownOpen(false)}>
                   <span className="material-symbols-outlined">military_tech</span>
                   Travel Passport
@@ -329,7 +337,7 @@ export default function TopNavBar({ user, onLogout }) {
                   <span className="material-symbols-outlined">psychology</span>
                   My Travel DNA
                 </Link>
-                <Link to="/edit-profile?tab=verify" className="dropdown-item" onClick={() => setIsAvatarDropdownOpen(false)}>
+                <Link to="/verify-identity" className="dropdown-item" onClick={() => setIsAvatarDropdownOpen(false)}>
                   <span className="material-symbols-outlined">verified</span>
                   Verify Identity
                 </Link>
@@ -365,6 +373,7 @@ export default function TopNavBar({ user, onLogout }) {
           </div>
         </div>
       </div>
+    </nav>
 
       {/* MOBILE DRAWER OVERLAY */}
       {isDrawerOpen && (
@@ -458,6 +467,6 @@ export default function TopNavBar({ user, onLogout }) {
           </div>
         </div>
       )}
-    </nav>
+    </>
   );
 }

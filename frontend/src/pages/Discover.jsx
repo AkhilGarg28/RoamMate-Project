@@ -1,18 +1,29 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
+import {
+  SlidersHorizontal,
+  Map as MapIcon,
+  LayoutGrid,
+  X,
+  CloudOff,
+  Compass,
+  SearchX,
+  Sparkles,
+} from 'lucide-react';
 import MapArea from '../components/MapArea';
 import TripListCard from '../components/TripListCard';
 import TopNavBar from '../components/layout/TopNavBar';
 import SearchBar from '../components/SearchBar';
-import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useSearchParams } from 'react-router-dom';
+import { motion as Motion, AnimatePresence } from 'framer-motion';
 import { getLocalCurrencyInfoSync } from '../utils/currency';
 import SidebarFilters from '../components/filters/SidebarFilters';
 import TripDetailsModal from '../components/modals/TripDetailsModal';
+import { API_BASE_URL } from '../services/apiBase';
 import { Toaster } from 'react-hot-toast';
 import './Discover.css';
 
-const API_URL = 'http://localhost:5000/api/trips';
+const API_URL = `${API_BASE_URL}/trips`;
 
 export default function Discover({ user, onLogout }) {
   const [trips, setTrips] = useState([]);
@@ -22,11 +33,12 @@ export default function Discover({ user, onLogout }) {
   const [searchedLocation, setSearchedLocation] = useState(null);
   const [userLocation, setUserLocation] = useState(null);
   const [suggestions, setSuggestions] = useState([]);
-  const [isLoadingSuggestions, setIsLoadingSuggestions] = useState(false);
   const [selectedModalTrip, setSelectedModalTrip] = useState(null);
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
-  
-  const navigate = useNavigate();
+  const [loadingTrips, setLoadingTrips] = useState(true);
+  const [fetchError, setFetchError] = useState('');
+
+  const [searchParams, setSearchParams] = useSearchParams();
 
   // Filters State
   const currencyInfo = getLocalCurrencyInfoSync();
@@ -46,8 +58,37 @@ export default function Discover({ user, onLogout }) {
     preset: ''
   });
 
+  const fetchTrips = useCallback(async (location = null) => {
+    try {
+      setLoadingTrips(true);
+      setFetchError('');
+      let url = API_URL;
+      if (location) {
+        url += `?lat=${location.lat}&lng=${location.lng}&radius=300`;
+      }
+      const res = await axios.get(url);
+      setTrips(Array.isArray(res.data) ? res.data : []);
+      
+      if (user) {
+        const token = localStorage.getItem('roammate_token');
+        let recUrl = `${API_URL}/recommended`;
+        if (location) {
+          recUrl += `?lat=${location.lat}&lng=${location.lng}`;
+        }
+        const recRes = await axios.get(recUrl, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        setRecommendedTrips(Array.isArray(recRes.data) ? recRes.data : []);
+      }
+    } catch (err) {
+      console.error(err);
+      setFetchError('Unable to load trips right now. Please check your connection.');
+    } finally {
+      setLoadingTrips(false);
+    }
+  }, [user]);
+
   useEffect(() => {
-    // 1. Ask for Geolocation
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
@@ -63,32 +104,19 @@ export default function Discover({ user, onLogout }) {
     } else {
       fetchTrips();
     }
-  }, []);
+  }, [fetchTrips]);
 
-  const fetchTrips = async (location = searchedLocation || userLocation) => {
-    try {
-      let url = API_URL;
-      if (location) {
-        url += `?lat=${location.lat}&lng=${location.lng}&radius=300`;
+  // Open trip details modal automatically when navigated via GlobalSearch (/?tripId=...)
+  useEffect(() => {
+    const tripIdParam = searchParams.get('tripId');
+    if (tripIdParam && trips.length > 0) {
+      const match = trips.find(t => t._id === tripIdParam);
+      if (match) {
+        setSelectedModalTrip(match);
+        setSearchParams({}, { replace: true });
       }
-      const res = await axios.get(url);
-      setTrips(res.data);
-      
-      if (user) {
-        const token = localStorage.getItem('roammate_token');
-        let recUrl = `${API_URL}/recommended`;
-        if (location) {
-          recUrl += `?lat=${location.lat}&lng=${location.lng}`;
-        }
-        const recRes = await axios.get(recUrl, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        setRecommendedTrips(recRes.data);
-      }
-    } catch (err) {
-      console.error(err);
     }
-  };
+  }, [searchParams, trips, setSearchParams]);
 
   const handleSelectTrip = (trip) => {
     setSelectedModalTrip(trip);
@@ -120,8 +148,20 @@ export default function Discover({ user, onLogout }) {
       if (!match) return false;
     }
 
-    // 2. Trip Type structure
-    if (filters.tripType && trip.tripType !== filters.tripType) return false;
+    // 2. Trip Type / Structure (supports explicit tripType, Group Trip -> Group, or descriptive tags)
+    if (filters.tripType) {
+      const effectiveType = trip.tripType || ((trip.membersCount || 1) > 1 ? 'Group' : 'Solo');
+      const normalized = filters.tripType.toLowerCase();
+      if (normalized === 'group trip' || normalized === 'group') {
+        if (effectiveType.toLowerCase() !== 'group') return false;
+      } else if (normalized === 'solo') {
+        if (effectiveType.toLowerCase() !== 'solo') return false;
+      } else {
+        const tagMatch = trip.tags?.some(tag => tag.toLowerCase().includes(normalized.replace(/s$/, ''))) ||
+                         trip.description?.toLowerCase().includes(normalized.replace(/s$/, ''));
+        if (effectiveType.toLowerCase() !== normalized && !tagMatch) return false;
+      }
+    }
     
     // 3. Budget Range
     if (trip.budget && Array.isArray(filters.budget)) {
@@ -199,9 +239,9 @@ export default function Discover({ user, onLogout }) {
       <TopNavBar user={user} onLogout={onLogout} />
 
       <div className="discover-content">
-        <main className="discover-main">
+        <main className={`discover-main ${isMapView ? 'is-map-view' : 'is-list-view'}`}>
           
-          {/* STATIC TOP SECTION */}
+          {/* FLOATING / TOP CONTROLS OVERLAY */}
           <div className="discover-top-controls-container glass-panel">
             <div className="top-controls-content">
               <div className="top-spacer hidden md:block"></div>
@@ -215,7 +255,7 @@ export default function Discover({ user, onLogout }) {
                   onSelect={handleSelectSuggestion}
                   onSuggestionsChange={handleSuggestionsChange}
                   onClose={handleCloseDropdown}
-                  isLoading={isLoadingSuggestions}
+                  isLoading={false}
                 />
               </div>
 
@@ -227,8 +267,8 @@ export default function Discover({ user, onLogout }) {
                   className="mobile-filter-btn md-hidden"
                   onClick={() => setIsFilterDrawerOpen(true)}
                 >
-                  <span className="material-symbols-outlined">filter_list</span>
-                  Filters
+                  <SlidersHorizontal size={15} strokeWidth={1.75} aria-hidden="true" />
+                  <span>Filters</span>
                 </button>
 
                 <div className="glass-view-toggle">
@@ -237,14 +277,16 @@ export default function Discover({ user, onLogout }) {
                     className={`toggle-btn ${isMapView ? 'active' : ''}`}
                     onClick={() => setIsMapView(true)}
                   >
-                    <span className="material-symbols-outlined">map</span> Map
+                    <MapIcon size={14} strokeWidth={1.75} aria-hidden="true" />
+                    <span>Map</span>
                   </button>
                   <button 
                     type="button"
                     className={`toggle-btn ${!isMapView ? 'active' : ''}`}
                     onClick={() => setIsMapView(false)}
                   >
-                    <span className="material-symbols-outlined">grid_view</span> List
+                    <LayoutGrid size={14} strokeWidth={1.75} aria-hidden="true" />
+                    <span>List</span>
                   </button>
                 </div>
               </div>
@@ -252,13 +294,16 @@ export default function Discover({ user, onLogout }) {
           </div>
 
           <div className="discover-split-layout">
-            <div style={{display: 'flex', flexDirection: 'column', flex: 1, width: '100%', height: '100%'}}>
+            <div className="discover-inner-shell">
               
               {/* RECOMMENDED FOR YOU - ONLY VISIBLE IN LIST VIEW */}
               {!isMapView && user && recommendedTrips.length > 0 && (
-                <div style={{ marginBottom: '1.5rem', padding: '1.5rem 1.5rem 0' }}>
-                  <h3 style={{fontSize: '1.3rem', fontWeight: 800, marginBottom: '1rem', color: 'var(--lp-text-primary)'}}>✨ Recommended for You</h3>
-                  <div className="no-scrollbar" style={{display: 'flex', overflowX: 'auto', gap: '1rem', paddingBottom: '0.5rem'}}>
+                <div className="recommended-strip-section">
+                  <h3 className="recommended-strip-title">
+                    <Sparkles size={16} strokeWidth={1.75} aria-hidden="true" />
+                    <span>Recommended for You</span>
+                  </h3>
+                  <div className="no-scrollbar recommended-strip-scroll">
                     {recommendedTrips.map(trip => (
                        <div style={{minWidth: '320px', flex: '0 0 auto'}} key={trip._id}>
                          <TripListCard trip={trip} onSelectTrip={handleSelectTrip} />
@@ -270,14 +315,14 @@ export default function Discover({ user, onLogout }) {
               
               <div className="discover-dynamic-area-split" style={{flex: 1, display: 'flex'}}>
                 
-                {/* Sticky Inline sidebar filters for Desktop */}
+                {/* Floating / Sticky sidebar filters for Desktop */}
                 <SidebarFilters filters={filters} setFilters={setFilters} />
 
                 {/* DYNAMIC CONTENT AREA - MAP/LIST SWITCH */}
-                <div style={{flex: 1, position: 'relative', display: 'flex', width: '100%', height: '100%', overflow: 'hidden'}}>
+                <div className="discover-stage-area">
                   <AnimatePresence mode="wait">
                     {isMapView ? (
-                      <motion.div 
+                      <Motion.div 
                         key="map"
                         initial={{ opacity: 0, scale: 0.99 }}
                         animate={{ opacity: 1, scale: 1 }}
@@ -290,17 +335,14 @@ export default function Discover({ user, onLogout }) {
                           onSelectTrip={handleSelectTrip} 
                           searchedLocation={searchedLocation} 
                           userLocation={userLocation}
+                          onLocateMe={handleLocateMe}
                         />
                         <div className="map-gradient-overlay pointer-events-none"></div>
-                        
-                        <button className="locate-me-btn glass-panel" onClick={handleLocateMe} title="Center Map on Me">
-                          <span className="material-symbols-outlined">my_location</span>
-                        </button>
 
                         {/* Search Location recommendations */}
                         <AnimatePresence>
                           {searchedLocation && (
-                            <motion.div 
+                            <Motion.div 
                               className="trip-details-panel glass-panel"
                               initial={{ x: 50, opacity: 0 }}
                               animate={{ x: 0, opacity: 1 }}
@@ -308,8 +350,8 @@ export default function Discover({ user, onLogout }) {
                             >
                               <div className="panel-header">
                                 Nearby Trips
-                                <button className="close-panel-btn" onClick={() => setSearchedLocation(null)}>
-                                   <span className="material-symbols-outlined">close</span>
+                                <button className="close-panel-btn" onClick={() => setSearchedLocation(null)} aria-label="Close nearby trips">
+                                   <X size={18} strokeWidth={1.75} />
                                 </button>
                               </div>
                               <div className="nearby-trips-list">
@@ -321,12 +363,12 @@ export default function Discover({ user, onLogout }) {
                                    ))
                                 )}
                               </div>
-                            </motion.div>
+                            </Motion.div>
                           )}
                         </AnimatePresence>
-                      </motion.div>
+                      </Motion.div>
                     ) : (
-                      <motion.div 
+                      <Motion.div 
                         key="list"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
@@ -334,9 +376,23 @@ export default function Discover({ user, onLogout }) {
                         transition={{ duration: 0.25 }}
                         className="list-wrapper"
                       >
-                        {displayedTrips.length === 0 ? (
+                        {fetchError ? (
                           <div className="empty-state">
-                             <span className="material-symbols-outlined" style={{ fontSize: '48px', color: 'var(--lp-text-secondary)' }}>search_off</span>
+                            <CloudOff size={44} strokeWidth={1.5} color="#ef4444" />
+                            <h2>Could not load trips</h2>
+                            <p>{fetchError}</p>
+                            <button type="button" className="btn-join-trip primary-gradient" style={{ marginTop: '1rem' }} onClick={() => fetchTrips()}>
+                              Retry
+                            </button>
+                          </div>
+                        ) : loadingTrips && trips.length === 0 ? (
+                          <div className="empty-state">
+                            <Compass size={44} strokeWidth={1.5} color="#0A84FF" />
+                            <h2>Loading trips...</h2>
+                          </div>
+                        ) : displayedTrips.length === 0 ? (
+                          <div className="empty-state">
+                             <SearchX size={44} strokeWidth={1.5} color="#94a3b8" />
                              <h2>No trips found.</h2>
                              <p>Try adjusting your search or filters.</p>
                           </div>
@@ -347,7 +403,7 @@ export default function Discover({ user, onLogout }) {
                             ))}
                           </div>
                         )}
-                      </motion.div>
+                      </Motion.div>
                     )}
                   </AnimatePresence>
                 </div>
@@ -361,7 +417,7 @@ export default function Discover({ user, onLogout }) {
       <AnimatePresence>
         {isFilterDrawerOpen && (
           <div className="mobile-filter-drawer-overlay" onClick={() => setIsFilterDrawerOpen(false)}>
-            <motion.div 
+            <Motion.div 
               className="mobile-filter-drawer-content"
               initial={{ x: '-100%' }}
               animate={{ x: 0 }}
@@ -370,12 +426,12 @@ export default function Discover({ user, onLogout }) {
               onClick={(e) => e.stopPropagation()}
             >
               <div className="drawer-close-row">
-                <button className="close-drawer-btn" onClick={() => setIsFilterDrawerOpen(false)}>
-                  <span className="material-symbols-outlined">close</span>
+                <button className="close-drawer-btn" onClick={() => setIsFilterDrawerOpen(false)} aria-label="Close filters">
+                  <X size={16} strokeWidth={1.75} />
                 </button>
               </div>
               <SidebarFilters filters={filters} setFilters={setFilters} />
-            </motion.div>
+            </Motion.div>
           </div>
         )}
       </AnimatePresence>

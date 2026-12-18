@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import StarRating from './StarRating';
 import axios from 'axios';
+import { toast } from 'react-hot-toast';
+import { API_BASE_URL } from '../services/apiBase';
 import './ReviewModal.css';
 
 export default function ReviewModal({ trip, reviewee, type, onClose, onSuccess }) {
@@ -12,12 +14,12 @@ export default function ReviewModal({ trip, reviewee, type, onClose, onSuccess }
     e.preventDefault();
     
     if (rating === 0) {
-      alert('Please select a rating');
+      toast.error('Please select a rating');
       return;
     }
 
     if (!comment.trim()) {
-      alert('Please write a comment');
+      toast.error('Please write a comment');
       return;
     }
 
@@ -26,7 +28,7 @@ export default function ReviewModal({ trip, reviewee, type, onClose, onSuccess }
     try {
       const token = localStorage.getItem('roammate_token');
       const response = await axios.post(
-        'http://localhost:5000/api/reviews',
+        `${API_BASE_URL}/reviews`,
         {
           revieweeId: reviewee._id,
           tripId: trip._id,
@@ -40,12 +42,13 @@ export default function ReviewModal({ trip, reviewee, type, onClose, onSuccess }
       );
 
       if (response.data.success) {
+        toast.success('Review submitted!');
         onSuccess?.();
         onClose();
       }
     } catch (error) {
       console.error('Submit review error:', error);
-      alert(error.response?.data?.error || 'Failed to submit review');
+      toast.error(error.response?.data?.error || 'Failed to submit review');
     } finally {
       setLoading(false);
     }
@@ -63,8 +66,8 @@ export default function ReviewModal({ trip, reviewee, type, onClose, onSuccess }
 
         <div className="reviewee-info">
           <img 
-            src={reviewee.photoUrl || `https://ui-avatars.com/api/?name=${reviewee.name}`}
-            alt={reviewee.name}
+            src={reviewee.profilePhoto || reviewee.photoUrl || `https://ui-avatars.com/api/?name=${reviewee.name || reviewee.username || 'User'}`}
+            alt={reviewee.name || reviewee.username}
           />
           <div>
             <h3>{reviewee.name}</h3>

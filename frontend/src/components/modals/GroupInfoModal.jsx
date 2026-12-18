@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useUser } from '../../context/UserContext';
+import { API_BASE_URL } from '../../services/apiBase';
 import './GroupInfoModal.css';
 
 export default function GroupInfoModal({ tripId, onClose }) {
@@ -13,13 +14,12 @@ export default function GroupInfoModal({ tripId, onClose }) {
   const [expenses, setExpenses] = useState([]);
   const [expenseForm, setExpenseForm] = useState({ title: '', amount: '' });
   const [isGenerating, setIsGenerating] = useState(false);
-  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchTrip = async () => {
       try {
         const token = localStorage.getItem('roammate_token');
-        const res = await axios.get(`http://localhost:5000/api/trips/${tripId}`, {
+        const res = await axios.get(`${API_BASE_URL}/trips/${tripId}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         setTrip(res.data);
@@ -34,7 +34,7 @@ export default function GroupInfoModal({ tripId, onClose }) {
     const fetchExpenses = async () => {
       try {
         const token = localStorage.getItem('roammate_token');
-        const res = await axios.get(`http://localhost:5000/api/trips/${tripId}/expenses`, {
+        const res = await axios.get(`${API_BASE_URL}/trips/${tripId}/expenses`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         setExpenses(res.data);
@@ -53,7 +53,7 @@ export default function GroupInfoModal({ tripId, onClose }) {
     if (window.confirm("Are you sure you want to leave this chat group? You will be removed from the trip.")) {
        try {
          const token = localStorage.getItem('roammate_token');
-         await axios.post(`http://localhost:5000/api/trips/${tripId}/leave`, {}, {
+         await axios.post(`${API_BASE_URL}/trips/${tripId}/leave`, {}, {
            headers: { Authorization: `Bearer ${token}` }
          });
          toast.success("You have left the trip.");
@@ -70,20 +70,20 @@ export default function GroupInfoModal({ tripId, onClose }) {
     if (!expenseForm.title || !expenseForm.amount) return;
     try {
       const token = localStorage.getItem('roammate_token');
-      const res = await axios.post(`http://localhost:5000/api/trips/${tripId}/expenses`, {
+      await axios.post(`${API_BASE_URL}/trips/${tripId}/expenses`, {
         title: expenseForm.title,
         amount: Number(expenseForm.amount)
       }, {
         headers: { Authorization: `Bearer ${token}` }
       });
       // Refresh expenses
-      const expRes = await axios.get(`http://localhost:5000/api/trips/${tripId}/expenses`, {
+      const expRes = await axios.get(`${API_BASE_URL}/trips/${tripId}/expenses`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setExpenses(expRes.data);
       setExpenseForm({ title: '', amount: '' });
       toast.success('Expense added');
-    } catch (err) {
+    } catch {
       toast.error('Failed to add expense');
     }
   };
@@ -91,16 +91,16 @@ export default function GroupInfoModal({ tripId, onClose }) {
   const handleSettleExpense = async (expenseId) => {
     try {
       const token = localStorage.getItem('roammate_token');
-      await axios.put(`http://localhost:5000/api/trips/${tripId}/expenses/${expenseId}/settle`, {}, {
+      await axios.put(`${API_BASE_URL}/trips/${tripId}/expenses/${expenseId}/settle`, {}, {
         headers: { Authorization: `Bearer ${token}` }
       });
       // Refresh expenses
-      const expRes = await axios.get(`http://localhost:5000/api/trips/${tripId}/expenses`, {
+      const expRes = await axios.get(`${API_BASE_URL}/trips/${tripId}/expenses`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setExpenses(expRes.data);
       toast.success('Expense settled');
-    } catch (err) {
+    } catch {
       toast.error('Failed to settle expense');
     }
   };
@@ -109,12 +109,12 @@ export default function GroupInfoModal({ tripId, onClose }) {
     setIsGenerating(true);
     try {
       const token = localStorage.getItem('roammate_token');
-      const res = await axios.post(`http://localhost:5000/api/trips/${tripId}/itinerary`, { days: 3 }, {
+      const res = await axios.post(`${API_BASE_URL}/trips/${tripId}/itinerary`, { days: 3 }, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setTrip(prev => ({ ...prev, itinerary: res.data.itinerary }));
       toast.success('AI Itinerary Generated!');
-    } catch (err) {
+    } catch {
       toast.error('Failed to generate itinerary');
     } finally {
       setIsGenerating(false);
@@ -212,7 +212,7 @@ export default function GroupInfoModal({ tripId, onClose }) {
                        </div>
                        <div className="member-actions">
                           <Link to={`/user/${m._id}`} className="member-action-btn view">View Profile</Link>
-                          {(user._id || user.id) !== m._id && <button className="member-action-btn dm" onClick={() => toast.info('Direct Messaging coming soon!')}>Message</button>}
+                          {(user._id || user.id) !== m._id && <button className="member-action-btn dm" onClick={() => toast('Open Messenger to start a direct chat!')}>Message</button>}
                        </div>
                     </div>
                  ))}

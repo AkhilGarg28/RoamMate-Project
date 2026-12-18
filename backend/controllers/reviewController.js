@@ -5,11 +5,21 @@ const Trip = require('../models/Trip');
 // Submit a review
 exports.submitReview = async (req, res) => {
   try {
-    const { revieweeId, tripId, rating, comment, type } = req.body;
-    const reviewerId = req.user._id;
+    const {
+      revieweeId: rawRevieweeId,
+      targetUserId,
+      tripId,
+      rating,
+      comment: rawComment,
+      reviewText,
+      type: rawType
+    } = req.body;
+    const reviewerId = req.user.id || req.user._id;
+    const revieweeId = rawRevieweeId || targetUserId;
+    const comment = rawComment || reviewText;
 
     // Validation
-    if (!revieweeId || !tripId || !rating || !comment || !type) {
+    if (!revieweeId || !tripId || !rating || !comment) {
       return res.status(400).json({ 
         success: false, 
         error: 'All fields are required' 
@@ -23,7 +33,7 @@ exports.submitReview = async (req, res) => {
       });
     }
 
-    // Check if trip exists and has ended
+    // Check if trip exists
     const trip = await Trip.findById(tripId);
     if (!trip) {
       return res.status(404).json({ 
@@ -40,8 +50,8 @@ exports.submitReview = async (req, res) => {
     }
 
     // Check if reviewer was part of the trip
-    const isHost = trip.host.toString() === reviewerId.toString();
-    const isMember = trip.members?.some(m => m.toString() === reviewerId.toString());
+    const isHost = trip.createdBy.toString() === reviewerId.toString();
+    const isMember = trip.acceptedMembers?.some(m => m.toString() === reviewerId.toString());
     
     if (!isHost && !isMember) {
       return res.status(403).json({ 
@@ -49,6 +59,8 @@ exports.submitReview = async (req, res) => {
         error: 'You must be part of the trip to leave a review' 
       });
     }
+
+    const type = rawType || (trip.createdBy.toString() === revieweeId.toString() ? 'host' : 'member');
 
     // Check if review already exists
     const existingReview = await Review.findOne({
@@ -80,7 +92,7 @@ exports.submitReview = async (req, res) => {
     await updateUserRating(revieweeId);
 
     // Populate reviewer info
-    await review.populate('reviewerId', 'name photoUrl');
+    await review.populate('reviewerId', 'username name profilePhoto');
 
     res.json({ success: true, data: review });
   } catch (error) {
@@ -102,7 +114,7 @@ exports.getUserReviews = async (req, res) => {
       .sort({ createdAt: -1 })
       .limit(limit * 1)
       .skip((page - 1) * limit)
-      .populate('reviewerId', 'name photoUrl')
+      .populate('reviewerId', 'username name profilePhoto')
       .populate('tripId', 'title locationName')
       .lean();
 
@@ -143,10 +155,13 @@ async function updateUserRating(userId) {
       breakdown[review.rating]++;
     });
 
-    // Update user
+    // Update user (keep legacy and new rating fields synced)
+    const rounded = Math.round(averageRating * 10) / 10;
     await User.findByIdAndUpdate(userId, {
-      averageRating: Math.round(averageRating * 10) / 10,
+      averageRating: rounded,
       totalReviews: reviews.length,
+      avgRating: rounded,
+      reviewCount: reviews.length,
       ratingBreakdown: breakdown
     });
   } catch (error) {

@@ -63,7 +63,7 @@ export default function SmartMatches() {
       </div>
 
       <div className="matches-grid">
-        {matches.map((match, idx) => (
+        {matches.map((match) => (
           <div 
             key={match.tripId} 
             className="match-card"

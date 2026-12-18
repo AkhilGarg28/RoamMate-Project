@@ -4,29 +4,29 @@
   top: 0;
   left: 0;
   width: 100%;
-  padding: 1.5rem 0;
-  z-index: var(--z-navbar); /* Use CSS variable for z-index management */
-  background: transparent;
-  transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+  padding: 1.25rem 0;
+  z-index: var(--z-navbar, 1000);
+  background: linear-gradient(180deg, rgba(2, 6, 23, 0.55) 0%, rgba(2, 6, 23, 0) 100%);
+  transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
 .lp-navbar.scrolled {
-  background: rgba(2, 6, 23, 0.7);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: rgba(2, 6, 23, 0.84);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 1rem 0;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  padding: 0.85rem 0;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
 }
 
 [data-theme='light'] .lp-navbar.scrolled {
-  background: rgba(255, 255, 255, 0.7);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-  box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+  background: rgba(255, 255, 255, 0.88);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
 }
 
 .lp-nav-container {
-  max-width: 1200px;
+  max-width: 1240px;
   margin: 0 auto;
   padding: 0 2rem;
   display: flex;
@@ -35,53 +35,61 @@
 }
 
 .lp-logo {
-  font-family: 'Outfit', sans-serif;
-  font-size: 2rem;
+  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.85rem;
   font-weight: 800;
-  color: var(--lp-text-primary);
+  letter-spacing: -0.03em;
+  color: #ffffff;
   text-decoration: none;
-  background: var(--lp-gradient-primary);
+  background: linear-gradient(135deg, #ffffff 0%, #7dd3fc 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   transition: transform 0.3s ease;
 }
 
+.lp-navbar.scrolled .lp-logo {
+  background: var(--lp-gradient-accent, linear-gradient(135deg, #38bdf8 0%, #818cf8 100%));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
 .lp-logo:hover {
-  transform: scale(1.05);
+  transform: scale(1.04);
 }
 
 .lp-nav-actions {
   display: flex;
-  gap: 1.25rem;
+  gap: 1.1rem;
   align-items: center;
 }
 
 /* Custom Theme Switch Toggle */
 .lp-theme-switch {
   position: relative;
-  width: 70px;
-  height: 36px;
-  border-radius: 18px;
-  background: rgba(15, 23, 42, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  width: 68px;
+  height: 34px;
+  border-radius: 17px;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   cursor: pointer;
   overflow: hidden;
   padding: 3px;
   display: flex;
   align-items: center;
-  transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
-  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.3);
+  transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
-[data-theme='light'] .lp-theme-switch {
-  background: rgba(226, 232, 240, 0.8);
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.1);
+[data-theme='light'] .lp-navbar.scrolled .lp-theme-switch {
+  background: rgba(226, 232, 240, 0.9);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
 .lp-theme-switch:hover {
-  border-color: var(--lp-accent, #38bdf8);
+  border-color: var(--lp-accent-color, #38bdf8);
   box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
 }
 
@@ -91,33 +99,33 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 10px;
+  padding: 0 9px;
   pointer-events: none;
 }
 
 .lp-theme-switch-track span {
   font-size: 14px;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(255, 255, 255, 0.55);
   transition: color 0.3s ease;
 }
 
-[data-theme='light'] .lp-theme-switch-track span {
-  color: rgba(15, 23, 42, 0.4);
+[data-theme='light'] .lp-navbar.scrolled .lp-theme-switch-track span {
+  color: rgba(15, 23, 42, 0.45);
 }
 
 .lp-theme-switch.is-light .icon-sun {
-  color: #f59e0b; /* Golden Amber */
+  color: #f59e0b;
 }
 
 .lp-theme-switch.is-dark .icon-moon {
-  color: #38bdf8; /* Blue neon sky */
+  color: #38bdf8;
 }
 
 .lp-theme-switch-thumb {
   position: absolute;
   left: 3px;
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   background: #ffffff;
   display: flex;
@@ -131,7 +139,6 @@
 [data-theme='light'] .lp-theme-switch-thumb {
   background: #0f172a;
   color: #ffffff;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
 }
 
 .lp-theme-switch.is-dark .lp-theme-switch-thumb {
@@ -139,7 +146,7 @@
 }
 
 .lp-theme-switch-thumb span {
-  font-size: 16px;
+  font-size: 15px;
   color: #0f172a;
   transition: transform 0.4s ease;
 }
@@ -153,35 +160,67 @@
 }
 
 .lp-btn-login {
-  color: var(--lp-text-primary);
-  /* The navbar when NOT scrolled on the hero image needs to ensure text is visible. 
-     By default, the hero overlay solves this. */
+  color: #ffffff;
   text-decoration: none;
   font-weight: 700;
-  font-size: 1rem;
-  transition: color 0.3s ease;
+  font-size: 0.95rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 9999px;
+  transition: color 0.25s ease, background-color 0.25s ease;
+}
+
+.lp-navbar.scrolled .lp-btn-login {
+  color: var(--lp-text-title, #ffffff);
 }
 
 .lp-btn-login:hover {
-  color: var(--lp-accent);
+  color: #38bdf8;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme='light'] .lp-navbar.scrolled .lp-btn-login:hover {
+  color: var(--lp-accent-color, #0058bb);
+  background-color: rgba(0, 88, 187, 0.08);
 }
 
 .lp-btn-signup {
-  background: var(--lp-text-primary);
-  color: var(--lp-bg-base);
-  padding: 0.75rem 1.75rem;
+  background: #ffffff;
+  color: #0f172a;
+  padding: 0.68rem 1.5rem;
   border-radius: 9999px;
   border: none;
   font-family: inherit;
   font-weight: 800;
-  font-size: 1rem;
+  font-size: 0.95rem;
   cursor: pointer;
+  box-shadow: 0 8px 20px rgba(2, 6, 23, 0.28);
   transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
+.lp-navbar.scrolled .lp-btn-signup {
+  background: var(--lp-text-title, #ffffff);
+  color: var(--lp-bg-deep, #020617);
+}
+
 .lp-btn-signup:hover {
-  transform: translateY(-3px) scale(1.02);
-  box-shadow: 0 10px 20px var(--lp-glow-subtle);
-  background: var(--lp-gradient-primary);
-  color: white;
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 12px 24px var(--lp-accent-glow, rgba(56, 189, 248, 0.28));
+  background: var(--lp-gradient-accent, linear-gradient(135deg, #38bdf8 0%, #818cf8 100%));
+  color: #ffffff;
+}
+
+@media (max-width: 640px) {
+  .lp-nav-container {
+    padding: 0 1.25rem;
+  }
+  .lp-logo {
+    font-size: 1.55rem;
+  }
+  .lp-nav-actions {
+    gap: 0.65rem;
+  }
+  .lp-btn-signup {
+    padding: 0.55rem 1.15rem;
+    font-size: 0.88rem;
+  }
 }

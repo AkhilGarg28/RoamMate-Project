@@ -39,12 +39,20 @@ router.get('/profile', verifyToken, async (req, res) => {
 // PUT Profile
 router.put('/profile', verifyToken, async (req, res) => {
   try {
-    const { name, bio, profilePhoto, gallery, preferences } = req.body;
+    const { name, bio, profilePhoto, photoUrl, gallery, preferences } = req.body;
+    const resolvedPhoto = profilePhoto !== undefined ? profilePhoto : photoUrl;
+    const updatePayload = {
+      ...(name !== undefined && { name }),
+      ...(bio !== undefined && { bio }),
+      ...(resolvedPhoto !== undefined && { profilePhoto: resolvedPhoto }),
+      ...(gallery !== undefined && { gallery }),
+      ...(preferences !== undefined && { preferences })
+    };
     
     // Find and update
     const updatedUser = await User.findByIdAndUpdate(
       req.user.id,
-      { $set: { name, bio, profilePhoto, gallery, preferences } },
+      { $set: updatePayload },
       { new: true, runValidators: true }
     ).select('-password');
     
@@ -84,7 +92,9 @@ router.get('/:id', async (req, res) => {
     const user = await User.findById(req.params.id)
       .select('-password -email')
       .populate('followers', '_id username profilePhoto isVerified')
-      .populate('following', '_id username profilePhoto isVerified');
+      .populate('following', '_id username profilePhoto isVerified')
+      .populate('savedTrips')
+      .populate('tripsCreated');
     if (!user) return res.status(404).json({ error: 'User not found' });
     res.json(user);
   } catch (err) {

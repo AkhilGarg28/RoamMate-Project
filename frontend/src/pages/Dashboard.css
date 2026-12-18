@@ -1,7 +1,8 @@
 .dashboard-layout {
   min-height: 100vh;
   background: var(--lp-bg);
-  padding-bottom: 3rem;
+  padding-bottom: 5.5rem;
+  overflow-x: clip;
 }
 
 .dashboard-main {
@@ -76,16 +77,23 @@
   display: flex;
   background: var(--lp-bg);
   border-bottom: 1px solid var(--lp-border);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.dashboard-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .dash-tab {
-  flex: 1;
-  padding: 1.25rem 1rem;
+  flex: 1 0 auto;
+  padding: 1.1rem 1rem;
   background: none;
   border: none;
   color: var(--lp-text-secondary);
-  font-size: 1.1rem;
-  font-weight: 500;
+  font-size: 1rem;
+  font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition: all 0.3s;
   border-bottom: 3px solid transparent;
@@ -732,5 +740,50 @@
   justify-content: flex-end;
   gap: 0.75rem;
   margin-top: 1rem;
+}
+
+@media (max-width: 768px) {
+  .dashboard-main {
+    padding: 1.25rem 0.75rem;
+  }
+  .dashboard-header h1 {
+    font-size: 1.85rem;
+  }
+  .tab-pane {
+    padding: 1rem;
+  }
+  .dash-trip-card, .dash-req-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .trip-card-main {
+    width: 100%;
+    gap: 0.85rem;
+  }
+  .trip-actions {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .expense-trip-selector {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .premium-select {
+    min-width: 0;
+    width: 100%;
+  }
+  .expense-overview, .expense-logs {
+    padding: 1rem;
+  }
+  .overview-header {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .form-row {
+    flex-direction: column;
+  }
 }
 

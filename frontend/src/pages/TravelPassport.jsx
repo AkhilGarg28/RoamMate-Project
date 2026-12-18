@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
+import { API_BASE_URL } from '../services/apiBase';
 import './TravelPassport.css';
 
 export default function TravelPassport() {
@@ -9,19 +10,15 @@ export default function TravelPassport() {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('overview');
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       const token = localStorage.getItem('roammate_token');
       
       const [passportRes, availableRes] = await Promise.all([
-        axios.get('http://localhost:5000/api/passport/my', {
+        axios.get(`${API_BASE_URL}/passport/my`, {
           headers: { Authorization: `Bearer ${token}` }
         }),
-        axios.get('http://localhost:5000/api/passport/achievements/available', {
+        axios.get(`${API_BASE_URL}/passport/achievements/available`, {
           headers: { Authorization: `Bearer ${token}` }
         })
       ]);
@@ -39,7 +36,11 @@ export default function TravelPassport() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
 
   if (loading) {
     return <div className="passport-loading">Loading passport...</div>;
@@ -52,12 +53,12 @@ export default function TravelPassport() {
   const progressToNextLevel = (passport.totalPoints % 100);
 
   return (
-    <div className="travel-passport-page main-content">
+    <div className="travel-passport-page">
       <div className="passport-header">
         <div className="passport-card">
           <div className="passport-avatar">
             <img
-              src={passport.userId?.photoUrl || `https://ui-avatars.com/api/?name=${passport.userId?.name}`}
+              src={passport.userId?.profilePhoto || passport.userId?.photoUrl || `https://ui-avatars.com/api/?name=${passport.userId?.name || 'Traveler'}`}
               alt={passport.userId?.name}
             />
             <div className="level-badge">

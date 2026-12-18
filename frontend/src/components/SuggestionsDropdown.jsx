@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion as Motion } from 'framer-motion';
 
 /**
  * SuggestionsDropdown — pure presentational component.
@@ -10,7 +10,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 export default function SuggestionsDropdown({ suggestions, activeIndex, onSelect }) {
   return (
     <AnimatePresence>
-      <motion.div
+      <Motion.div
         key="suggestions-dropdown"
         initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
@@ -46,7 +46,7 @@ export default function SuggestionsDropdown({ suggestions, activeIndex, onSelect
             ))
           )}
         </ul>
-      </motion.div>
+      </Motion.div>
     </AnimatePresence>
   );
 }

@@ -1,27 +1,27 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
+import { toast } from 'react-hot-toast';
+import { useUser } from '../context/UserContext';
+import { API_BASE_URL } from '../services/apiBase';
 import './ProSubscription.css';
 
 export default function ProSubscription() {
+  const { setUser } = useUser();
   const [plans, setPlans] = useState(null);
   const [subscription, setSubscription] = useState(null);
   const [loading, setLoading] = useState(true);
   const [selectedPlan, setSelectedPlan] = useState(null);
   const [showPayment, setShowPayment] = useState(false);
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       const token = localStorage.getItem('roammate_token');
       
       const [plansRes, subRes] = await Promise.all([
-        axios.get('http://localhost:5000/api/subscription/plans', {
+        axios.get(`${API_BASE_URL}/subscription/plans`, {
           headers: { Authorization: `Bearer ${token}` }
         }),
-        axios.get('http://localhost:5000/api/subscription/my-subscription', {
+        axios.get(`${API_BASE_URL}/subscription/my-subscription`, {
           headers: { Authorization: `Bearer ${token}` }
         })
       ]);
@@ -38,7 +38,11 @@ export default function ProSubscription() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
 
   const handleSubscribe = async (plan) => {
     setSelectedPlan(plan);
@@ -52,7 +56,7 @@ export default function ProSubscription() {
     try {
       const token = localStorage.getItem('roammate_token');
       const response = await axios.post(
-        'http://localhost:5000/api/subscription/subscribe',
+        `${API_BASE_URL}/subscription/subscribe`,
         {
           plan: selectedPlan,
           paymentMethod: 'card',
@@ -64,13 +68,19 @@ export default function ProSubscription() {
       );
 
       if (response.data.success) {
-        alert('Subscription successful! Welcome to RoamMate Pro!');
+        setUser(prev => prev ? { ...prev, isPro: true } : prev);
+        const localUser = JSON.parse(localStorage.getItem('roammate_user') || 'null');
+        if (localUser) {
+          localUser.isPro = true;
+          localStorage.setItem('roammate_user', JSON.stringify(localUser));
+        }
+        toast.success('Subscription successful! Welcome to RoamMate Pro!');
         setShowPayment(false);
         fetchData();
       }
     } catch (error) {
       console.error('Subscribe error:', error);
-      alert(error.response?.data?.error || 'Failed to process subscription');
+      toast.error(error.response?.data?.error || 'Failed to process subscription');
     }
   };
 
@@ -80,7 +90,7 @@ export default function ProSubscription() {
     try {
       const token = localStorage.getItem('roammate_token');
       const response = await axios.post(
-        'http://localhost:5000/api/subscription/cancel',
+        `${API_BASE_URL}/subscription/cancel`,
         {},
         {
           headers: { Authorization: `Bearer ${token}` }
@@ -88,12 +98,12 @@ export default function ProSubscription() {
       );
 
       if (response.data.success) {
-        alert(response.data.message);
+        toast.success(response.data.message);
         fetchData();
       }
     } catch (error) {
       console.error('Cancel error:', error);
-      alert(error.response?.data?.error || 'Failed to cancel subscription');
+      toast.error(error.response?.data?.error || 'Failed to cancel subscription');
     }
   };
 
@@ -101,7 +111,7 @@ export default function ProSubscription() {
     try {
       const token = localStorage.getItem('roammate_token');
       const response = await axios.post(
-        'http://localhost:5000/api/subscription/reactivate',
+        `${API_BASE_URL}/subscription/reactivate`,
         {},
         {
           headers: { Authorization: `Bearer ${token}` }
@@ -109,12 +119,12 @@ export default function ProSubscription() {
       );
 
       if (response.data.success) {
-        alert(response.data.message);
+        toast.success(response.data.message);
         fetchData();
       }
     } catch (error) {
       console.error('Reactivate error:', error);
-      alert(error.response?.data?.error || 'Failed to reactivate subscription');
+      toast.error(error.response?.data?.error || 'Failed to reactivate subscription');
     }
   };
 
@@ -168,7 +178,7 @@ export default function ProSubscription() {
 
             <h3>{plan.name}</h3>
             <div className="plan-price">
-              <span className="currency">{plan.currency === 'INR' ? '₹' : '$'}</span>
+              <span className="currency">{plan.currency === 'USD' ? '$' : '₹'}</span>
               <span className="amount">{plan.price}</span>
               {plan.interval && <span className="interval">/{plan.interval}</span>}
             </div>
@@ -209,7 +219,7 @@ export default function ProSubscription() {
             <h2>Complete Payment</h2>
             <p>You are subscribing to {plans[selectedPlan]?.name}</p>
             <div className="payment-amount">
-              {plans[selectedPlan]?.currency === 'INR' ? '₹' : '$'}
+              {plans[selectedPlan]?.currency === 'USD' ? '$' : '₹'}
               {plans[selectedPlan]?.price}
             </div>
 

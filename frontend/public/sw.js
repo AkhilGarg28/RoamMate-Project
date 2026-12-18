@@ -1,3 +1,4 @@
+/* global clients */
 // Service Worker for RoamMate PWA
 const CACHE_NAME = 'roammate-v1';
 const urlsToCache = [

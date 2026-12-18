@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import StarRating from './StarRating';
 import axios from 'axios';
+import { API_BASE_URL } from '../services/apiBase';
 import './ReviewsList.css';
 
 export default function ReviewsList({ userId }) {
@@ -9,16 +10,12 @@ export default function ReviewsList({ userId }) {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
 
-  useEffect(() => {
-    fetchReviews();
-  }, [userId, page]);
-
-  const fetchReviews = async () => {
+  const fetchReviews = useCallback(async () => {
     try {
       setLoading(true);
       const token = localStorage.getItem('roammate_token');
       const response = await axios.get(
-        `http://localhost:5000/api/reviews/user/${userId}?page=${page}&limit=10`,
+        `${API_BASE_URL}/reviews/user/${userId}?page=${page}&limit=10`,
         {
           headers: { Authorization: `Bearer ${token}` }
         }
@@ -33,7 +30,11 @@ export default function ReviewsList({ userId }) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [userId, page]);
+
+  useEffect(() => {
+    fetchReviews();
+  }, [fetchReviews]);
 
   if (loading && page === 1) {
     return <div className="reviews-loading">Loading reviews...</div>;
@@ -49,12 +50,12 @@ export default function ReviewsList({ userId }) {
         <div key={review._id} className="review-card">
           <div className="review-header">
             <img
-              src={review.reviewerId?.photoUrl || `https://ui-avatars.com/api/?name=${review.reviewerId?.name}`}
-              alt={review.reviewerId?.name}
+              src={review.reviewerId?.profilePhoto || review.reviewerId?.photoUrl || `https://ui-avatars.com/api/?name=${review.reviewerId?.name || review.reviewerId?.username || 'Traveler'}`}
+              alt={review.reviewerId?.name || review.reviewerId?.username}
               className="reviewer-avatar"
             />
             <div className="reviewer-info">
-              <h4>{review.reviewerId?.name}</h4>
+              <h4>{review.reviewerId?.name || review.reviewerId?.username || 'Traveler'}</h4>
               <div className="review-meta">
                 <StarRating rating={review.rating} size="small" readonly />
                 <span className="review-date">

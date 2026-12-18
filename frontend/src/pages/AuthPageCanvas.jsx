@@ -233,7 +233,6 @@ function Earth({ radius = 2.5 }) {
 
 // Neon Flight Paths
 function FlightArc({ startLat, startLon, endLat, endLon, radius }) {
-  const lineRef = useRef();
   const pointRef = useRef();
 
   const points = useMemo(() => {
@@ -683,10 +682,10 @@ function CameraRig({ sceneState }) {
     }
   }, [sceneState, camera]);
 
-  useFrame(() => {
+  useFrame((state) => {
     // Subtle float lag to make scene feel alive
     if (sceneState === 3) {
-      camera.position.y += Math.sin(Date.now() * 0.001) * 0.0003;
+      state.camera.position.y += Math.sin(Date.now() * 0.001) * 0.0003;
     }
   });
 

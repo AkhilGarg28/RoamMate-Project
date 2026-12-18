@@ -73,7 +73,7 @@ describe('Task 1.1: Bug Condition - Currency not localized for Indian users', ()
      */
 
     fc.assert(
-      fc.property(indianUserArb, (user) => {
+      fc.property(indianUserArb, () => {
         // Simulate opening AI Trip Planner with Indian user
         // Note: The actual detection is timezone-based, not user.country
         const currentDisplay = getCurrentDisplayedCurrency();
@@ -142,7 +142,7 @@ describe('Preservation: Currency for non-Indian users', () => {
      */
 
     fc.assert(
-      fc.property(nonIndianUserArb, (user) => {
+      fc.property(nonIndianUserArb, () => {
         const currencyInfo = getCurrencyInfoForUser();
         
         // The actual currency depends on the test runner's timezone

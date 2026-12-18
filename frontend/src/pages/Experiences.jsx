@@ -1,10 +1,13 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
+import { toast } from 'react-hot-toast';
+import { API_BASE_URL } from '../services/apiBase';
 import './Experiences.css';
 
 export default function Experiences() {
   const [experiences, setExperiences] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedExperience, setSelectedExperience] = useState(null);
 
@@ -19,38 +22,40 @@ export default function Experiences() {
     { value: 'other', label: 'Other' }
   ];
 
-  useEffect(() => {
-    fetchExperiences();
-  }, [selectedCategory]);
-
-  const fetchExperiences = async () => {
+  const fetchExperiences = useCallback(async () => {
     try {
       setLoading(true);
+      setError(null);
       const token = localStorage.getItem('roammate_token');
       const params = selectedCategory ? `?category=${selectedCategory}` : '';
       
       const response = await axios.get(
-        `http://localhost:5000/api/experiences${params}`,
+        `${API_BASE_URL}/experiences${params}`,
         {
           headers: { Authorization: `Bearer ${token}` }
         }
       );
 
       if (response.data.success) {
-        setExperiences(response.data.data.experiences);
+        setExperiences(response.data.data.experiences || []);
       }
-    } catch (error) {
-      console.error('Fetch experiences error:', error);
+    } catch (err) {
+      console.error('Fetch experiences error:', err);
+      setError('Could not load experiences right now.');
     } finally {
       setLoading(false);
     }
-  };
+  }, [selectedCategory]);
+
+  useEffect(() => {
+    fetchExperiences();
+  }, [fetchExperiences]);
 
   const handleViewDetails = async (experienceId) => {
     try {
       const token = localStorage.getItem('roammate_token');
       const response = await axios.get(
-        `http://localhost:5000/api/experiences/${experienceId}`,
+        `${API_BASE_URL}/experiences/${experienceId}`,
         {
           headers: { Authorization: `Bearer ${token}` }
         }
@@ -59,8 +64,9 @@ export default function Experiences() {
       if (response.data.success) {
         setSelectedExperience(response.data.data);
       }
-    } catch (error) {
-      console.error('Fetch experience error:', error);
+    } catch (err) {
+      console.error('Fetch experience error:', err);
+      toast.error('Failed to load experience details.');
     }
   };
 
@@ -70,7 +76,7 @@ export default function Experiences() {
     try {
       const token = localStorage.getItem('roammate_token');
       const response = await axios.post(
-        `http://localhost:5000/api/experiences/${selectedExperience._id}/book`,
+        `${API_BASE_URL}/experiences/${selectedExperience._id}/book`,
         { date, participants },
         {
           headers: { Authorization: `Bearer ${token}` }
@@ -78,17 +84,17 @@ export default function Experiences() {
       );
 
       if (response.data.success) {
-        alert('Experience booked successfully!');
+        toast.success('Experience booked successfully!');
         setSelectedExperience(null);
       }
-    } catch (error) {
-      console.error('Book experience error:', error);
-      alert(error.response?.data?.error || 'Failed to book experience');
+    } catch (err) {
+      console.error('Book experience error:', err);
+      toast.error(err.response?.data?.error || 'Failed to book experience');
     }
   };
 
   return (
-    <div className="experiences-page main-content">
+    <div className="experiences-page">
       <div className="experiences-header">
         <h1>Discover Experiences</h1>
         <p>Book unique local experiences hosted by travelers</p>
@@ -110,6 +116,12 @@ export default function Experiences() {
 
       {loading ? (
         <div className="experiences-loading">Loading experiences...</div>
+      ) : error ? (
+        <div className="experiences-empty">
+          <span className="material-symbols-outlined">error</span>
+          <h3>{error}</h3>
+          <button onClick={fetchExperiences} className="btn-view-details">Retry</button>
+        </div>
       ) : experiences.length === 0 ? (
         <div className="experiences-empty">
           <span className="material-symbols-outlined">explore</span>
@@ -158,7 +170,7 @@ export default function Experiences() {
 
                 <div className="experience-footer">
                   <div className="experience-price">
-                    <span className="currency">{exp.currency === 'INR' ? '₹' : '$'}</span>
+                    <span className="currency">{exp.currency === 'USD' ? '$' : '₹'}</span>
                     <span className="amount">{exp.price}</span>
                     <span className="per-person">/person</span>
                   </div>
@@ -304,7 +316,7 @@ function ExperienceModal({ experience, onClose, onBook }) {
             <div className="booking-total">
               <span>Total</span>
               <span className="total-amount">
-                {experience.currency === 'INR' ? '₹' : '$'}
+                {experience.currency === 'USD' ? '$' : '₹'}
                 {experience.price * participants}
               </span>
             </div>

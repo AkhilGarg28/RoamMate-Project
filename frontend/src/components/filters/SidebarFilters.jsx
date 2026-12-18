@@ -1,35 +1,130 @@
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState } from 'react';
+import { motion as Motion, AnimatePresence } from 'framer-motion';
 import Slider from 'rc-slider';
 import 'rc-slider/assets/index.css';
-import { getLocalCurrencyInfo } from '../../utils/currency';
+import {
+  SlidersHorizontal,
+  RotateCcw,
+  ChevronDown,
+  MapPin,
+  Plane,
+  TrainFront,
+  Car,
+  Ship,
+  Building2,
+  Home,
+  BedDouble,
+  Tent,
+  Backpack,
+  Sparkles,
+  Landmark,
+  Utensils,
+  Mountain,
+} from 'lucide-react';
+import { getLocalCurrencyInfoSync } from '../../utils/currency';
 import './SidebarFilters.css';
 
-const TRAVEL_STYLES = ['🎒 Backpacking', '🏖️ Luxury', '🏙️ City', '🍜 Foodie', '⛰️ Adventure'];
-const TRANSPORTS = ['✈️ Flight', '🚊 Train', '🚗 Car', '🚢 Cruise'];
-const ACCOMMODATIONS = ['🏨 Hotel', '🛖 Hostel', '🏡 Airbnb', '⛺ Campsite'];
+const QUICK_CITIES = ['Agra', 'Mathura', 'Delhi', 'Alwar'];
+
+const DURATION_PRESETS = [
+  { label: '2–5 Days', range: [2, 5] },
+  { label: '1 Week', range: [6, 9] },
+  { label: '2+ Weeks', range: [14, 30] },
+];
+
+const TRIP_STRUCTURES = [
+  { value: '', label: 'Any' },
+  { value: 'Solo', label: 'Solo' },
+  { value: 'Group Trip', label: 'Group Trip' },
+  { value: 'Couples', label: 'Couples' },
+  { value: 'Family', label: 'Family' },
+  { value: 'Adventure', label: 'Adventure' },
+];
+
+const TRANSPORTS = [
+  { value: 'Flight', label: 'Flight', icon: Plane },
+  { value: 'Train', label: 'Train', icon: TrainFront },
+  { value: 'Car', label: 'Car', icon: Car },
+  { value: 'Cruise', label: 'Cruise', icon: Ship },
+];
+
+const ACCOMMODATIONS = [
+  { value: 'Hotel', label: 'Hotel', icon: Building2 },
+  { value: 'Airbnb', label: 'Airbnb', icon: Home },
+  { value: 'Hostel', label: 'Hostel', icon: BedDouble },
+  { value: 'Campsite', label: 'Campsite', icon: Tent },
+];
+
+const TRAVEL_STYLES = [
+  { value: 'Backpacking', label: 'Backpacking', icon: Backpack },
+  { value: 'Luxury', label: 'Luxury', icon: Sparkles },
+  { value: 'City', label: 'City', icon: Landmark },
+  { value: 'Foodie', label: 'Foodie', icon: Utensils },
+  { value: 'Adventure', label: 'Adventure', icon: Mountain },
+];
+
+function AccordionSection({ title, count = 0, isOpen, onToggle, rightLabel = null, children }) {
+  return (
+    <div className="filter-accordion-block">
+      <button
+        type="button"
+        className="accordion-header"
+        onClick={onToggle}
+        aria-expanded={isOpen}
+      >
+        <span className="accordion-title">
+          {title}
+          {count > 0 && <span className="section-badge">{count}</span>}
+        </span>
+        <span className="accordion-right">
+          {rightLabel && <span className="accordion-meta-label tabular-nums">{rightLabel}</span>}
+          <ChevronDown
+            size={15}
+            strokeWidth={1.75}
+            className={`accordion-icon ${isOpen ? 'open' : ''}`}
+            aria-hidden="true"
+          />
+        </span>
+      </button>
+      <AnimatePresence initial={false}>
+        {isOpen && (
+          <Motion.div
+            key="content"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.22, ease: 'easeInOut' }}
+            style={{ overflow: 'hidden' }}
+          >
+            <div className="accordion-content">
+              {children}
+            </div>
+          </Motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
 
 export default function SidebarFilters({ filters, setFilters }) {
-  const currencyInfo = getLocalCurrencyInfo();
-  
+  const currencyInfo = getLocalCurrencyInfoSync();
+
   const ABS_MIN = 0;
   const ABS_MAX = currencyInfo.code === 'INR' ? 100000 : 2000;
   const stepValue = currencyInfo.code === 'INR' ? 500 : 50;
 
-  // Accordion Expand/Collapse States
   const [sections, setSections] = useState({
     destination: true,
     budget: true,
-    duration: false,
+    duration: true,
+    transportation: true,
+    accommodation: true,
     tripType: true,
+    groupSize: true,
     timeline: false,
     travelStyle: false,
-    groupSize: false,
-    transportation: false,
-    accommodation: false
   });
 
-  // Local Filter States (syncs to global filters state)
   const [localBudget, setLocalBudget] = useState(filters.budget || [ABS_MIN, ABS_MAX]);
   const [minInput, setMinInput] = useState(localBudget[0].toString());
   const [maxInput, setMaxInput] = useState(localBudget[1].toString());
@@ -40,16 +135,17 @@ export default function SidebarFilters({ filters, setFilters }) {
   const [localTravelStyle, setLocalTravelStyle] = useState(filters.travelStyle || '');
   const [localTransportation, setLocalTransportation] = useState(filters.transportation || '');
   const [localAccommodation, setLocalAccommodation] = useState(filters.accommodation || '');
-  
+
   const [localDates, setLocalDates] = useState({
     startDate: filters.startDate || '',
     endDate: filters.endDate || '',
-    preset: filters.preset || '' 
+    preset: filters.preset || '',
   });
   const [showCustomDate, setShowCustomDate] = useState(filters.preset === 'Custom Dates');
 
-  // Sync back local states if filters are reset from parent
-  useEffect(() => {
+  const [prevFilters, setPrevFilters] = useState(filters);
+  if (prevFilters !== filters) {
+    setPrevFilters(filters);
     if (!filters.budget || (filters.budget[0] === ABS_MIN && filters.budget[1] === ABS_MAX)) {
       setLocalBudget([ABS_MIN, ABS_MAX]);
       setMinInput(ABS_MIN.toString());
@@ -68,16 +164,15 @@ export default function SidebarFilters({ filters, setFilters }) {
     setLocalDates({
       startDate: filters.startDate || '',
       endDate: filters.endDate || '',
-      preset: filters.preset || ''
+      preset: filters.preset || '',
     });
     setShowCustomDate(filters.preset === 'Custom Dates');
-  }, [filters, ABS_MAX]);
+  }
 
   const toggleSection = (sec) => {
-    setSections(prev => ({ ...prev, [sec]: !prev[sec] }));
+    setSections((prev) => ({ ...prev, [sec]: !prev[sec] }));
   };
 
-  // --- Filter Count logic ---
   const getActiveCount = () => {
     let count = 0;
     if (filters.destination) count++;
@@ -94,60 +189,71 @@ export default function SidebarFilters({ filters, setFilters }) {
 
   const activeCount = getActiveCount();
 
-  // --- Handlers ---
   const handleDestinationChange = (e) => {
-    setFilters(prev => ({ ...prev, destination: e.target.value }));
+    setFilters((prev) => ({ ...prev, destination: e.target.value }));
+  };
+
+  const handleQuickCityToggle = (city) => {
+    const next = filters.destination?.toLowerCase() === city.toLowerCase() ? '' : city;
+    setFilters((prev) => ({ ...prev, destination: next }));
   };
 
   const handleSliderChange = (vals) => {
     setLocalBudget(vals);
     setMinInput(vals[0].toString());
     setMaxInput(vals[1].toString());
-    setFilters(prev => ({ ...prev, budget: vals }));
+    setFilters((prev) => ({ ...prev, budget: vals }));
   };
 
   const handleBudgetInputBlur = () => {
-    const minSafe = Math.max(ABS_MIN, Math.min(parseInt(minInput) || 0, ABS_MAX));
-    const maxSafe = Math.max(minSafe, Math.min(parseInt(maxInput) || ABS_MAX, ABS_MAX));
+    const minSafe = Math.max(ABS_MIN, Math.min(parseInt(minInput, 10) || 0, ABS_MAX));
+    const maxSafe = Math.max(minSafe, Math.min(parseInt(maxInput, 10) || ABS_MAX, ABS_MAX));
     const finalBudget = [minSafe, maxSafe];
-    
+
     setMinInput(minSafe.toString());
     setMaxInput(maxSafe.toString());
     setLocalBudget(finalBudget);
-    setFilters(prev => ({ ...prev, budget: finalBudget }));
+    setFilters((prev) => ({ ...prev, budget: finalBudget }));
   };
 
   const handleDurationChange = (vals) => {
     setLocalDuration(vals);
-    setFilters(prev => ({ ...prev, duration: vals }));
+    setFilters((prev) => ({ ...prev, duration: vals }));
+  };
+
+  const handleDurationPreset = (range) => {
+    const isSame = localDuration[0] === range[0] && localDuration[1] === range[1];
+    const nextRange = isSame ? [1, 30] : range;
+    setLocalDuration(nextRange);
+    setFilters((prev) => ({ ...prev, duration: nextRange }));
   };
 
   const handleGroupSizeChange = (vals) => {
     setLocalGroupSize(vals);
-    setFilters(prev => ({ ...prev, groupSize: vals }));
+    setFilters((prev) => ({ ...prev, groupSize: vals }));
   };
 
   const handleTripTypeSelect = (type) => {
     setLocalTripType(type);
-    setFilters(prev => ({ ...prev, tripType: type }));
+    setFilters((prev) => ({ ...prev, tripType: type }));
   };
 
   const handleTravelStyleSelect = (style) => {
     const selected = localTravelStyle === style ? '' : style;
     setLocalTravelStyle(selected);
-    setFilters(prev => ({ ...prev, travelStyle: selected }));
+    setFilters((prev) => ({ ...prev, travelStyle: selected }));
   };
 
   const handleTransportSelect = (transport) => {
     const selected = localTransportation === transport ? '' : transport;
     setLocalTransportation(selected);
-    setFilters(prev => ({ ...prev, transportation: selected }));
+    setFilters((prev) => ({ ...prev, transportation: selected }));
   };
 
   const handleAccommodationSelect = (accom) => {
     const selected = localAccommodation === accom ? '' : accom;
     setLocalAccommodation(selected);
-    setFilters(prev => ({ ...prev, accommodation: selected }));
+    setFilters((prev) => ({ ...prev, accommodation: selected }));
   };
 
   const handlePresetSelect = (preset) => {
@@ -173,9 +279,9 @@ export default function SidebarFilters({ filters, setFilters }) {
       start = localDates.startDate;
       end = localDates.endDate;
     }
-    
+
     if (preset !== 'Custom Dates') {
-      setFilters(prev => ({ ...prev, startDate: start, endDate: end, preset }));
+      setFilters((prev) => ({ ...prev, startDate: start, endDate: end, preset }));
       setLocalDates({ startDate: start, endDate: end, preset });
     } else {
       setLocalDates({ startDate: start, endDate: end, preset });
@@ -185,7 +291,12 @@ export default function SidebarFilters({ filters, setFilters }) {
   const handleCustomDateChange = (field, value) => {
     const newDates = { ...localDates, [field]: value };
     setLocalDates(newDates);
-    setFilters(prev => ({ ...prev, startDate: newDates.startDate, endDate: newDates.endDate, preset: 'Custom Dates' }));
+    setFilters((prev) => ({
+      ...prev,
+      startDate: newDates.startDate,
+      endDate: newDates.endDate,
+      preset: 'Custom Dates',
+    }));
   };
 
   const clearAll = () => {
@@ -200,7 +311,7 @@ export default function SidebarFilters({ filters, setFilters }) {
       groupSize: [1, 20],
       transportation: '',
       accommodation: '',
-      preset: ''
+      preset: '',
     });
     setLocalBudget([ABS_MIN, ABS_MAX]);
     setMinInput(ABS_MIN.toString());
@@ -215,113 +326,132 @@ export default function SidebarFilters({ filters, setFilters }) {
     setShowCustomDate(false);
   };
 
-  // Section Accordion Component Helper
-  const AccordionSection = ({ id, title, count = 0, children }) => {
-    const isOpen = sections[id];
-    return (
-      <div className="filter-accordion-block">
-        <button 
-          type="button" 
-          className="accordion-header" 
-          onClick={() => toggleSection(id)}
-        >
-          <span className="accordion-title">
-            {title}
-            {count > 0 && <span className="section-badge">{count}</span>}
-          </span>
-          <span className={`material-symbols-outlined accordion-icon ${isOpen ? 'open' : ''}`}>
-            expand_more
-          </span>
-        </button>
-        <AnimatePresence initial={false}>
-          {isOpen && (
-            <motion.div
-              key="content"
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.25, ease: 'easeInOut' }}
-              style={{ overflow: 'hidden' }}
-            >
-              <div className="accordion-content">
-                {children}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    );
-  };
-
   return (
-    <div className="sidebar-filters-container glass-panel">
-      
+    <aside className="sidebar-filters-container glass-panel" aria-label="Trip Filters">
       <div className="sidebar-filters-header">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div className="sidebar-header-title">
+          <SlidersHorizontal size={16} strokeWidth={1.75} className="sidebar-header-icon" aria-hidden="true" />
           <h2>Filters</h2>
-          {activeCount > 0 && <span className="filter-count-badge">{activeCount}</span>}
+          {activeCount > 0 && <span className="filter-count-badge tabular-nums">{activeCount}</span>}
         </div>
-        <button type="button" className="clear-all-btn" onClick={clearAll}>Reset Filters</button>
+        <button type="button" className="clear-all-btn" onClick={clearAll}>
+          <RotateCcw size={12} strokeWidth={1.75} aria-hidden="true" />
+          <span>Reset</span>
+        </button>
       </div>
 
       <div className="filters-sections-scrollable">
         {/* Destination */}
-        <AccordionSection 
-          id="destination" 
-          title="Destination" 
+        <AccordionSection
+          isOpen={sections.destination}
+          onToggle={() => toggleSection('destination')}
+          title="Destination"
           count={filters.destination ? 1 : 0}
         >
           <div className="filter-input-wrapper">
-            <span className="material-symbols-outlined input-icon-mini">location_on</span>
-            <input 
-              type="text" 
-              placeholder="Search country or city..." 
-              value={filters.destination} 
+            <MapPin size={15} strokeWidth={1.75} className="input-icon-mini" aria-hidden="true" />
+            <input
+              type="text"
+              placeholder="Search city or region..."
+              value={filters.destination}
               onChange={handleDestinationChange}
               className="filter-destination-input"
             />
           </div>
+          <div className="quick-city-pills">
+            {QUICK_CITIES.map((city) => {
+              const isSelected = filters.destination?.toLowerCase() === city.toLowerCase();
+              return (
+                <button
+                  key={city}
+                  type="button"
+                  className={`quick-city-pill ${isSelected ? 'active' : ''}`}
+                  onClick={() => handleQuickCityToggle(city)}
+                >
+                  {city}
+                </button>
+              );
+            })}
+          </div>
         </AccordionSection>
 
         {/* Budget */}
-        <AccordionSection 
-          id="budget" 
+        <AccordionSection
+          isOpen={sections.budget}
+          onToggle={() => toggleSection('budget')}
           title="Budget Range"
           count={filters.budget && (filters.budget[0] !== ABS_MIN || filters.budget[1] !== ABS_MAX) ? 1 : 0}
         >
-          <div className="rc-slider-wrapper-sidebar">
-            <Slider
-              range
-              min={ABS_MIN}
-              max={ABS_MAX}
-              step={stepValue}
-              value={localBudget}
-              onChange={handleSliderChange}
-              allowCross={false}
-            />
+          <div className="budget-pills-header">
+            <span className="budget-pill-badge tabular-nums">
+              {currencyInfo.symbol}{Number(localBudget[0]).toLocaleString()}
+            </span>
+            <span className="budget-pill-badge tabular-nums">
+              {currencyInfo.symbol}{Number(localBudget[1]).toLocaleString()}
+            </span>
           </div>
+
+          <div className="budget-slider-stage">
+            <svg
+              className="budget-histogram-svg"
+              viewBox="0 0 260 38"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="budgetCurveFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#0A84FF" stopOpacity="0.34" />
+                  <stop offset="100%" stopColor="#0A84FF" stopOpacity="0.02" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M0 37 C24 35, 42 18, 66 20 C90 22, 108 6, 134 9 C160 12, 178 24, 206 16 C228 10, 245 28, 260 37 L260 38 L0 38 Z"
+                fill="url(#budgetCurveFill)"
+              />
+              <path
+                d="M0 37 C24 35, 42 18, 66 20 C90 22, 108 6, 134 9 C160 12, 178 24, 206 16 C228 10, 245 28, 260 37"
+                fill="none"
+                stroke="rgba(10, 132, 255, 0.45)"
+                strokeWidth="1.4"
+              />
+            </svg>
+            <div className="rc-slider-wrapper-sidebar">
+              <Slider
+                range
+                min={ABS_MIN}
+                max={ABS_MAX}
+                step={stepValue}
+                value={localBudget}
+                onChange={handleSliderChange}
+                allowCross={false}
+              />
+            </div>
+          </div>
+
           <div className="budget-inputs-row">
             <div className="b-input-container">
               <label>Min</label>
               <div className="cur-wrapper">
                 <span>{currencyInfo.symbol}</span>
-                <input 
-                  type="number" 
-                  value={minInput} 
-                  onChange={e => setMinInput(e.target.value)} 
+                <input
+                  type="number"
+                  className="tabular-nums"
+                  value={minInput}
+                  onChange={(e) => setMinInput(e.target.value)}
                   onBlur={handleBudgetInputBlur}
                 />
               </div>
             </div>
-            <div className="b-separator">-</div>
+            <div className="b-separator">—</div>
             <div className="b-input-container">
               <label>Max</label>
               <div className="cur-wrapper">
                 <span>{currencyInfo.symbol}</span>
-                <input 
-                  type="number" 
-                  value={maxInput} 
-                  onChange={e => setMaxInput(e.target.value)}
+                <input
+                  type="number"
+                  className="tabular-nums"
+                  value={maxInput}
+                  onChange={(e) => setMaxInput(e.target.value)}
                   onBlur={handleBudgetInputBlur}
                 />
               </div>
@@ -330,11 +460,29 @@ export default function SidebarFilters({ filters, setFilters }) {
         </AccordionSection>
 
         {/* Duration */}
-        <AccordionSection 
-          id="duration" 
+        <AccordionSection
+          isOpen={sections.duration}
+          onToggle={() => toggleSection('duration')}
           title="Trip Duration"
+          rightLabel={`${localDuration[0]}–${localDuration[1]} Nights`}
           count={filters.duration && (filters.duration[0] !== 1 || filters.duration[1] !== 30) ? 1 : 0}
         >
+          <div className="duration-presets-row">
+            {DURATION_PRESETS.map((preset) => {
+              const active =
+                localDuration[0] === preset.range[0] && localDuration[1] === preset.range[1];
+              return (
+                <button
+                  key={preset.label}
+                  type="button"
+                  className={`duration-pill ${active ? 'active' : ''}`}
+                  onClick={() => handleDurationPreset(preset.range)}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
+          </div>
           <div className="rc-slider-wrapper-sidebar">
             <Slider
               range
@@ -346,122 +494,85 @@ export default function SidebarFilters({ filters, setFilters }) {
               allowCross={false}
             />
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: 'var(--lp-text-secondary)' }}>
+          <div className="slider-range-labels tabular-nums">
             <span>{localDuration[0]} Night{localDuration[0] > 1 ? 's' : ''}</span>
             <span>{localDuration[1]} Nights</span>
           </div>
         </AccordionSection>
 
-        {/* Group Type */}
-        <AccordionSection 
-          id="tripType" 
+        {/* Transportation (Segmented Control) */}
+        <AccordionSection
+          isOpen={sections.transportation}
+          onToggle={() => toggleSection('transportation')}
+          title="Transportation"
+          count={filters.transportation ? 1 : 0}
+        >
+          <div className="transport-segmented">
+            {TRANSPORTS.map((item) => (
+              <button
+                key={item.value}
+                type="button"
+                aria-pressed={localTransportation === item.value}
+                className={`transport-seg-btn ${localTransportation === item.value ? 'active' : ''}`}
+                onClick={() => handleTransportSelect(item.value)}
+              >
+                <item.icon size={14} strokeWidth={1.75} aria-hidden="true" />
+                <span>{item.label}</span>
+              </button>
+            ))}
+          </div>
+        </AccordionSection>
+
+        {/* Accommodation (4-col Icon Cards) */}
+        <AccordionSection
+          isOpen={sections.accommodation}
+          onToggle={() => toggleSection('accommodation')}
+          title="Accommodation"
+          count={filters.accommodation ? 1 : 0}
+        >
+          <div className="accommodation-grid">
+            {ACCOMMODATIONS.map((item) => (
+              <button
+                key={item.value}
+                type="button"
+                aria-pressed={localAccommodation === item.value}
+                className={`accom-card ${localAccommodation === item.value ? 'active' : ''}`}
+                onClick={() => handleAccommodationSelect(item.value)}
+              >
+                <item.icon size={16} strokeWidth={1.75} aria-hidden="true" />
+                <span>{item.label}</span>
+              </button>
+            ))}
+          </div>
+        </AccordionSection>
+
+        {/* Trip Structure */}
+        <AccordionSection
+          isOpen={sections.tripType}
+          onToggle={() => toggleSection('tripType')}
           title="Trip Structure"
           count={filters.tripType ? 1 : 0}
         >
           <div className="group-chips-container">
-            {['', 'Solo', 'Group'].map((type) => (
-              <button 
-                key={type}
+            {TRIP_STRUCTURES.map(({ value, label }) => (
+              <button
+                key={label}
                 type="button"
-                className={`g-chip ${localTripType === type ? 'active' : ''}`}
-                onClick={() => handleTripTypeSelect(type)}
+                className={`g-chip ${localTripType === value ? 'active' : ''}`}
+                onClick={() => handleTripTypeSelect(value)}
               >
-                {type === '' ? 'Any Structure' : type}
+                {label}
               </button>
             ))}
           </div>
         </AccordionSection>
 
-        {/* Timeline */}
-        <AccordionSection 
-          id="timeline" 
-          title="Dates & Seasons"
-          count={filters.startDate || filters.endDate ? 1 : 0}
-        >
-          <div className="timeline-grid">
-            <button 
-              type="button"
-              className={`t-preset-btn ${localDates.preset === 'This Month' ? 'active' : ''}`} 
-              onClick={() => handlePresetSelect('This Month')}
-            >
-              This Month
-            </button>
-            <button 
-              type="button"
-              className={`t-preset-btn ${localDates.preset === 'This Summer' ? 'active' : ''}`} 
-              onClick={() => handlePresetSelect('This Summer')}
-            >
-              This Summer
-            </button>
-            <button 
-              type="button"
-              className={`t-preset-btn ${localDates.preset === 'This Winter' ? 'active' : ''}`} 
-              onClick={() => handlePresetSelect('This Winter')}
-            >
-              This Winter
-            </button>
-            <button 
-              type="button"
-              className={`t-preset-btn ${showCustomDate ? 'active' : ''}`} 
-              onClick={() => handlePresetSelect('Custom Dates')}
-            >
-              Choose Dates
-            </button>
-          </div>
-
-          <AnimatePresence>
-            {showCustomDate && (
-              <motion.div 
-                className="custom-date-flyout"
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-              >
-                <div className="date-field">
-                  <label>Start Date</label>
-                  <input 
-                    type="date"
-                    value={localDates.startDate}
-                    onChange={(e) => handleCustomDateChange('startDate', e.target.value)}
-                  />
-                </div>
-                <div className="date-field">
-                  <label>End Date</label>
-                  <input 
-                    type="date"
-                    value={localDates.endDate}
-                    onChange={(e) => handleCustomDateChange('endDate', e.target.value)}
-                  />
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </AccordionSection>
-
-        {/* Travel Style */}
-        <AccordionSection 
-          id="travelStyle" 
-          title="Travel Style"
-          count={filters.travelStyle ? 1 : 0}
-        >
-          <div className="group-chips-container">
-            {TRAVEL_STYLES.map((style) => (
-              <button 
-                key={style}
-                type="button"
-                className={`g-chip ${localTravelStyle === style ? 'active' : ''}`}
-                onClick={() => handleTravelStyleSelect(style)}
-              >
-                {style}
-              </button>
-            ))}
-          </div>
-        </AccordionSection>
-
-        {/* Group Size */}
-        <AccordionSection 
-          id="groupSize" 
+        {/* Max Group Size */}
+        <AccordionSection
+          isOpen={sections.groupSize}
+          onToggle={() => toggleSection('groupSize')}
           title="Max Group Size"
+          rightLabel={`${localGroupSize[0]} - ${localGroupSize[1]} Members`}
           count={filters.groupSize && (filters.groupSize[0] !== 1 || filters.groupSize[1] !== 20) ? 1 : 0}
         >
           <div className="rc-slider-wrapper-sidebar">
@@ -475,53 +586,86 @@ export default function SidebarFilters({ filters, setFilters }) {
               allowCross={false}
             />
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: 'var(--lp-text-secondary)' }}>
-            <span>{localGroupSize[0]} Member{localGroupSize[0] > 1 ? 's' : ''}</span>
-            <span>{localGroupSize[1]} Members</span>
-          </div>
         </AccordionSection>
 
-        {/* Transportation */}
-        <AccordionSection 
-          id="transportation" 
-          title="Transportation"
-          count={filters.transportation ? 1 : 0}
+        {/* Dates & Seasons */}
+        <AccordionSection
+          isOpen={sections.timeline}
+          onToggle={() => toggleSection('timeline')}
+          title="Dates & Seasons"
+          count={filters.startDate || filters.endDate ? 1 : 0}
         >
-          <div className="group-chips-container">
-            {TRANSPORTS.map((transport) => (
-              <button 
-                key={transport}
+          <div className="timeline-grid">
+            {['This Month', 'This Summer', 'This Winter'].map((preset) => (
+              <button
+                key={preset}
                 type="button"
-                className={`g-chip ${localTransportation === transport ? 'active' : ''}`}
-                onClick={() => handleTransportSelect(transport)}
+                className={`t-preset-btn ${localDates.preset === preset ? 'active' : ''}`}
+                onClick={() => handlePresetSelect(preset)}
               >
-                {transport}
+                {preset}
               </button>
             ))}
+            <button
+              type="button"
+              className={`t-preset-btn ${showCustomDate ? 'active' : ''}`}
+              onClick={() => handlePresetSelect('Custom Dates')}
+            >
+              Choose Dates
+            </button>
           </div>
+
+          <AnimatePresence>
+            {showCustomDate && (
+              <Motion.div
+                className="custom-date-flyout"
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+              >
+                <div className="date-field">
+                  <label>Start Date</label>
+                  <input
+                    type="date"
+                    value={localDates.startDate}
+                    onChange={(e) => handleCustomDateChange('startDate', e.target.value)}
+                  />
+                </div>
+                <div className="date-field">
+                  <label>End Date</label>
+                  <input
+                    type="date"
+                    value={localDates.endDate}
+                    onChange={(e) => handleCustomDateChange('endDate', e.target.value)}
+                  />
+                </div>
+              </Motion.div>
+            )}
+          </AnimatePresence>
         </AccordionSection>
 
-        {/* Accommodation */}
-        <AccordionSection 
-          id="accommodation" 
-          title="Accommodation"
-          count={filters.accommodation ? 1 : 0}
+        {/* Travel Style */}
+        <AccordionSection
+          isOpen={sections.travelStyle}
+          onToggle={() => toggleSection('travelStyle')}
+          title="Travel Style"
+          count={filters.travelStyle ? 1 : 0}
         >
           <div className="group-chips-container">
-            {ACCOMMODATIONS.map((accom) => (
-              <button 
-                key={accom}
+            {TRAVEL_STYLES.map((item) => (
+              <button
+                key={item.value}
                 type="button"
-                className={`g-chip ${localAccommodation === accom ? 'active' : ''}`}
-                onClick={() => handleAccommodationSelect(accom)}
+                className={`g-chip g-chip-icon ${localTravelStyle === item.value ? 'active' : ''}`}
+                onClick={() => handleTravelStyleSelect(item.value)}
               >
-                {accom}
+                <item.icon size={13} strokeWidth={1.75} aria-hidden="true" />
+                <span>{item.label}</span>
               </button>
             ))}
           </div>
         </AccordionSection>
       </div>
-
-    </div>
+    </aside>
   );
 }

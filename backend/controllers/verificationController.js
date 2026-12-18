@@ -51,7 +51,7 @@ exports.submitVerification = async (req, res) => {
 
     try {
       const { idType, idNumber } = req.body;
-      const userId = req.user._id;
+      const userId = req.user.id || req.user._id;
 
       // Validation
       if (!idType || !idNumber) {
@@ -137,7 +137,7 @@ exports.submitVerification = async (req, res) => {
 // Get user's verification status
 exports.getVerificationStatus = async (req, res) => {
   try {
-    const userId = req.user._id;
+    const userId = req.user.id || req.user._id;
 
     const verification = await Verification.findOne({ userId }).lean();
 
@@ -163,7 +163,7 @@ exports.getPendingVerifications = async (req, res) => {
   try {
     // TODO: Add admin check middleware
     const verifications = await Verification.find({ status: 'pending' })
-      .populate('userId', 'name email photoUrl')
+      .populate('userId', 'username name email profilePhoto')
       .sort({ submittedAt: -1 })
       .lean();
 
@@ -181,7 +181,7 @@ exports.getPendingVerifications = async (req, res) => {
 exports.approveVerification = async (req, res) => {
   try {
     const { verificationId } = req.params;
-    const adminId = req.user._id;
+    const adminId = req.user.id || req.user._id;
 
     const verification = await Verification.findById(verificationId);
 
@@ -224,7 +224,7 @@ exports.rejectVerification = async (req, res) => {
   try {
     const { verificationId } = req.params;
     const { reason } = req.body;
-    const adminId = req.user._id;
+    const adminId = req.user.id || req.user._id;
 
     if (!reason) {
       return res.status(400).json({ 

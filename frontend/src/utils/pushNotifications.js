@@ -51,8 +51,7 @@ export const subscribeToPushNotifications = async () => {
 
     console.log('Push subscription:', subscription);
 
-    // Send subscription to backend
-    // await sendSubscriptionToBackend(subscription);
+    await sendSubscriptionToBackend(subscription);
 
     return subscription;
   } catch (error) {
@@ -97,6 +96,8 @@ export const isPushNotificationSubscribed = async () => {
   }
 };
 
+import { API_BASE_URL } from '../services/apiBase';
+
 // Show local notification (for testing)
 export const showLocalNotification = (title, options = {}) => {
   if (Notification.permission === 'granted') {
@@ -112,7 +113,7 @@ export const showLocalNotification = (title, options = {}) => {
 function urlBase64ToUint8Array(base64String) {
   const padding = '='.repeat((4 - base64String.length % 4) % 4);
   const base64 = (base64String + padding)
-    .replace(/\-/g, '+')
+    .replace(/-/g, '+')
     .replace(/_/g, '/');
 
   const rawData = window.atob(base64);
@@ -130,7 +131,7 @@ async function sendSubscriptionToBackend(subscription) {
   try {
     const token = localStorage.getItem('roammate_token');
     
-    await fetch('http://localhost:5000/api/notifications/subscribe', {
+    await fetch(`${API_BASE_URL}/notifications/subscribe`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

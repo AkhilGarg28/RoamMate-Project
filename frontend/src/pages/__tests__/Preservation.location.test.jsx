@@ -2,7 +2,7 @@
 // Task 2.4: Preservation test for location detection
 // **Validates: Requirements 3.1, 3.7**
 
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import * as fc from 'fast-check';
 
 // ---------------------------------------------------------------------------
@@ -57,7 +57,7 @@ async function detectLocationWithFallback() {
       lng: position.coords.longitude,
       source: 'geolocation',
     };
-  } catch (error) {
+  } catch {
     // Fallback to India when location unavailable
     console.warn('Geolocation denied or error, falling back to India');
     return {

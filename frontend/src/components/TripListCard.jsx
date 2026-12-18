@@ -1,39 +1,34 @@
-import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { useState } from 'react';
+import { motion as Motion } from 'framer-motion';
 import axios from 'axios';
 import { useUser } from '../context/UserContext';
 import { toast } from 'react-hot-toast';
 import { LazyLoadImage } from 'react-lazy-load-image-component';
+import { API_BASE_URL } from '../services/apiBase';
 import 'react-lazy-load-image-component/src/effects/blur.css';
 import './TripListCard.css';
 
 export default function TripListCard({ trip, onSelectTrip }) {
   const { user } = useUser();
-  const [isSaved, setIsSaved] = useState(false);
-
-  useEffect(() => {
-    if (user?.savedTrips?.includes(trip._id)) {
-      setIsSaved(true);
-    }
-  }, [user, trip._id]);
+  const [isSaved, setIsSaved] = useState(() => Boolean(user?.savedTrips?.includes(trip._id)));
 
   const handleSaveToggle = async (e) => {
     e.stopPropagation();
     if (!user) return toast.error("Please login to save trips.");
     try {
       const token = localStorage.getItem('roammate_token');
-      const res = await axios.post(`http://localhost:5000/api/trips/${trip._id}/save`, {}, {
+      const res = await axios.post(`${API_BASE_URL}/trips/${trip._id}/save`, {}, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setIsSaved(res.data.isSaved);
       toast.success(res.data.isSaved ? "Saved to wishlist!" : "Removed from wishlist");
-    } catch (err) {
+    } catch {
       toast.error('Failed to save trip');
     }
   };
 
   // Safe fallback evaluations
-  const budgetVal = trip.budget ? `$${trip.budget}` : 'TBD';
+  const budgetVal = trip.budget ? `₹${Number(trip.budget).toLocaleString('en-IN')}` : 'TBD';
   const imageUrl = trip.imageUrl || 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?q=80&w=800&auto=format&fit=crop';
   
   const tripDate = new Date(trip.date).toLocaleDateString(undefined, {
@@ -57,7 +52,7 @@ export default function TripListCard({ trip, onSelectTrip }) {
   const travelStyleTag = trip.tags?.[0] || (trip.tripType === 'Group' ? '🎒 Backpacking' : '🧭 Adventure');
 
   return (
-    <motion.div 
+    <Motion.div 
       className="trip-card glass-panel"
       whileHover={{ y: -6, scale: 1.015 }}
       transition={{ type: "spring", stiffness: 260, damping: 20 }}
@@ -152,6 +147,6 @@ export default function TripListCard({ trip, onSelectTrip }) {
           </button>
         </div>
       </div>
-    </motion.div>
+    </Motion.div>
   );
 }

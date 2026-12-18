@@ -10,11 +10,17 @@ const verifyToken = (req, res, next) => {
   const token = req.header('Authorization');
   if (!token) return res.status(401).json({ error: 'Access denied' });
   try {
-    const verified = jwt.verify(token.replace('Bearer ', ''), JWT_SECRET);
-    req.user = verified;
+    const rawToken = token.replace(/^Bearer\s+/i, '').trim();
+    const verified = jwt.verify(rawToken, JWT_SECRET);
+    const normalizedId = verified.id || verified._id;
+    req.user = {
+      ...verified,
+      id: normalizedId,
+      _id: normalizedId
+    };
     next();
   } catch (error) {
-    res.status(400).json({ error: 'Invalid token' });
+    res.status(401).json({ error: 'Invalid token' });
   }
 };
 

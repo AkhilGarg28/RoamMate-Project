@@ -1,5 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
+import { toast } from 'react-hot-toast';
+import { API_BASE_URL } from '../services/apiBase';
 import './VerificationForm.css';
 
 export default function VerificationForm() {
@@ -21,15 +23,11 @@ export default function VerificationForm() {
     selfie: null
   });
 
-  useEffect(() => {
-    fetchStatus();
-  }, []);
-
-  const fetchStatus = async () => {
+  const fetchStatus = useCallback(async () => {
     try {
       const token = localStorage.getItem('roammate_token');
       const response = await axios.get(
-        'http://localhost:5000/api/verification/status',
+        `${API_BASE_URL}/verification/status`,
         {
           headers: { Authorization: `Bearer ${token}` }
         }
@@ -43,17 +41,20 @@ export default function VerificationForm() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    fetchStatus();
+  }, [fetchStatus]);
 
   const handleFileChange = (e, field) => {
     const file = e.target.files[0];
     if (file) {
-      setFormData({ ...formData, [field]: file });
+      setFormData(prev => ({ ...prev, [field]: file }));
 
-      // Create preview
       const reader = new FileReader();
       reader.onloadend = () => {
-        setPreviews({ ...previews, [field]: reader.result });
+        setPreviews(prev => ({ ...prev, [field]: reader.result }));
       };
       reader.readAsDataURL(file);
     }
@@ -63,7 +64,7 @@ export default function VerificationForm() {
     e.preventDefault();
 
     if (!formData.frontImage || !formData.selfie) {
-      alert('Front image and selfie are required');
+      toast.error('Front image and selfie are required');
       return;
     }
 
@@ -81,7 +82,7 @@ export default function VerificationForm() {
       data.append('selfie', formData.selfie);
 
       const response = await axios.post(
-        'http://localhost:5000/api/verification/submit',
+        `${API_BASE_URL}/verification/submit`,
         data,
         {
           headers: {
@@ -92,12 +93,12 @@ export default function VerificationForm() {
       );
 
       if (response.data.success) {
-        alert('Verification submitted successfully!');
+        toast.success('Verification submitted successfully!');
         fetchStatus();
       }
     } catch (error) {
       console.error('Submit verification error:', error);
-      alert(error.response?.data?.error || 'Failed to submit verification');
+      toast.error(error.response?.data?.error || 'Failed to submit verification');
     } finally {
       setSubmitting(false);
     }

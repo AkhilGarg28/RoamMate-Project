@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import io from 'socket.io-client';
 import { API_BASE_URL, getServerBaseUrl } from '../services/apiBase';
@@ -11,7 +11,6 @@ export default function ItineraryBuilder({ tripId, isHost, isMember }) {
   const [loading, setLoading] = useState(true);
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
-  const [socket, setSocket] = useState(null);
 
   const [formData, setFormData] = useState({
     day: 1,
@@ -22,28 +21,7 @@ export default function ItineraryBuilder({ tripId, isHost, isMember }) {
     notes: ''
   });
 
-  useEffect(() => {
-    fetchItinerary();
-
-    // Setup socket
-    const newSocket = io(SOCKET_URL);
-    setSocket(newSocket);
-
-    newSocket.emit('join_trip', tripId);
-
-    newSocket.on('itinerary_updated', (data) => {
-      if (data.tripId === tripId) {
-        fetchItinerary();
-      }
-    });
-
-    return () => {
-      newSocket.emit('leave_trip', tripId);
-      newSocket.disconnect();
-    };
-  }, [tripId]);
-
-  const fetchItinerary = async () => {
+  const fetchItinerary = useCallback(async () => {
     try {
       const token = localStorage.getItem('roammate_token');
       const response = await axios.get(
@@ -61,7 +39,26 @@ export default function ItineraryBuilder({ tripId, isHost, isMember }) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [tripId]);
+
+  useEffect(() => {
+    fetchItinerary();
+
+    const newSocket = io(SOCKET_URL);
+
+    newSocket.emit('join_trip', tripId);
+
+    newSocket.on('itinerary_updated', (data) => {
+      if (data.tripId === tripId) {
+        fetchItinerary();
+      }
+    });
+
+    return () => {
+      newSocket.emit('leave_trip', tripId);
+      newSocket.disconnect();
+    };
+  }, [tripId, fetchItinerary]);
 
   const handleCreateItinerary = async (totalDays) => {
     try {
@@ -350,7 +347,7 @@ export default function ItineraryBuilder({ tripId, isHost, isMember }) {
                         {item.cost > 0 && (
                           <p className="item-cost">
                             <span className="material-symbols-outlined">payments</span>
-                            ${item.cost}
+                            ₹{item.cost}
                           </p>
                         )}
                         {item.notes && <p className="item-notes">{item.notes}</p>}

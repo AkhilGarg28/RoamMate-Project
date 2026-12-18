@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion as Motion } from 'framer-motion';
 import axios from 'axios';
 import { toast } from 'react-hot-toast';
+import { API_BASE_URL } from '../../services/apiBase';
 import './TripDetailsModal.css'; // Inherit modal styles
 
 export default function ReviewModal({ targetUser, trip, onClose }) {
@@ -13,7 +14,7 @@ export default function ReviewModal({ targetUser, trip, onClose }) {
     try {
       setIsSubmitting(true);
       const token = localStorage.getItem('roammate_token');
-      await axios.post('http://localhost:5000/api/reviews', {
+      await axios.post(`${API_BASE_URL}/reviews`, {
         targetUserId: targetUser._id || targetUser.id,
         tripId: trip._id,
         rating,
@@ -33,7 +34,7 @@ export default function ReviewModal({ targetUser, trip, onClose }) {
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <motion.div 
+      <Motion.div 
         className="modal-content glass-panel"
         initial={{ scale: 0.8, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
@@ -88,7 +89,7 @@ export default function ReviewModal({ targetUser, trip, onClose }) {
             </button>
           </div>
         </div>
-      </motion.div>
+      </Motion.div>
     </div>
   );
 }

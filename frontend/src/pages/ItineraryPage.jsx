@@ -49,7 +49,7 @@ export default function ItineraryPage() {
   const isMember = Boolean(userId && memberIds.includes(userId));
 
   return (
-    <div className="main-content" style={{ minHeight: '100vh', padding: '2rem' }}>
+    <div style={{ minHeight: '100vh', padding: '2rem' }}>
       <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
         <button
           type="button"

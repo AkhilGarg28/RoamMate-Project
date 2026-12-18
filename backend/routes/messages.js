@@ -69,9 +69,29 @@ router.get('/conversations', verifyToken, async (req, res) => {
   }
 });
 
+const canAccessConversation = async (conversationId, userId) => {
+  const uid = userId.toString();
+  const convo = await Conversation.findById(conversationId).catch(() => null);
+  if (convo) {
+    return (convo.participants || []).some(p => p.toString() === uid);
+  }
+  const trip = await Trip.findById(conversationId).catch(() => null);
+  if (trip) {
+    return (
+      trip.createdBy.toString() === uid ||
+      (trip.acceptedMembers || []).some(m => m.toString() === uid)
+    );
+  }
+  return false;
+};
+
 // GET Messages by Conversation ID
 router.get('/:conversationId', verifyToken, async (req, res) => {
   try {
+    const allowed = await canAccessConversation(req.params.conversationId, req.user.id);
+    if (!allowed) {
+      return res.status(403).json({ error: 'Access denied to this conversation' });
+    }
     const messages = await Message.find({ conversationId: req.params.conversationId })
       .populate('senderId', 'name username profilePhoto')
       .sort('createdAt');
@@ -90,6 +110,11 @@ router.post('/', verifyToken, async (req, res) => {
     // We allow empty content if mediaUrl is provided
     if (!content && !mediaUrl) {
       return res.status(400).json({ error: 'Content or media is required' });
+    }
+
+    const allowed = await canAccessConversation(conversationId, senderId);
+    if (!allowed) {
+      return res.status(403).json({ error: 'Access denied to this conversation' });
     }
 
     const newMessage = new Message({

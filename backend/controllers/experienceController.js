@@ -19,8 +19,9 @@ exports.createExperience = async (req, res) => {
       availableDates
     } = req.body;
 
-    const hostId = req.user._id;
-    const currency = req.user.country === 'IN' ? 'INR' : 'USD';
+    const hostId = req.user.id || req.user._id;
+    const hostUser = await User.findById(hostId).select('country');
+    const currency = hostUser?.country === 'US' ? 'USD' : 'INR';
 
     // Validation
     if (!title || !description || !category || !location || !price || !duration || !maxParticipants) {
@@ -45,6 +46,7 @@ exports.createExperience = async (req, res) => {
       includedItems: includedItems || [],
       requirements: requirements || [],
       availableDates: availableDates || [],
+      status: 'active',
       isProOnly: req.subscription ? true : false
     });
 
@@ -78,7 +80,7 @@ exports.getExperiences = async (req, res) => {
     }
 
     const experiences = await Experience.find(query)
-      .populate('hostId', 'name photoUrl averageRating isPro')
+      .populate('hostId', 'username name profilePhoto averageRating isPro')
       .sort({ rating: -1, createdAt: -1 })
       .limit(limit * 1)
       .skip((page - 1) * limit)
@@ -110,7 +112,7 @@ exports.getExperience = async (req, res) => {
     const { experienceId } = req.params;
 
     const experience = await Experience.findById(experienceId)
-      .populate('hostId', 'name photoUrl averageRating totalReviews isPro bio')
+      .populate('hostId', 'username name profilePhoto averageRating totalReviews isPro bio')
       .lean();
 
     if (!experience) {
@@ -135,7 +137,7 @@ exports.updateExperience = async (req, res) => {
   try {
     const { experienceId } = req.params;
     const updates = req.body;
-    const userId = req.user._id;
+    const userId = req.user.id || req.user._id;
 
     const experience = await Experience.findById(experienceId);
 
@@ -183,7 +185,7 @@ exports.updateExperience = async (req, res) => {
 exports.deleteExperience = async (req, res) => {
   try {
     const { experienceId } = req.params;
-    const userId = req.user._id;
+    const userId = req.user.id || req.user._id;
 
     const experience = await Experience.findById(experienceId);
 
@@ -218,7 +220,7 @@ exports.bookExperience = async (req, res) => {
   try {
     const { experienceId } = req.params;
     const { date, participants } = req.body;
-    const userId = req.user._id;
+    const userId = req.user.id || req.user._id;
 
     // Validation
     if (!date || !participants) {
@@ -301,7 +303,7 @@ exports.bookExperience = async (req, res) => {
 // Get user's bookings
 exports.getMyBookings = async (req, res) => {
   try {
-    const userId = req.user._id;
+    const userId = req.user.id || req.user._id;
     const { status } = req.query;
 
     let query = { userId };
@@ -330,7 +332,7 @@ exports.cancelBooking = async (req, res) => {
   try {
     const { bookingId } = req.params;
     const { reason } = req.body;
-    const userId = req.user._id;
+    const userId = req.user.id || req.user._id;
 
     const booking = await ExperienceBooking.findById(bookingId);
 

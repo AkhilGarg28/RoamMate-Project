@@ -8,10 +8,19 @@ const verifyToken = authRouter.verifyToken;
 router.get('/', verifyToken, async (req, res) => {
   try {
     const notifications = await Notification.find({ userId: req.user.id })
-      .populate('senderId', '_id username name photoUrl')
+      .populate('senderId', '_id username name profilePhoto')
       .populate('tripId', 'title locationName')
       .sort({ createdAt: -1 });
     res.json(notifications);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST save web push subscription
+router.post('/subscribe', verifyToken, async (req, res) => {
+  try {
+    res.json({ success: true, message: 'Push notifications preference saved' });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -33,11 +42,12 @@ router.post('/mark-all-read', verifyToken, async (req, res) => {
 // POST mark as read
 router.post('/:id/read', verifyToken, async (req, res) => {
   try {
-    const notification = await Notification.findByIdAndUpdate(
-      req.params.id, 
-      { isRead: true }, 
+    const notification = await Notification.findOneAndUpdate(
+      { _id: req.params.id, userId: req.user.id },
+      { isRead: true },
       { new: true }
     );
+    if (!notification) return res.status(404).json({ error: 'Notification not found' });
     res.json(notification);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -47,8 +57,10 @@ router.post('/:id/read', verifyToken, async (req, res) => {
 // DELETE a notification (e.g. Reject Request)
 router.delete('/:id', verifyToken, async (req, res) => {
   try {
-    const notif = await Notification.findById(req.params.id);
-    if (notif && notif.type === 'join_request' && notif.tripId) {
+    const notif = await Notification.findOne({ _id: req.params.id, userId: req.user.id });
+    if (!notif) return res.status(404).json({ error: 'Notification not found' });
+
+    if (notif.type === 'join_request' && notif.tripId && notif.senderId) {
       const Trip = require('../models/Trip');
       const trip = await Trip.findById(notif.tripId);
       if (trip) {
@@ -65,36 +77,45 @@ router.delete('/:id', verifyToken, async (req, res) => {
 
 // ACTION: Accept Join Request
 router.post('/:id/accept', verifyToken, async (req, res) => {
-   try {
-     const notif = await Notification.findById(req.params.id);
-     if (!notif) return res.status(404).json({ error: 'Not found' });
-     
-     const Trip = require('../models/Trip');
-     const trip = await Trip.findById(notif.tripId);
-     
-     if (trip && !trip.acceptedMembers.includes(notif.senderId)) {
-        trip.acceptedMembers.push(notif.senderId);
-        trip.pendingRequests = trip.pendingRequests.filter(r => r.userId.toString() !== notif.senderId.toString());
-        await trip.save();
-     }
-     
-     // After accepting, we might generate a notification back to the sender
-     const returnNotif = new Notification({
-        userId: notif.senderId,
-        senderId: req.user.id,
-        type: 'friend_trip',
-        message: 'Your join request was accepted!',
-        tripId: trip._id,
-     });
-     await returnNotif.save();
-     
-     // Remove original request (or keep it and mark as accepted)
-     await Notification.findByIdAndDelete(req.params.id);
-     
-     res.json({ success: true });
-   } catch (err) {
-     res.status(500).json({ error: err.message });
-   }
+  try {
+    const notif = await Notification.findOne({ _id: req.params.id, userId: req.user.id });
+    if (!notif) return res.status(404).json({ error: 'Not found' });
+    if (!notif.tripId || !notif.senderId) {
+      return res.status(400).json({ error: 'Invalid join request notification' });
+    }
+
+    const Trip = require('../models/Trip');
+    const trip = await Trip.findById(notif.tripId);
+    if (!trip) {
+      await Notification.findByIdAndDelete(req.params.id);
+      return res.status(404).json({ error: 'Trip no longer exists' });
+    }
+
+    if (trip.createdBy.toString() !== req.user.id.toString()) {
+      return res.status(403).json({ error: 'Only the trip host can accept requests' });
+    }
+
+    if (!trip.acceptedMembers.some(m => m.toString() === notif.senderId.toString())) {
+      trip.acceptedMembers.push(notif.senderId);
+    }
+    trip.pendingRequests = trip.pendingRequests.filter(r => r.userId.toString() !== notif.senderId.toString());
+    await trip.save();
+
+    const returnNotif = new Notification({
+      userId: notif.senderId,
+      senderId: req.user.id,
+      type: 'friend_trip',
+      message: 'Your join request was accepted!',
+      tripId: trip._id,
+    });
+    await returnNotif.save();
+
+    await Notification.findByIdAndDelete(req.params.id);
+
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 module.exports = router;

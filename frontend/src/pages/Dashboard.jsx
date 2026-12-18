@@ -1,20 +1,27 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import TopNavBar from '../components/layout/TopNavBar';
 import { toast } from 'react-hot-toast';
 import ReviewModal from '../components/modals/ReviewModal';
+import { API_BASE_URL } from '../services/apiBase';
 import './Dashboard.css';
 
-const API_DASHBOARD = 'http://localhost:5000/api/trips/dashboard/me';
-const API_TRIPS = 'http://localhost:5000/api/trips';
+const API_DASHBOARD = `${API_BASE_URL}/trips/dashboard/me`;
+const API_TRIPS = `${API_BASE_URL}/trips`;
 
-export default function Dashboard({ user, onLogout }) {
+export default function Dashboard({ user, onLogout, initialTab = 'hosted' }) {
   const [data, setData] = useState({ hosted: [], pendingSent: [], joined: [], incomingRequests: [] });
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState('hosted');
+  const [activeTab, setActiveTab] = useState(initialTab);
+  const [prevInitialTab, setPrevInitialTab] = useState(initialTab);
   const [selectedReviewTrip, setSelectedReviewTrip] = useState(null);
   const navigate = useNavigate();
+
+  if (prevInitialTab !== initialTab) {
+    setPrevInitialTab(initialTab);
+    setActiveTab(initialTab);
+  }
 
   // Expense split states
   const [expenses, setExpenses] = useState([]);
@@ -129,7 +136,7 @@ export default function Dashboard({ user, onLogout }) {
     };
   };
 
-  const fetchExpenses = async (tripId) => {
+  const fetchExpenses = useCallback(async (tripId) => {
     if (!tripId) return;
     try {
       setExpenseLoading(true);
@@ -137,14 +144,14 @@ export default function Dashboard({ user, onLogout }) {
       const res = await axios.get(`${API_TRIPS}/${tripId}/expenses`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      setExpenses(res.data);
+      setExpenses(Array.isArray(res.data) ? res.data : []);
     } catch (err) {
       console.error(err);
       toast.error('Failed to load expenses.');
     } finally {
       setExpenseLoading(false);
     }
-  };
+  }, []);
 
   const handleAddExpense = async (e) => {
     e.preventDefault();
@@ -164,7 +171,7 @@ export default function Dashboard({ user, onLogout }) {
         title: newExpense.title,
         amount: Number(newExpense.amount),
         currency: newExpense.currency,
-        paidBy: newExpense.paidBy || user.id || user._id,
+        paidBy: newExpense.paidBy || user?.id || user?._id,
         splitAmong
       }, {
         headers: { Authorization: `Bearer ${token}` }
@@ -201,38 +208,44 @@ export default function Dashboard({ user, onLogout }) {
     }
   };
 
-  const fetchDashboard = async () => {
+  const fetchDashboard = useCallback(async () => {
     try {
       setLoading(true);
       const token = localStorage.getItem('roammate_token');
       const res = await axios.get(API_DASHBOARD, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      setData(res.data);
+      const payload = res.data && !Array.isArray(res.data) ? res.data : {};
+      setData({
+        hosted: Array.isArray(payload.hosted) ? payload.hosted : [],
+        pendingSent: Array.isArray(payload.pendingSent) ? payload.pendingSent : [],
+        joined: Array.isArray(payload.joined) ? payload.joined : [],
+        incomingRequests: Array.isArray(payload.incomingRequests) ? payload.incomingRequests : []
+      });
     } catch (err) {
       console.error(err);
       toast.error('Failed to load dashboard.');
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchDashboard();
-  }, []);
+  }, [fetchDashboard]);
 
   useEffect(() => {
     if (expenseTripId) {
       fetchExpenses(expenseTripId);
     }
-  }, [expenseTripId]);
+  }, [expenseTripId, fetchExpenses]);
 
-  const allActiveTrips = [...data.hosted, ...data.joined];
+  const allActiveTrips = useMemo(() => [...(data.hosted || []), ...(data.joined || [])], [data.hosted, data.joined]);
   useEffect(() => {
     if (activeTab === 'expenses' && allActiveTrips.length > 0 && !expenseTripId) {
       setExpenseTripId(allActiveTrips[0]._id);
     }
-  }, [activeTab, data]);
+  }, [activeTab, allActiveTrips, expenseTripId]);
 
   const handleDeleteTrip = async (tripId) => {
     if (!window.confirm("Delete this trip permanently? All messages and requests will be erased.")) return;
@@ -243,7 +256,7 @@ export default function Dashboard({ user, onLogout }) {
       });
       toast.success("Trip deleted.");
       fetchDashboard();
-    } catch (err) {
+    } catch {
       toast.error("Failed to delete trip.");
     }
   };
@@ -258,7 +271,7 @@ export default function Dashboard({ user, onLogout }) {
       });
       toast.success(`Request ${action}ed`);
       fetchDashboard();
-    } catch (err) {
+    } catch {
       toast.error(`Failed to ${action} request.`);
     }
   };
@@ -266,14 +279,14 @@ export default function Dashboard({ user, onLogout }) {
   const handleKeepChatting = async (tripId) => {
     try {
       const token = localStorage.getItem('roammate_token');
-      await axios.post(`http://localhost:5000/api/messages/prejoin`, 
-        { tripId }, 
+      await axios.post(`${API_BASE_URL}/messages/prejoin`,
+        { tripId },
         {
           headers: { Authorization: `Bearer ${token}` }
         }
       );
       navigate('/messages');
-    } catch (err) {
+    } catch {
       toast.error('Failed to start chat.');
     }
   };
@@ -313,7 +326,8 @@ export default function Dashboard({ user, onLogout }) {
               { id: 'incoming', label: 'Incoming Requests' },
               { id: 'sent', label: 'Sent Requests' },
               { id: 'joined', label: 'Joined Trips' },
-              { id: 'expenses', label: 'Expense Splits' }
+              { id: 'expenses', label: 'Expense Splits' },
+              { id: 'analytics', label: 'Analytics' }
             ].map(tab => (
               <button 
                 key={tab.id} 
@@ -667,6 +681,56 @@ export default function Dashboard({ user, onLogout }) {
                 })()}
               </>
             )}
+
+            {/* TRAVEL ANALYTICS OVERVIEW */}
+            {activeTab === 'analytics' && (() => {
+              const completedCount = allActiveTrips.filter(t => t.status === 'completed').length;
+              const plannedBudgetTotal = allActiveTrips.reduce((sum, t) => sum + (Number(t.budget) || 0), 0);
+              const totalCompanions = allActiveTrips.reduce((sum, t) => sum + (t.acceptedMembers?.length || 0), 0);
+              const topDestinations = [...new Set(allActiveTrips.map(t => t.locationName).filter(Boolean))].slice(0, 5);
+
+              return (
+                <div className="analytics-overview" style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1rem' }}>
+                    <div className="dash-trip-card" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.4rem' }}>
+                      <span style={{ color: 'var(--lp-text-secondary)', fontSize: '0.85rem' }}>Active + Past Trips</span>
+                      <h3 style={{ margin: 0, fontSize: '1.75rem', color: 'var(--lp-text)' }}>{allActiveTrips.length}</h3>
+                    </div>
+                    <div className="dash-trip-card" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.4rem' }}>
+                      <span style={{ color: 'var(--lp-text-secondary)', fontSize: '0.85rem' }}>Completed Journeys</span>
+                      <h3 style={{ margin: 0, fontSize: '1.75rem', color: '#10B981' }}>{completedCount}</h3>
+                    </div>
+                    <div className="dash-trip-card" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.4rem' }}>
+                      <span style={{ color: 'var(--lp-text-secondary)', fontSize: '0.85rem' }}>Companion Connections</span>
+                      <h3 style={{ margin: 0, fontSize: '1.75rem', color: '#3B82F6' }}>{totalCompanions}</h3>
+                    </div>
+                    <div className="dash-trip-card" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.4rem' }}>
+                      <span style={{ color: 'var(--lp-text-secondary)', fontSize: '0.85rem' }}>Tracked Budgets</span>
+                      <h3 style={{ margin: 0, fontSize: '1.75rem', color: '#F59E0B' }}>₹{plannedBudgetTotal.toLocaleString('en-IN')}</h3>
+                    </div>
+                  </div>
+
+                  <div className="dash-trip-card" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.75rem' }}>
+                    <h4 style={{ margin: 0, color: 'var(--lp-text)' }}>Your Travel Footprint</h4>
+                    {topDestinations.length > 0 ? (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                        {topDestinations.map(dest => (
+                          <span key={dest} style={{ padding: '0.35rem 0.75rem', borderRadius: '999px', background: 'var(--lp-primary-dim)', color: 'var(--lp-primary)', fontWeight: 600, fontSize: '0.85rem' }}>
+                            {dest}
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <p style={{ margin: 0, color: 'var(--lp-text-secondary)' }}>Create or join a trip to unlock destination analytics.</p>
+                    )}
+                    <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', marginTop: '0.5rem' }}>
+                      <button className="dash-btn primary" onClick={() => navigate('/passport')}>Open Travel Passport</button>
+                      <button className="dash-btn reject" onClick={() => navigate('/create-trip')}>Plan New Trip</button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         </section>
       </main>

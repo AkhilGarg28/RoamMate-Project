@@ -1,15 +1,15 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion as Motion, AnimatePresence } from 'framer-motion';
 import Slider from 'rc-slider';
 import 'rc-slider/assets/index.css';
-import { getLocalCurrencyInfo, formatBudget } from '../../utils/currency';
+import { getLocalCurrencyInfoSync } from '../../utils/currency';
 import './FilterBar.css';
 
 export default function FilterBar({ filters, setFilters }) {
   const [activeDropdown, setActiveDropdown] = useState(null);
   const containerRef = useRef(null);
 
-  const currencyInfo = getLocalCurrencyInfo();
+  const currencyInfo = getLocalCurrencyInfoSync();
   // Ensure strict min max bounds
   const ABS_MIN = 0;
   const ABS_MAX = currencyInfo.code === 'INR' ? 100000 : 2000;
@@ -32,25 +32,6 @@ export default function FilterBar({ filters, setFilters }) {
   });
   const [showCustomDate, setShowCustomDate] = useState(filters.preset === 'Custom Dates');
 
-  // Sync props to local on open
-  useEffect(() => {
-    if (activeDropdown === 'budget') {
-      const b = filters.budget || [ABS_MIN, ABS_MAX];
-      setLocalBudget(b);
-      setMinInput(b[0].toString());
-      setMaxInput(b[1].toString());
-    }
-    if (activeDropdown === 'group') setLocalTripType(filters.tripType || '');
-    if (activeDropdown === 'dates') {
-      setLocalDates({ 
-        startDate: filters.startDate, 
-        endDate: filters.endDate,
-        preset: filters.preset || ''
-      });
-      setShowCustomDate(filters.preset === 'Custom Dates');
-    }
-  }, [activeDropdown]);
-
   // Click outside modal to close
   useEffect(() => {
     function handleClickOutside(event) {
@@ -63,7 +44,25 @@ export default function FilterBar({ filters, setFilters }) {
   }, []);
 
   const toggleDropdown = (name) => {
-    setActiveDropdown((prev) => (prev === name ? null : name));
+    setActiveDropdown((prev) => {
+      const next = prev === name ? null : name;
+      if (next === 'budget') {
+        const b = filters.budget || [ABS_MIN, ABS_MAX];
+        setLocalBudget(b);
+        setMinInput(b[0].toString());
+        setMaxInput(b[1].toString());
+      } else if (next === 'group') {
+        setLocalTripType(filters.tripType || '');
+      } else if (next === 'dates') {
+        setLocalDates({
+          startDate: filters.startDate,
+          endDate: filters.endDate,
+          preset: filters.preset || ''
+        });
+        setShowCustomDate(filters.preset === 'Custom Dates');
+      }
+      return next;
+    });
   };
 
   // --- Budget Handlers ---
@@ -196,7 +195,7 @@ export default function FilterBar({ filters, setFilters }) {
         
         <AnimatePresence>
           {activeDropdown === 'budget' && (
-            <motion.div 
+            <Motion.div 
               className="filter-dropdown"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -239,7 +238,7 @@ export default function FilterBar({ filters, setFilters }) {
                 <button className="btn-clear" onClick={clearBudget}>Clear</button>
                 <button className="btn-apply" onClick={applyBudget}>Apply</button>
               </div>
-            </motion.div>
+            </Motion.div>
           )}
         </AnimatePresence>
       </div>
@@ -256,7 +255,7 @@ export default function FilterBar({ filters, setFilters }) {
         
         <AnimatePresence>
           {activeDropdown === 'group' && (
-            <motion.div 
+            <Motion.div 
               className="filter-dropdown" style={{ minWidth: '320px' }}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -292,7 +291,7 @@ export default function FilterBar({ filters, setFilters }) {
                 <button className="btn-clear" onClick={clearGroup}>Clear</button>
                 <button className="btn-apply" onClick={applyGroup}>Apply</button>
               </div>
-            </motion.div>
+            </Motion.div>
           )}
         </AnimatePresence>
       </div>
@@ -309,7 +308,7 @@ export default function FilterBar({ filters, setFilters }) {
         
         <AnimatePresence>
           {activeDropdown === 'dates' && (
-            <motion.div 
+            <Motion.div 
               className="filter-dropdown" style={{ minWidth: '360px' }}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -326,7 +325,7 @@ export default function FilterBar({ filters, setFilters }) {
               </div>
 
               {showCustomDate && (
-                <motion.div 
+                <Motion.div 
                   className="date-selector-container"
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: 'auto' }}
@@ -347,14 +346,14 @@ export default function FilterBar({ filters, setFilters }) {
                         onChange={(e) => setLocalDates({...localDates, endDate: e.target.value})}
                       />
                   </div>
-                </motion.div>
+                </Motion.div>
               )}
 
               <div className="dropdown-footer">
                 <button className="btn-clear" onClick={clearDates}>Clear</button>
                 <button className="btn-apply" onClick={applyDates}>Apply</button>
               </div>
-            </motion.div>
+            </Motion.div>
           )}
         </AnimatePresence>
       </div>

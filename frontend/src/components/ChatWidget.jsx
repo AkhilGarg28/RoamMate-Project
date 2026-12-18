@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { Sparkles, RotateCcw, X, User, Send } from 'lucide-react';
 import { API_BASE_URL } from '../services/apiBase';
 import './ChatWidget.css';
 
@@ -115,12 +116,18 @@ export default function ChatWidget() {
     <>
       {!isOpen && (
         <button
+          type="button"
           className="chat-bubble"
           onClick={() => setIsOpen(true)}
           aria-label="Open travel assistant"
         >
-          <span className="material-symbols-outlined">smart_toy</span>
-          <span className="bubble-badge">AI</span>
+          <span className="chat-bubble-icon" aria-hidden="true">
+            <Sparkles size={15} strokeWidth={2} />
+          </span>
+          <span className="chat-bubble-copy">
+            <strong>RoamMate AI</strong>
+            <span>— Create custom trip itinerary</span>
+          </span>
         </button>
       )}
 
@@ -128,26 +135,28 @@ export default function ChatWidget() {
         <div className="chat-panel">
           <div className="chat-header">
             <div className="chat-header-info">
-              <span className="material-symbols-outlined">smart_toy</span>
+              <Sparkles size={20} strokeWidth={1.75} />
               <div>
-                <h3>Travel Assistant</h3>
+                <h3>RoamMate AI</h3>
                 <span className="status-indicator">{error ? 'Error' : 'Online'}</span>
               </div>
             </div>
             <div className="chat-header-actions">
               <button
+                type="button"
                 onClick={handleReset}
                 className="btn-icon"
                 title="Reset conversation"
               >
-                <span className="material-symbols-outlined">refresh</span>
+                <RotateCcw size={15} strokeWidth={1.75} />
               </button>
               <button
+                type="button"
                 onClick={() => setIsOpen(false)}
                 className="btn-icon"
                 title="Close chat"
               >
-                <span className="material-symbols-outlined">close</span>
+                <X size={16} strokeWidth={1.75} />
               </button>
             </div>
           </div>
@@ -160,7 +169,7 @@ export default function ChatWidget() {
               >
                 {msg.role !== 'user' && (
                   <div className="message-avatar">
-                    <span className="material-symbols-outlined">smart_toy</span>
+                    <Sparkles size={15} strokeWidth={1.75} />
                   </div>
                 )}
                 <div className="message-content">
@@ -168,7 +177,7 @@ export default function ChatWidget() {
                 </div>
                 {msg.role === 'user' && (
                   <div className="message-avatar message-avatar-user">
-                    <span className="material-symbols-outlined">person</span>
+                    <User size={15} strokeWidth={1.75} />
                   </div>
                 )}
               </div>
@@ -177,7 +186,7 @@ export default function ChatWidget() {
             {isTyping && (
               <div className="message message-bot">
                 <div className="message-avatar">
-                  <span className="material-symbols-outlined">smart_toy</span>
+                  <Sparkles size={15} strokeWidth={1.75} />
                 </div>
                 <div className="message-content typing-indicator">
                   <span></span>
@@ -201,12 +210,13 @@ export default function ChatWidget() {
               className="chat-input"
             />
             <button
+              type="button"
               onClick={handleSend}
               disabled={!input.trim() || isTyping}
               className="btn-send"
               aria-label="send"
             >
-              <span className="material-symbols-outlined">send</span>
+              <Send size={15} strokeWidth={1.75} />
             </button>
           </div>
         </div>

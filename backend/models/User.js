@@ -58,7 +58,7 @@ const userSchema = new mongoose.Schema({
   interests: [{ type: String }],
   travelDNA: { type: String },
   country: { type: String },
-  currency: { type: String, default: 'USD' },
+  currency: { type: String, default: 'INR' },
   blockedUsers: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
   savedTrips: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Trip' }],
   tripsCreated: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Trip' }],

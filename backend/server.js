@@ -150,6 +150,14 @@ io.on('connection', (socket) => {
   });
 });
 
+// Health check
+app.get('/api/health', (req, res) => {
+  res.json({
+    status: 'ok',
+    dbConnected: mongoose.connection.readyState === 1
+  });
+});
+
 // API Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/trips', tripRoutes);

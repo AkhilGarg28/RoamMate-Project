@@ -1,55 +1,88 @@
 .chat-bubble {
   position: fixed;
-  bottom: 2rem;
-  right: 2rem;
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #3B82F6, #8B5CF6);
-  border: none;
-  color: white;
-  cursor: pointer;
-  box-shadow: 0 8px 24px rgba(59, 130, 246, 0.4);
-  display: flex;
+  bottom: 16px;
+  left: 16px;
+  width: 320px;
+  max-width: calc(100vw - 32px);
+  padding: 0.72rem 0.95rem;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(rgba(15, 23, 42, 0.88), rgba(15, 23, 42, 0.88)) padding-box,
+    linear-gradient(135deg, #0A84FF, #38bdf8, #a855f7, #ec4899) border-box;
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  color: #f8fafc;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  z-index: var(--z-max); /* Use CSS variable for z-index management - highest priority */
-  transition: all 0.3s;
+  gap: 0.65rem;
+  cursor: pointer;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45), 0 0 24px rgba(10, 132, 255, 0.16);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease;
+  z-index: var(--z-max);
 }
 
 .chat-bubble:hover {
-  transform: scale(1.1);
-  box-shadow: 0 12px 32px rgba(59, 130, 246, 0.5);
+  transform: translateY(-2px);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.52), 0 0 28px rgba(56, 189, 248, 0.3);
 }
 
-.chat-bubble .material-symbols-outlined {
-  font-size: 28px;
+.chat-bubble-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(10, 132, 255, 0.25), rgba(168, 85, 247, 0.25));
+  color: #7dd3fc;
+  flex-shrink: 0;
 }
 
-.bubble-badge {
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  background: #EF4444;
-  color: white;
-  font-size: 0.7rem;
+.chat-bubble-copy {
+  display: flex;
+  align-items: baseline;
+  gap: 0.32rem;
+  font-size: 0.78rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-bubble-copy strong {
   font-weight: 700;
-  padding: 0.2rem 0.4rem;
-  border-radius: 8px;
+  color: #ffffff;
+}
+
+.chat-bubble-copy span {
+  color: #94a3b8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 768px) {
+  .chat-bubble {
+    bottom: 84px;
+    left: 12px;
+    width: auto;
+  }
 }
 
 .chat-panel {
   position: fixed;
-  bottom: 2rem;
-  right: 2rem;
-  width: 400px;
-  height: 600px;
+  bottom: 16px;
+  left: 16px;
+  width: 390px;
+  max-width: calc(100vw - 32px);
+  height: 560px;
+  max-height: calc(100vh - 96px);
   background: #FFFFFF;
   border-radius: 16px;
-  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.32);
   display: flex;
   flex-direction: column;
-  z-index: var(--z-max); /* Use CSS variable for z-index management - highest priority */
+  z-index: var(--z-max);
   overflow: hidden;
 }
 
@@ -296,7 +329,9 @@
   }
 
   .chat-bubble {
-    bottom: 1rem;
+    bottom: 5.5rem;
     right: 1rem;
+    width: 48px;
+    height: 48px;
   }
 }

@@ -76,11 +76,19 @@
 
   /* Dashboard / Component Specific Theme Variables (Light) */
   --lp-bg: #f8fafc;
-  --lp-surface: rgba(255, 255, 255, 0.85);
+  --lp-bg-base: #f8fafc;
+  --lp-bg-card: #ffffff;
+  --lp-bg-elevated: #f1f5f9;
+  --lp-bg-alt: #e2e8f0;
+  --lp-surface: rgba(255, 255, 255, 0.92);
+  --lp-glass-bg: rgba(255, 255, 255, 0.92);
   --lp-text: #0f172a;
+  --lp-text-primary: #0f172a;
   --lp-text-secondary: #475569;
   --lp-border: rgba(0, 0, 0, 0.08);
+  --lp-border-color: rgba(0, 0, 0, 0.08);
   --lp-primary: #0058bb;
+  --lp-accent: #0058bb;
   --lp-primary-dim: rgba(0, 88, 187, 0.08);
 
   /* Legacy Theme Compatibility Mappings */
@@ -116,11 +124,19 @@
   
   /* Dashboard / Component Specific Theme Variables (Dark) */
   --lp-bg: #020617;
-  --lp-surface: rgba(15, 23, 42, 0.85);
+  --lp-bg-base: #020617;
+  --lp-bg-card: #0f172a;
+  --lp-bg-elevated: #1e293b;
+  --lp-bg-alt: #0f172a;
+  --lp-surface: rgba(15, 23, 42, 0.92);
+  --lp-glass-bg: rgba(15, 23, 42, 0.9);
   --lp-text: #f8fafc;
+  --lp-text-primary: #f8fafc;
   --lp-text-secondary: #94a3b8;
   --lp-border: rgba(255, 255, 255, 0.08);
+  --lp-border-color: rgba(255, 255, 255, 0.08);
   --lp-primary: #38bdf8;
+  --lp-accent: #38bdf8;
   --lp-primary-dim: rgba(56, 189, 248, 0.15);
 }
 
@@ -208,6 +224,12 @@ input, textarea, select {
 
 [data-theme='dark'] .glass-panel {
   background: rgba(15, 23, 42, 0.9); /* Increased opacity for better readability */
+}
+
+/* Dark-mode CSS filter for keyless OpenStreetMap tiles */
+[data-theme='dark'] .osm-dark-map .leaflet-tile-pane,
+.osm-dark-map .leaflet-tile-pane {
+  filter: invert(94%) hue-rotate(180deg) brightness(92%) contrast(92%) saturate(75%);
 }
 
 /* Mobile Touch Target Optimization */

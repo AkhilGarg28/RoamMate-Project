@@ -1,12 +1,13 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { useTheme } from '../context/ThemeContext';
 import toast, { Toaster } from 'react-hot-toast';
 import AuthPageCanvas from './AuthPageCanvas';
+import { API_BASE_URL } from '../services/apiBase';
 import './AuthPage.css';
 
-const API_URL = 'http://localhost:5000/api/auth';
+const API_URL = `${API_BASE_URL}/auth`;
 
 const INTERESTS_PRESETS = [
   '🎒 Backpacking', '🏖️ Beaches', '🏔️ Mountains', '🍜 Foodie', 
@@ -66,9 +67,11 @@ export default function AuthPage({ onLogin }) {
   }, []);
 
   // Sync state if routing changes between /login and /signup
-  useEffect(() => {
+  const [prevPathname, setPrevPathname] = useState(location.pathname);
+  if (prevPathname !== location.pathname) {
+    setPrevPathname(location.pathname);
     setIsLogin(location.pathname !== '/signup');
-  }, [location.pathname]);
+  }
 
   // Timed Cinematic Sequence Flow
   useEffect(() => {
@@ -258,7 +261,7 @@ export default function AuthPage({ onLogin }) {
           onLogin(res.data.user, res.data.token);
         }, 3000);
         
-      } catch (err) {
+      } catch {
         try {
           const regRes = await axios.post(`${API_URL}/signup`, {
             username: `${platform}_adventurer`,
@@ -315,7 +318,7 @@ export default function AuthPage({ onLogin }) {
         <button 
           onClick={skipIntro}
           className="theme-toggle-btn"
-          style={{ position: 'absolute', bottom: '2rem', right: '2rem', width: 'auto', borderRadius: '1rem', padding: '0 1rem', fontSize: '0.85rem', fontWeight: 800 }}
+          style={{ position: 'absolute', bottom: '2rem', right: '2rem', zIndex: 60, width: 'auto', borderRadius: '1rem', padding: '0 1rem', fontSize: '0.85rem', fontWeight: 800 }}
           onMouseEnter={handleButtonHover}
         >
           Skip Intro
@@ -323,7 +326,7 @@ export default function AuthPage({ onLogin }) {
       )}
 
       {/* Theme cycle control */}
-      <div className="theme-toggle-container">
+      <div className="theme-toggle-container" style={{ zIndex: 60 }}>
         <button className="theme-toggle-btn" onClick={cycleTheme} title="Switch Theme">
           <span className="material-symbols-outlined">light_mode</span>
         </button>
@@ -514,10 +517,10 @@ export default function AuthPage({ onLogin }) {
 
             {/* Terms checkbox for signup */}
             {!isLogin && (
-              <div className="checkbox-group construction-animate">
+              <div className="checkbox-group construction-animate" style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', margin: '0.25rem 0' }}>
                 <input type="checkbox" id="terms" required />
                 <label htmlFor="terms">
-                  I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
+                  I agree to the <a href="#terms" onClick={(e) => { e.preventDefault(); toast('RoamMate Terms of Service: Be respectful, travel safely, and verify trip plans with companions.'); }}>Terms of Service</a> and <a href="#privacy" onClick={(e) => { e.preventDefault(); toast('RoamMate Privacy Policy: Your profile and location data are shared only with trips you join.'); }}>Privacy Policy</a>.
                 </label>
               </div>
             )}
@@ -598,7 +601,14 @@ export default function AuthPage({ onLogin }) {
           </div>
 
           {isLogin && (
-            <a href="#" className="forgot-password-link">Forgot Password?</a>
+            <button
+              type="button"
+              className="forgot-password-link"
+              style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+              onClick={() => toast('Password recovery link instructions are sent via your account email or sign in with OAuth above.')}
+            >
+              Forgot Password?
+            </button>
           )}
         </div>
       </div>

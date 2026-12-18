@@ -9,11 +9,11 @@ const notificationSchema = new mongoose.Schema({
   senderId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
-    required: true
+    required: false
   },
   type: {
     type: String,
-    enum: ['join_request', 'nearby_trip', 'friend_trip'],
+    enum: ['join_request', 'nearby_trip', 'friend_trip', 'emergency', 'system'],
     required: true
   },
   message: {
@@ -23,6 +23,9 @@ const notificationSchema = new mongoose.Schema({
   tripId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Trip'
+  },
+  relatedId: {
+    type: mongoose.Schema.Types.ObjectId
   },
   isRead: {
     type: Boolean,

@@ -1,19 +1,28 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
-import { motion } from 'framer-motion';
+import { motion as Motion } from 'framer-motion';
+import { Link, useSearchParams } from 'react-router-dom';
+import { toast } from 'react-hot-toast';
 import TopNavBar from '../components/layout/TopNavBar';
+import { useUser } from '../context/UserContext';
+import { API_BASE_URL } from '../services/apiBase';
 import './EditProfile.css';
 
-const API_PROFILE = 'http://localhost:5000/api/users/profile';
-const API_UPLOAD = 'http://localhost:5000/api/users/upload';
+const API_PROFILE = `${API_BASE_URL}/users/profile`;
+const API_UPLOAD = `${API_BASE_URL}/users/upload`;
 
 const INTERESTS_LIST = ['Adventure', 'Trekking', 'Beaches', 'Road Trips', 'Solo Travel', 'Luxury', 'Photography', 'Culture', 'Food', 'Nature'];
 
 export default function EditProfile({ user, onLogout }) {
+  const { setUser } = useUser();
+  const [searchParams] = useSearchParams();
+  const highlightVerify = searchParams.get('tab') === 'verify';
+  const [verificationStatus, setVerificationStatus] = useState(null);
   const [profile, setProfile] = useState({
     name: '',
     bio: '',
     photoUrl: `https://ui-avatars.com/api/?name=${user?.username || 'User'}`,
+    profilePhoto: `https://ui-avatars.com/api/?name=${user?.username || 'User'}`,
     gallery: [],
     tripsCompleted: 0,
     isVerified: false,
@@ -36,27 +45,34 @@ export default function EditProfile({ user, onLogout }) {
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [isUploadingGallery, setIsUploadingGallery] = useState(false);
 
-  useEffect(() => {
-    fetchProfile();
-  }, []);
-
-  const fetchProfile = async () => {
+  const fetchProfile = useCallback(async () => {
     try {
       const token = localStorage.getItem('roammate_token');
-      const res = await axios.get(API_PROFILE, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const [res, verifyRes] = await Promise.all([
+        axios.get(API_PROFILE, { headers: { Authorization: `Bearer ${token}` } }),
+        axios.get(`${API_BASE_URL}/verification/status`, { headers: { Authorization: `Bearer ${token}` } }).catch(() => ({ data: null }))
+      ]);
+      const avatar = res.data.profilePhoto || res.data.photoUrl || `https://ui-avatars.com/api/?name=${user?.username || 'User'}`;
       setProfile(prev => ({
         ...prev,
         ...res.data,
+        photoUrl: avatar,
+        profilePhoto: avatar,
         preferences: { ...prev.preferences, ...(res.data.preferences || {}) }
       }));
+      if (verifyRes?.data) {
+        setVerificationStatus(verifyRes.data);
+      }
       setLoading(false);
     } catch (err) {
       console.error(err);
       setLoading(false);
     }
-  };
+  }, [user?.username]);
+
+  useEffect(() => {
+    fetchProfile();
+  }, [fetchProfile]);
 
   const uploadImage = async (file) => {
     const formData = new FormData();
@@ -78,10 +94,11 @@ export default function EditProfile({ user, onLogout }) {
     try {
       setIsUploadingPhoto(true);
       const url = await uploadImage(file);
-      handleChange('photoUrl', url);
+      setProfile(prev => ({ ...prev, photoUrl: url, profilePhoto: url }));
+      toast.success('Photo uploaded!');
     } catch (err) {
       console.error('Upload failed', err);
-      alert('Failed to upload image.');
+      toast.error('Failed to upload image.');
     } finally {
       setIsUploadingPhoto(false);
     }
@@ -91,7 +108,7 @@ export default function EditProfile({ user, onLogout }) {
     const files = Array.from(e.target.files);
     if (!files.length) return;
     if (profile.gallery.length + files.length > 5) {
-       return alert("You can only have up to 5 pictures in your gallery.");
+       return toast.error("You can only have up to 5 pictures in your gallery.");
     }
     
     try {
@@ -100,7 +117,7 @@ export default function EditProfile({ user, onLogout }) {
       handleChange('gallery', [...profile.gallery, ...newUrls]);
     } catch (err) {
       console.error('Gallery upload failed', err);
-      alert('Failed to upload some images.');
+      toast.error('Failed to upload some images.');
     } finally {
       setIsUploadingGallery(false);
     }
@@ -143,19 +160,26 @@ export default function EditProfile({ user, onLogout }) {
     setMessage(null);
     try {
       const token = localStorage.getItem('roammate_token');
-      await axios.put(API_PROFILE, profile, {
+      const payload = {
+        ...profile,
+        profilePhoto: profile.profilePhoto || profile.photoUrl
+      };
+      const res = await axios.put(API_PROFILE, payload, {
         headers: { Authorization: `Bearer ${token}` }
       });
+      setUser(prev => prev ? { ...prev, name: res.data.name, bio: res.data.bio, profilePhoto: res.data.profilePhoto || payload.profilePhoto } : prev);
+      toast.success('Profile saved successfully!');
       setMessage({ type: 'success', text: 'Profile saved successfully!' });
     } catch (err) {
       console.error(err);
+      toast.error('Failed to save profile.');
       setMessage({ type: 'error', text: 'Failed to save profile.' });
     }
     setSaving(false);
     setTimeout(() => setMessage(null), 3000);
   };
 
-  if (loading) return <div style={{padding:'2rem', color: 'white'}}>Loading Profile Data...</div>;
+  if (loading) return <div style={{padding:'2rem', color: 'var(--lp-text)'}}>Loading Profile Data...</div>;
 
   const tripsDone = profile.tripsCompleted || 0;
   const progressPct = Math.min((tripsDone / 5) * 100, 100);
@@ -180,15 +204,15 @@ export default function EditProfile({ user, onLogout }) {
           )}
 
           {/* VERIFICATION SECTION */}
-          <section className="form-section verification-section">
-            <h2 className="section-title">Verification Progress {profile.isVerified && '✔️'}</h2>
+          <section className="form-section verification-section" style={highlightVerify ? { border: '1px solid var(--lp-accent)' } : undefined}>
+            <h2 className="section-title">Verification Progress {(profile.isVerified || verificationStatus?.status === 'approved') && '✔️'}</h2>
             
-            {profile.isVerified ? (
+            {profile.isVerified || verificationStatus?.status === 'approved' ? (
                <div className="verified-card">
                   <span className="material-symbols-outlined badge-icon">check_circle</span>
                   <div className="v-text">
                      <h3>You are Verified 🎉</h3>
-                     <p>You have completed 5+ trips! Enjoy boosted rankings and trust across the platform.</p>
+                     <p>Your account holds Verified Traveler status! Enjoy boosted rankings and trust across RoamMate.</p>
                   </div>
                </div>
             ) : (
@@ -198,7 +222,7 @@ export default function EditProfile({ user, onLogout }) {
                      <span>{progressPct}%</span>
                   </div>
                   <div className="progress-bar-bg">
-                     <motion.div 
+                     <Motion.div 
                         className="progress-bar-fill"
                         initial={{ width: 0 }}
                         animate={{ width: `${progressPct}%` }}
@@ -207,7 +231,12 @@ export default function EditProfile({ user, onLogout }) {
                   </div>
                   <div className="terms-blurb">
                      <span className="material-symbols-outlined">info</span>
-                     <p>Verified members receive higher ranking matching and a trusted traveler badge. Complete trips to fill your bar!</p>
+                     <p>
+                       Complete 5+ trips OR verify your government ID ({verificationStatus?.status === 'pending' ? 'KYC pending review' : 'instant review queue'}).{' '}
+                       <Link to="/verify-identity" style={{ color: 'var(--lp-accent)', fontWeight: 700, textDecoration: 'underline' }}>
+                         Go to ID Verification
+                       </Link>
+                     </p>
                   </div>
                </div>
             )}
@@ -387,7 +416,7 @@ export default function EditProfile({ user, onLogout }) {
            <div className="preview-sticky">
              <h3 className="preview-label">Social Preview</h3>
              
-             <motion.div 
+             <Motion.div 
                className="user-profile-card glow-card"
                initial={{ scale: 0.95, opacity: 0 }}
                animate={{ scale: 1, opacity: 1 }}
@@ -460,9 +489,9 @@ export default function EditProfile({ user, onLogout }) {
                      </div>
                    )}
 
-                   <button className="preview-action-btn">Connect Request</button>
+                   <button className="preview-action-btn" type="button" onClick={handleSave} disabled={saving}>{saving ? 'Saving...' : 'Save Changes'}</button>
                 </div>
-             </motion.div>
+             </Motion.div>
 
            </div>
         </div>

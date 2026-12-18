@@ -122,11 +122,6 @@ describe('Bug 4: Travel DNA Quiz poor visibility in dark theme', () => {
     document.body.appendChild(testProgress);
     
     try {
-      // Get computed styles
-      const cardStyles = window.getComputedStyle(testCard);
-      const headingStyles = window.getComputedStyle(testHeading);
-      const progressStyles = window.getComputedStyle(testProgress);
-      
       // Check if CSS variables are defined
       const rootStyles = window.getComputedStyle(document.documentElement);
       const textPrimary = rootStyles.getPropertyValue('--text-primary').trim();

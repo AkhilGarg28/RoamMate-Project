@@ -47,7 +47,7 @@ exports.createMemory = async (req, res) => {
 
     try {
       const { tripId, type, caption, location } = req.body;
-      const userId = req.user._id;
+      const userId = req.user.id || req.user._id;
 
       // Validation
       if (!tripId || !type) {
@@ -66,8 +66,8 @@ exports.createMemory = async (req, res) => {
         });
       }
 
-      const isHost = trip.host.toString() === userId.toString();
-      const isMember = trip.members?.some(m => m.toString() === userId.toString());
+      const isHost = trip.createdBy.toString() === userId.toString();
+      const isMember = trip.acceptedMembers?.some(m => m.toString() === userId.toString());
 
       if (!isHost && !isMember) {
         return res.status(403).json({
@@ -89,7 +89,7 @@ exports.createMemory = async (req, res) => {
       await memory.save();
 
       // Populate user info
-      await memory.populate('userId', 'name photoUrl');
+      await memory.populate('userId', 'username name profilePhoto');
 
       res.json({ success: true, data: memory });
     } catch (error) {
@@ -108,8 +108,8 @@ exports.getTripMemories = async (req, res) => {
     const { tripId } = req.params;
 
     const memories = await Memory.find({ tripId })
-      .populate('userId', 'name photoUrl')
-      .populate('comments.userId', 'name photoUrl')
+      .populate('userId', 'username name profilePhoto')
+      .populate('comments.userId', 'username name profilePhoto')
       .sort({ createdAt: -1 })
       .lean();
 
@@ -127,7 +127,7 @@ exports.getTripMemories = async (req, res) => {
 exports.likeMemory = async (req, res) => {
   try {
     const { memoryId } = req.params;
-    const userId = req.user._id;
+    const userId = req.user.id || req.user._id;
 
     const memory = await Memory.findById(memoryId);
 
@@ -166,7 +166,7 @@ exports.addComment = async (req, res) => {
   try {
     const { memoryId } = req.params;
     const { text } = req.body;
-    const userId = req.user._id;
+    const userId = req.user.id || req.user._id;
 
     if (!text || !text.trim()) {
       return res.status(400).json({
@@ -193,7 +193,7 @@ exports.addComment = async (req, res) => {
     await memory.save();
 
     // Populate and return
-    await memory.populate('comments.userId', 'name photoUrl');
+    await memory.populate('comments.userId', 'username name profilePhoto');
 
     res.json({ success: true, data: memory });
   } catch (error) {
@@ -209,7 +209,7 @@ exports.addComment = async (req, res) => {
 exports.deleteMemory = async (req, res) => {
   try {
     const { memoryId } = req.params;
-    const userId = req.user._id;
+    const userId = req.user.id || req.user._id;
 
     const memory = await Memory.findById(memoryId);
 

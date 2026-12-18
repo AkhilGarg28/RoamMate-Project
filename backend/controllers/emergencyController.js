@@ -7,7 +7,7 @@ const Notification = require('../models/Notification');
 exports.triggerSOS = async (req, res) => {
   try {
     const { tripId, lat, lng, message } = req.body;
-    const userId = req.user._id;
+    const userId = req.user.id || req.user._id;
 
     // Validation
     if (!lat || !lng) {
@@ -18,6 +18,8 @@ exports.triggerSOS = async (req, res) => {
     }
 
     // Check if user has an active emergency
+    const currentUser = await User.findById(userId).select('name username profilePhoto');
+    const senderName = currentUser?.name || currentUser?.username || 'A traveler';
     const activeEmergency = await Emergency.findOne({
       userId,
       status: 'active'
@@ -35,12 +37,13 @@ exports.triggerSOS = async (req, res) => {
 
     if (tripId) {
       // Get trip members
-      const trip = await Trip.findById(tripId).populate('host members');
+      const trip = await Trip.findById(tripId).populate('createdBy acceptedMembers');
       if (trip) {
-        emergencyContacts = [
-          trip.host._id,
-          ...(trip.members || []).map(m => m._id)
-        ].filter(id => id.toString() !== userId.toString());
+        const contactList = [
+          trip.createdBy?._id || trip.createdBy,
+          ...(trip.acceptedMembers || []).map(m => m._id || m)
+        ].filter(Boolean);
+        emergencyContacts = contactList.filter(id => id.toString() !== userId.toString());
       }
     }
 
@@ -59,8 +62,10 @@ exports.triggerSOS = async (req, res) => {
     const notificationPromises = emergencyContacts.map(contactId => {
       const notification = new Notification({
         userId: contactId,
+        senderId: userId,
         type: 'emergency',
-        message: `${req.user.name} has triggered an SOS alert!`,
+        message: `${senderName} has triggered an SOS alert!`,
+        tripId: tripId || undefined,
         relatedId: emergency._id
       });
       return notification.save();
@@ -73,7 +78,7 @@ exports.triggerSOS = async (req, res) => {
       req.io.to(contactId.toString()).emit('emergency_alert', {
         emergencyId: emergency._id,
         userId,
-        userName: req.user.name,
+        userName: senderName,
         location: { lat, lng },
         message: emergency.message,
         tripId
@@ -81,7 +86,7 @@ exports.triggerSOS = async (req, res) => {
     });
 
     // Populate user info
-    await emergency.populate('userId', 'name photoUrl phone');
+    await emergency.populate('userId', 'name username profilePhoto');
 
     res.json({ success: true, data: emergency });
   } catch (error) {
@@ -96,7 +101,7 @@ exports.triggerSOS = async (req, res) => {
 // Get active emergencies (for trip members or user's own)
 exports.getActiveEmergencies = async (req, res) => {
   try {
-    const userId = req.user._id;
+    const userId = req.user.id || req.user._id;
     const { tripId } = req.query;
 
     let query = { status: 'active' };
@@ -112,7 +117,7 @@ exports.getActiveEmergencies = async (req, res) => {
     }
 
     const emergencies = await Emergency.find(query)
-      .populate('userId', 'name photoUrl phone')
+      .populate('userId', 'name username profilePhoto')
       .populate('tripId', 'title locationName')
       .sort({ createdAt: -1 })
       .lean();
@@ -132,7 +137,7 @@ exports.resolveEmergency = async (req, res) => {
   try {
     const { emergencyId } = req.params;
     const { status } = req.body;
-    const userId = req.user._id;
+    const userId = req.user.id || req.user._id;
 
     // Validation
     if (!['resolved', 'false_alarm'].includes(status)) {
@@ -197,7 +202,7 @@ exports.updateLocation = async (req, res) => {
   try {
     const { emergencyId } = req.params;
     const { lat, lng } = req.body;
-    const userId = req.user._id;
+    const userId = req.user.id || req.user._id;
 
     if (!lat || !lng) {
       return res.status(400).json({ 

@@ -51,11 +51,11 @@ export const getLocalCurrencyInfo = async () => {
     console.warn('Currency detection failed, defaulting to USD:', e);
   }
   
-  // Default to USD for all other cases
+  // Default to INR for all other cases
   return { 
-    symbol: '$', 
-    code: 'USD',
-    formatting: { locale: 'en-US', currency: 'USD' }
+    symbol: '₹', 
+    code: 'INR',
+    formatting: { locale: 'en-IN', currency: 'INR' }
   };
 };
 
@@ -80,9 +80,9 @@ export const getLocalCurrencyInfoSync = () => {
   }
   
   return { 
-    symbol: '$', 
-    code: 'USD',
-    formatting: { locale: 'en-US', currency: 'USD' }
+    symbol: '₹', 
+    code: 'INR',
+    formatting: { locale: 'en-IN', currency: 'INR' }
   };
 };
 
@@ -93,9 +93,9 @@ export const getLocalCurrencyInfoSync = () => {
  * @param {string} currencyCode - Currency code ('INR' or 'USD')
  * @returns {string} Formatted budget string (e.g., "₹10,000" or "$10,000")
  */
-export const formatBudget = (amount, currencyCode = 'USD') => {
-  const symbol = currencyCode === 'INR' ? '₹' : '$';
-  const locale = currencyCode === 'INR' ? 'en-IN' : 'en-US';
+export const formatBudget = (amount, currencyCode = 'INR') => {
+  const symbol = currencyCode === 'USD' ? '$' : '₹';
+  const locale = currencyCode === 'USD' ? 'en-US' : 'en-IN';
   
   // Using toLocaleString to add proper thousand separators
   const formattedAmount = Number(amount).toLocaleString(locale);

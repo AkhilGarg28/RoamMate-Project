@@ -5,10 +5,10 @@ const { ACHIEVEMENT_DEFINITIONS } = require('../utils/achievementHelper');
 // Get user's travel passport
 exports.getPassport = async (req, res) => {
   try {
-    const userId = req.params.userId || req.user._id;
+    const userId = req.params.userId || req.user.id || req.user._id;
 
     let passport = await TravelPassport.findOne({ userId })
-      .populate('userId', 'name photoUrl')
+      .populate('userId', 'username name profilePhoto')
       .lean();
 
     if (!passport) {
@@ -16,7 +16,7 @@ exports.getPassport = async (req, res) => {
       passport = new TravelPassport({ userId });
       await passport.save();
       passport = await TravelPassport.findOne({ userId })
-        .populate('userId', 'name photoUrl')
+        .populate('userId', 'username name profilePhoto')
         .lean();
     }
 
@@ -45,7 +45,7 @@ exports.getPassport = async (req, res) => {
 exports.addCountry = async (req, res) => {
   try {
     const { country, tripId } = req.body;
-    const userId = req.user._id;
+    const userId = req.user.id || req.user._id;
 
     if (!country) {
       return res.status(400).json({
@@ -86,7 +86,7 @@ exports.addCountry = async (req, res) => {
 exports.addCity = async (req, res) => {
   try {
     const { city, country, tripId } = req.body;
-    const userId = req.user._id;
+    const userId = req.user.id || req.user._id;
 
     if (!city || !country) {
       return res.status(400).json({
@@ -132,7 +132,7 @@ exports.getLeaderboard = async (req, res) => {
     const { limit = 50 } = req.query;
 
     const leaderboard = await TravelPassport.find()
-      .populate('userId', 'name photoUrl isPro')
+      .populate('userId', 'username name profilePhoto isPro')
       .sort({ totalPoints: -1 })
       .limit(parseInt(limit))
       .lean();
@@ -150,7 +150,7 @@ exports.getLeaderboard = async (req, res) => {
 // Get all available achievements
 exports.getAvailableAchievements = async (req, res) => {
   try {
-    const userId = req.user._id;
+    const userId = req.user.id || req.user._id;
 
     // Get user's unlocked achievements
     const unlocked = await Achievement.find({ userId }).lean();

@@ -1,5 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 
 // Pages
 import LandingPage from './pages/LandingPage';
@@ -17,6 +16,8 @@ import TravelDNAQuiz from './pages/TravelDNAQuiz';
 import ProSubscription from './pages/ProSubscription';
 import VerifyIdentity from './pages/VerifyIdentity';
 import ItineraryPage from './pages/ItineraryPage';
+import MemoryBoard from './pages/MemoryBoard';
+import AdminVerify from './pages/AdminVerify';
 
 // Layout
 import Layout from './components/layout/Layout';
@@ -37,15 +38,14 @@ function ProtectedRoute({ user, children }) {
   return children;
 }
 
-function App() {
+function AppContent() {
   const { user, loginUser: handleLogin, logoutUser: handleLogout } = useUser();
+  const location = useLocation();
+  const onQuizRoute = location.pathname === '/quiz' || location.pathname === '/travel-dna-quiz';
 
   return (
-    <ThemeProvider>
-      <Toaster position="bottom-right" />
-      <Router>
-        <div className="app-container">
-          <Routes>
+    <div className="app-container">
+      <Routes>
           {/* Public Route */}
           <Route 
             path="/login" 
@@ -156,6 +156,13 @@ function App() {
             } 
           />
 
+          <Route
+            path="/travel-dna-quiz"
+            element={
+              user ? <TravelDNAQuiz /> : <Navigate to="/login" replace />
+            }
+          />
+
           <Route 
             path="/subscription" 
             element={
@@ -165,6 +172,50 @@ function App() {
                 </Layout>
               </ProtectedRoute>
             } 
+          />
+
+          <Route
+            path="/pro"
+            element={
+              <ProtectedRoute user={user}>
+                <Layout user={user} onLogout={handleLogout}>
+                  <ProSubscription user={user} />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/memories"
+            element={
+              <ProtectedRoute user={user}>
+                <Layout user={user} onLogout={handleLogout}>
+                  <MemoryBoard />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/memories/:tripId"
+            element={
+              <ProtectedRoute user={user}>
+                <Layout user={user} onLogout={handleLogout}>
+                  <MemoryBoard />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/admin/verify"
+            element={
+              <ProtectedRoute user={user}>
+                <Layout user={user} onLogout={handleLogout}>
+                  <AdminVerify />
+                </Layout>
+              </ProtectedRoute>
+            }
           />
 
           <Route 
@@ -179,6 +230,20 @@ function App() {
           />
 
           <Route
+            path="/discover"
+            element={<Navigate to="/" replace />}
+          />
+
+          <Route
+            path="/analytics"
+            element={
+              <ProtectedRoute user={user}>
+                <Dashboard user={user} onLogout={handleLogout} initialTab="analytics" />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
             path="/itinerary/:tripId"
             element={
               <ProtectedRoute user={user}>
@@ -188,9 +253,21 @@ function App() {
               </ProtectedRoute>
             }
           />
+
+          <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
-          {user && <TravelDNAModal open={user.travelDNA === null || user.travelDNA === undefined || user.travelDNA === ''} />}
-        </div>
+          {user && user.travelDNA && <ChatWidget />}
+          {user && !onQuizRoute && <TravelDNAModal open={user.travelDNA === null || user.travelDNA === undefined || user.travelDNA === ''} />}
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <ThemeProvider>
+      <Toaster position="bottom-right" />
+      <Router>
+        <AppContent />
       </Router>
     </ThemeProvider>
   );

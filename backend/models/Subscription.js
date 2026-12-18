@@ -39,7 +39,7 @@ const subscriptionSchema = new mongoose.Schema({
   },
   currency: {
     type: String,
-    default: 'USD'
+    default: 'INR'
   },
   features: {
     unlimitedTrips: { type: Boolean, default: false },
