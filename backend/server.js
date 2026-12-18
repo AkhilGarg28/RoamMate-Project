@@ -31,8 +31,16 @@ const server = http.createServer(app);
 
 // Allowed frontend origins (comma-separated CLIENT_URL), e.g. the Vercel URL
 // plus the Render URL. Defaults to the local Vite dev server.
-const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+const envOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
   .split(',').map((o) => o.trim()).filter(Boolean);
+// The site's own production domains are always allowed, so a new Vercel
+// domain never breaks sign-up with a CORS error again.
+const productionOrigins = [
+  'https://roammate-mocha.vercel.app',
+  'https://roammate-akhilgarg064-5243s-projects.vercel.app',
+  'https://roammate-4kl0.onrender.com'
+];
+const allowedOrigins = [...new Set([...envOrigins, ...productionOrigins])];
 const corsOrigin = (origin, callback) => {
   // Allow non-browser requests (no Origin header) and listed origins only.
   if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
