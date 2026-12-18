@@ -5,6 +5,3 @@ dist/
 build/
 .kiro/
 .vscode/
-
-# Uploaded user images (served from backend/uploads at runtime)
-backend/uploads/

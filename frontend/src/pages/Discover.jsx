@@ -9,9 +9,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { getLocalCurrencyInfo, formatBudget } from '../utils/currency';
 import SidebarFilters from '../components/filters/SidebarFilters';
 import './Discover.css';
-import { API_BASE_URL } from '../config';
 
-const API_URL = `${API_BASE_URL}/api/trips`;
+const API_URL = 'http://localhost:5000/api/trips';
 
 export default function Discover({ user, onLogout }) {
   const [trips, setTrips] = useState([]);

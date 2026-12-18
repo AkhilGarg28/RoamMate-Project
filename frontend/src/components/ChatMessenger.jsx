@@ -2,9 +2,9 @@ import { useState, useEffect, useRef } from 'react';
 import { X, Send } from 'lucide-react';
 import axios from 'axios';
 import { io } from 'socket.io-client';
-import { API_BASE_URL, SOCKET_URL } from '../config';
 
-const API_URL = `${API_BASE_URL}/api/trips`;
+const API_URL = 'http://localhost:5000/api/trips';
+const SOCKET_URL = 'http://localhost:5000';
 
 function ChatMessenger({ trip, user, onClose }) {
   const [messages, setMessages] = useState([]);
@@ -13,8 +13,7 @@ function ChatMessenger({ trip, user, onClose }) {
   const [accessDenied, setAccessDenied] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   
-  const hostId = trip.createdBy?._id || trip.createdBy || trip.hostId?._id;
-  const isHost = hostId === user.id;
+  const isHost = trip.hostId._id === user.id;
 
   const messagesEndRef = useRef(null);
 

@@ -38,12 +38,6 @@ const tripSchema = new mongoose.Schema({
   imageUrl: {
     type: String,
   },
-  // Expired trips are archived (not deleted) so hosts keep their history.
-  status: {
-    type: String,
-    enum: ['active', 'archived'],
-    default: 'active',
-  },
   pendingRequests: [{
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     message: String,

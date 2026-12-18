@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { io } from 'socket.io-client';
 import { useTheme } from '../../context/ThemeContext';
-import { API_BASE_URL, SOCKET_URL } from '../../config';
 import './TopNavBar.css';
 
 export default function TopNavBar({ user, onLogout }) {
@@ -45,7 +44,7 @@ export default function TopNavBar({ user, onLogout }) {
       try {
         const token = localStorage.getItem('roammate_token');
         if(!token) return;
-        const res = await axios.get(`${API_BASE_URL}/api/notifications`, {
+        const res = await axios.get('http://localhost:5000/api/notifications', {
           headers: { Authorization: `Bearer ${token}` }
         });
         setNotifications(res.data);
@@ -57,7 +56,7 @@ export default function TopNavBar({ user, onLogout }) {
     fetchNotifs();
 
     // Socket listeners
-    const socket = io(SOCKET_URL);
+    const socket = io('http://localhost:5000');
     socket.emit('register_user', user.id);
     
     socket.on('receive_notification', (newNotif) => {
@@ -85,14 +84,14 @@ export default function TopNavBar({ user, onLogout }) {
       const headers = { Authorization: `Bearer ${token}` };
       
       if (actionType === 'accept') {
-        await axios.post(`${API_BASE_URL}/api/notifications/${notifId}/accept`, {}, { headers });
+        await axios.post(`http://localhost:5000/api/notifications/${notifId}/accept`, {}, { headers });
       } else if (actionType === 'reject') {
-        await axios.delete(`${API_BASE_URL}/api/notifications/${notifId}`, { headers });
+        await axios.delete(`http://localhost:5000/api/notifications/${notifId}`, { headers });
       } else if (actionType === 'view_profile') {
         setIsNotifOpen(false);
         navigate(`/user/${senderId}`);
         // mark read silently
-        await axios.post(`${API_BASE_URL}/api/notifications/${notifId}/read`, {}, { headers });
+        await axios.post(`http://localhost:5000/api/notifications/${notifId}/read`, {}, { headers });
       }
 
       // Optimistically remove from list if resolved

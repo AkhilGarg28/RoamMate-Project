@@ -15,20 +15,7 @@ const userSchema = new mongoose.Schema({
   },
   password: {
     type: String,
-    // Required only for local (email/password) accounts; Google-only
-    // accounts have no password.
-    required: function () { return !this.googleId; },
-  },
-  // Google account subject ID (`sub` claim) for "Sign in with Google".
-  googleId: {
-    type: String,
-    unique: true,
-    sparse: true, // allow many local users with no googleId
-  },
-  authProvider: {
-    type: String,
-    enum: ['local', 'google', 'both'],
-    default: 'local',
+    required: true,
   },
   name: { type: String },
   bio: { type: String },
