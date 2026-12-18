@@ -53,6 +53,7 @@ Then open <http://localhost:5173>.
 | `MONGO_URI`  | Yes in production | MongoDB connection string (default `mongodb://localhost:27017/roammate`) |
 | `JWT_SECRET` | **Yes in production** | Long random string used to sign JWTs. The server refuses to start in production without it. Generate: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
 | `CLIENT_URL` | Yes in production | Allowed frontend origin(s) for CORS, comma-separated (default `http://localhost:5173`) |
+| `GOOGLE_CLIENT_ID` | No | OAuth client ID enabling "Sign in with Google" (see below). Without it, the endpoint returns 503 and the button is hidden |
 
 **Frontend (`frontend/.env`)** — Vite variables are baked in at build time,
 so rebuild/redeploy after changing them.
@@ -61,9 +62,36 @@ so rebuild/redeploy after changing them.
 |-------------------|----------|-------------|
 | `VITE_API_URL`    | Yes in production | Backend base URL, e.g. `https://api.yourdomain.com` (default `http://localhost:5000`) |
 | `VITE_SOCKET_URL` | No | Only if Socket.io runs on a different origin than the API |
+| `VITE_GOOGLE_CLIENT_ID` | No | Same OAuth client ID as backend `GOOGLE_CLIENT_ID`; shows the Google button |
 
 Never commit real `.env` files — they are gitignored; only the
 `.env.example` templates are tracked.
+
+### Sign in with Google (optional)
+
+RoamMate supports Google sign-in via Google Identity Services: the frontend
+gets an ID token from Google and the backend verifies it
+(`POST /api/auth/google`). No client secret is needed. To enable it:
+
+1. In [Google Cloud Console](https://console.cloud.google.com/), create or
+   select a project, then go to **APIs & Services → OAuth consent screen**
+   and configure it (External, app name, your email).
+2. Go to **APIs & Services → Credentials → Create credentials → OAuth
+   client ID**, choose **Web application**.
+3. Under **Authorized JavaScript origins**, add every origin the site is
+   served from, e.g. `http://localhost:5173` (Vite dev),
+   `http://localhost:5000` (single-service), and your production URL
+   (`https://your-app.onrender.com`). No redirect URI is needed for this
+   flow.
+4. Copy the **Client ID** and set it in both places (same value):
+   `GOOGLE_CLIENT_ID` in `backend/.env` and `VITE_GOOGLE_CLIENT_ID` in
+   `frontend/.env`, then restart/rebuild. On Render, set both environment
+   variables (the `VITE_` one is read at build time, so redeploy after
+   changing it).
+
+Google users get a RoamMate account automatically on first sign-in; if the
+Google email matches an existing email/password account, the two are linked
+and either method works afterwards.
 
 ## Scripts
 
@@ -81,7 +109,8 @@ Frontend (`cd frontend`): `npm run dev`, `npm run build`, `npm run preview`,
 ## API overview
 
 - `GET /api/health` — health check (status, uptime, database connection)
-- `POST /api/auth/signup`, `POST /api/auth/login`
+- `POST /api/auth/signup`, `POST /api/auth/login`,
+  `POST /api/auth/google` (Google ID token in `{ credential }`)
 - `GET /api/trips` — active upcoming trips (`?lat=&lng=&radius=` geo filter, `?includeArchived=true` to include archived)
 - `POST /api/trips` — create a trip (auth)
 - `POST /api/trips/:id/request` — request to join (auth)

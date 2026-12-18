@@ -19,3 +19,10 @@ services:
         sync: false
       - key: CLIENT_URL
         sync: false
+      # "Sign in with Google" OAuth client ID (optional). The same value is
+      # needed at frontend build time as VITE_GOOGLE_CLIENT_ID; Render
+      # exposes service env vars to the build, so set both to the same ID.
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: VITE_GOOGLE_CLIENT_ID
+        sync: false

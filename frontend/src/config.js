@@ -15,3 +15,7 @@ export const API_BASE_URL = trimTrailingSlash(
 export const SOCKET_URL = trimTrailingSlash(
   import.meta.env.VITE_SOCKET_URL ?? API_BASE_URL
 );
+
+// Google OAuth client ID for "Sign in with Google" (same value as the
+// backend's GOOGLE_CLIENT_ID). Empty/unset hides the Google button.
+export const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';

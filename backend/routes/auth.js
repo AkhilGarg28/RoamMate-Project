@@ -3,6 +3,7 @@ const router = express.Router();
 const User = require('../models/User');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
+const { OAuth2Client } = require('google-auth-library');
 
 // JWT secret must come from the environment in production. The dev-only
 // fallback below exists so local development works out of the box; it is
@@ -29,6 +30,16 @@ const verifyToken = (req, res, next) => {
   }
 };
 
+// Issue the same JWT + user shape for every auth method.
+function authResponse(res, status, message, user) {
+  const token = jwt.sign({ id: user._id, username: user.username }, JWT_SECRET, { expiresIn: '1d' });
+  return res.status(status).json({
+    message,
+    token,
+    user: { id: user._id, username: user.username, name: user.name, photoUrl: user.photoUrl },
+  });
+}
+
 // Signup
 router.post('/signup', async (req, res) => {
   try {
@@ -44,8 +55,11 @@ router.post('/signup', async (req, res) => {
       return res.status(400).json({ error: 'Password must be at least 6 characters long' });
     }
 
-    const existingUser = await User.findOne({ $or: [{ email }, { username }] });
+    const existingUser = await User.findOne({ $or: [{ email: email.toLowerCase() }, { username }] });
     if (existingUser) {
+      if (existingUser.email === email.toLowerCase() && existingUser.googleId && !existingUser.password) {
+        return res.status(400).json({ error: 'This email is registered with Google. Please use "Sign in with Google".' });
+      }
       return res.status(400).json({ error: 'User already exists' });
     }
 
@@ -59,9 +73,8 @@ router.post('/signup', async (req, res) => {
     });
     
     await newUser.save();
-    
-    const token = jwt.sign({ id: newUser._id, username: newUser.username }, JWT_SECRET, { expiresIn: '1d' });
-    res.status(201).json({ message: 'User created successfully', token, user: { id: newUser._id, username: newUser.username } });
+
+    return authResponse(res, 201, 'User created successfully', newUser);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -76,16 +89,97 @@ router.post('/login', async (req, res) => {
       return res.status(400).json({ error: 'Email and password are required' });
     }
 
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email: email.toLowerCase() });
     if (!user) return res.status(400).json({ error: 'Invalid credentials' });
+
+    if (!user.password) {
+      return res.status(400).json({ error: 'This account uses Google sign-in. Please use "Sign in with Google".' });
+    }
 
     const validPassword = await bcrypt.compare(password, user.password);
     if (!validPassword) return res.status(400).json({ error: 'Invalid credentials' });
 
-    const token = jwt.sign({ id: user._id, username: user.username }, JWT_SECRET, { expiresIn: '1d' });
-    res.status(200).json({ message: 'Logged in successfully', token, user: { id: user._id, username: user.username } });
+    return authResponse(res, 200, 'Logged in successfully', user);
   } catch (error) {
     res.status(500).json({ error: error.message });
+  }
+});
+
+// Sign in with Google (Google Identity Services ID-token flow).
+// The frontend sends the ID token (`credential`) it received from Google;
+// we verify its signature/audience here. No client secret is involved.
+router.post('/google', async (req, res) => {
+  try {
+    const { credential } = req.body || {};
+    if (!credential) {
+      return res.status(400).json({ error: 'Google credential is required' });
+    }
+
+    const clientId = process.env.GOOGLE_CLIENT_ID;
+    if (!clientId) {
+      return res.status(503).json({ error: 'Google sign-in is not configured' });
+    }
+
+    let payload;
+    try {
+      const client = new OAuth2Client(clientId);
+      const ticket = await client.verifyIdToken({ idToken: credential, audience: clientId });
+      payload = ticket.getPayload();
+    } catch (err) {
+      return res.status(401).json({ error: 'Invalid Google credential' });
+    }
+
+    if (!payload || !payload.email || payload.email_verified !== true) {
+      return res.status(401).json({ error: 'Google account email is not verified' });
+    }
+
+    const email = payload.email.toLowerCase();
+    const googleId = payload.sub;
+
+    // 1) Returning Google user.
+    let user = await User.findOne({ googleId });
+
+    // 2) Existing local account with the same (verified) email: link it.
+    if (!user) {
+      user = await User.findOne({ email });
+      if (user) {
+        user.googleId = googleId;
+        user.authProvider = user.password ? 'both' : 'google';
+        if (!user.name && payload.name) user.name = payload.name;
+        if (payload.picture && (!user.photoUrl || user.photoUrl.includes('ui-avatars.com'))) {
+          user.photoUrl = payload.picture;
+        }
+        user.isVerified = true;
+        await user.save();
+      }
+    }
+
+    // 3) Brand-new user: create a Google-only account.
+    if (!user) {
+      const base = (email.split('@')[0] || 'traveller')
+        .toLowerCase()
+        .replace(/[^a-z0-9_]/g, '')
+        .slice(0, 20) || 'traveller';
+      let username = base;
+      for (let suffix = 1; await User.exists({ username }); suffix += 1) {
+        username = `${base}${suffix}`;
+      }
+      user = new User({
+        username,
+        email,
+        googleId,
+        authProvider: 'google',
+        name: payload.name || username,
+        photoUrl: payload.picture || undefined,
+        isVerified: true,
+      });
+      await user.save();
+      return authResponse(res, 201, 'Account created with Google', user);
+    }
+
+    return authResponse(res, 200, 'Logged in with Google', user);
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
   }
 });
 
