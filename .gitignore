@@ -5,3 +5,6 @@ dist/
 build/
 .kiro/
 .vscode/
+*.log
+backend/uploads/
+frontend/dist/

@@ -15,8 +15,11 @@ const userSchema = new mongoose.Schema({
   },
   password: {
     type: String,
-    required: true,
+    // Required for email/password accounts; Google-only accounts have none.
+    required: function () { return !this.googleId; },
   },
+  googleId: { type: String, unique: true, sparse: true },
+  authProvider: { type: String, enum: ['local', 'google', 'both'], default: 'local' },
   name: { type: String },
   bio: { type: String },
   profilePhoto: { type: String, default: "" },

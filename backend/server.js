@@ -29,13 +29,32 @@ const startCronJobs = require('./cron/tripCleanup');
 const app = express();
 const server = http.createServer(app);
 
+// Allowed frontend origins (comma-separated CLIENT_URL), e.g. the Vercel URL
+// plus the Render URL. Defaults to the local Vite dev server.
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+  .split(',').map((o) => o.trim()).filter(Boolean);
+const corsOrigin = (origin, callback) => {
+  // Allow non-browser requests (no Origin header) and listed origins only.
+  if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+  return callback(new Error('Not allowed by CORS'));
+};
+
+// Basic security headers
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  next();
+});
+
 // Enable CORS for frontend
 app.use(cors({
-  origin: true, // Allow all origins dynamically to support credentials true
-  methods: ['GET', 'POST', 'PUT', 'DELETE'],
+  origin: corsOrigin,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
   credentials: true
 }));
-app.use(express.json());
+app.use(express.json({ limit: '5mb' }));
+app.use(express.urlencoded({ extended: true, limit: '5mb' }));
 
 // Create uploads directory if doesn't exist
 const uploadsDir = path.join(__dirname, 'uploads');
@@ -48,7 +67,7 @@ app.use('/uploads', express.static(uploadsDir));
 // Initializing Socket.io
 const io = new Server(server, {
   cors: {
-    origin: true,
+    origin: allowedOrigins,
     methods: ['GET', 'POST']
   }
 });
@@ -152,9 +171,11 @@ io.on('connection', (socket) => {
 
 // Health check
 app.get('/api/health', (req, res) => {
+  const connected = mongoose.connection.readyState === 1;
   res.json({
     status: 'ok',
-    dbConnected: mongoose.connection.readyState === 1
+    dbConnected: connected,
+    database: connected ? 'connected' : 'disconnected'
   });
 });
 
@@ -176,10 +197,38 @@ app.use('/api/memories', memoryRoutes);
 app.use('/api/quiz', quizRoutes);
 app.use('/api/search', searchRoutes);
 app.use('/api/payments', paymentRoutes);
- 
+
+// JSON 404 for unknown API routes
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: 'API route not found' });
+});
+
+// Serve the built frontend when present (single-service deployment on Render).
+// On Vercel the frontend is served separately and this block is skipped.
+const frontendDist = path.join(__dirname, '..', 'frontend', 'dist');
+if (fs.existsSync(path.join(frontendDist, 'index.html'))) {
+  app.use(express.static(frontendDist));
+  app.get(/^(?!\/(api|uploads|socket\.io)(\/|$)).*/, (req, res) => {
+    res.sendFile(path.join(frontendDist, 'index.html'));
+  });
+}
+
+// Central error handler
+app.use((err, req, res, next) => {
+  if (err && err.message === 'Not allowed by CORS') {
+    return res.status(403).json({ error: 'Origin not allowed' });
+  }
+  console.error(err);
+  res.status(err.status || 500).json({ error: err.message || 'Internal server error' });
+});
+
 // Database Connection
 const PORT = process.env.PORT || 5000;
 const MONGO_URI = process.env.MONGO_URI || 'mongodb://localhost:27017/roammate';
+if (process.env.NODE_ENV === 'production' && !process.env.MONGO_URI) {
+  console.error('MONGO_URI environment variable is required in production');
+  process.exit(1);
+}
 
 mongoose.connect(MONGO_URI)
   .then(() => {
@@ -191,4 +240,5 @@ mongoose.connect(MONGO_URI)
   })
   .catch((err) => {
     console.error('MongoDB connection error:', err);
+    if (process.env.NODE_ENV === 'production') process.exit(1);
   });

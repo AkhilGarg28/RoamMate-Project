@@ -3,16 +3,23 @@ import axios from 'axios';
 const trimTrailingSlashes = (value) => String(value || '').replace(/\/+$/, '');
 
 export const getApiBaseUrl = () => {
-  const configuredBase = trimTrailingSlashes(
-    import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
-  );
-
+  const raw = import.meta.env.VITE_API_URL;
+  // Empty string = same-origin deployment (backend serves the frontend).
+  if (raw === '') return '/api';
+  const configuredBase = trimTrailingSlashes(raw || 'http://localhost:5000/api');
   return configuredBase.endsWith('/api') ? configuredBase : `${configuredBase}/api`;
 };
 
 export const API_BASE_URL = getApiBaseUrl();
 
-export const getServerBaseUrl = () => API_BASE_URL.replace(/\/api$/, '');
+export const getServerBaseUrl = () => {
+  const socketUrl = import.meta.env.VITE_SOCKET_URL;
+  if (socketUrl !== undefined && socketUrl !== null) return trimTrailingSlashes(socketUrl);
+  return API_BASE_URL.replace(/\/api$/, '');
+};
+
+// Google sign-in is only shown when a client ID is configured.
+export const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
 
 // Global axios interceptor — clears session and redirects to login on auth failures
 axios.interceptors.response.use(

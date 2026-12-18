@@ -237,8 +237,28 @@ exports.createTrip = async (req, res) => {
     if (!title || !locationName || !date || !membersCount || budget === undefined) {
       return res.status(400).json({ message: "Missing required fields" });
     }
+    if (typeof title !== 'string' || !title.trim() || title.trim().length > 120) {
+      return res.status(400).json({ message: "Title must be between 1 and 120 characters" });
+    }
+    if (typeof locationName !== 'string' || !locationName.trim()) {
+      return res.status(400).json({ message: "Location name is required" });
+    }
+    const tripDate = new Date(date);
+    if (Number.isNaN(tripDate.getTime())) {
+      return res.status(400).json({ message: "Please provide a valid trip date" });
+    }
+    const members = Number(membersCount);
+    if (!Number.isInteger(members) || members < 1 || members > 100) {
+      return res.status(400).json({ message: "Members count must be a whole number between 1 and 100" });
+    }
+    const budgetAmount = Number(budget);
+    if (!Number.isFinite(budgetAmount) || budgetAmount < 0) {
+      return res.status(400).json({ message: "Budget must be a non-negative number" });
+    }
 
-    if (!coordinates?.lat || !coordinates?.lng) {
+    const lat = Number(coordinates?.lat);
+    const lng = Number(coordinates?.lng);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
       return res.status(400).json({ message: "Location not selected properly" });
     }
     
@@ -246,15 +266,15 @@ exports.createTrip = async (req, res) => {
       createdBy: req.user.id,
       title,
       locationName,
-      coordinates,
+      coordinates: { lat, lng },
       location: {
         type: 'Point',
-        coordinates: [Number(coordinates.lng), Number(coordinates.lat)]
+        coordinates: [lng, lat]
       },
-      date: new Date(date),
-      membersCount: Number(membersCount),
+      date: tripDate,
+      membersCount: members,
       description,
-      budget: Number(budget),
+      budget: budgetAmount,
       imageUrl,
       tags: tags || []
     });
