@@ -11,6 +11,14 @@ export default function Navbar() {
   const [showDropdown, setShowDropdown] = useState(false);
   const [prevPath, setPrevPath] = useState(location.pathname);
   const [showPro, setShowPro] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
   
   const [language, setLanguage] = useState(localStorage.getItem('i18nextLng') || 'en');
   
@@ -49,94 +57,137 @@ export default function Navbar() {
   return (
     <>
       <style>{`
-        :root {
-          --color-text-primary: var(--text-color, #ffffff);
-          --color-text-secondary: var(--text-muted, #9ca3af);
-          --color-bg-navbar: var(--surface-bg, #111827);
-          --color-primary: var(--primary-color, #3b82f6);
-          --color-border: var(--border-color, #374151);
-        }
-        
         .global-navbar {
-          background-color: var(--color-bg-navbar);
-          border-bottom: 1px solid var(--color-border);
-          padding: 0 1.5rem;
-          height: 70px;
+          position: sticky;
+          top: 0.65rem;
+          z-index: var(--z-navbar, 1000);
+          margin: 0.65rem auto 0;
+          width: min(1280px, calc(100% - 1.5rem));
+          padding: 0.55rem 0.7rem 0.55rem 1.35rem;
+          height: 64px;
           display: flex;
           align-items: center;
           justify-content: space-between;
-          position: sticky;
-          top: 0;
-          z-index: 50;
+          gap: 1rem;
+          border-radius: 999px;
+          border: 1px solid transparent;
+          background: transparent;
+          transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .global-navbar.scrolled {
+          background: rgba(10, 17, 28, 0.7);
+          border-color: var(--glass-border);
+          backdrop-filter: blur(22px) saturate(1.3);
+          -webkit-backdrop-filter: blur(22px) saturate(1.3);
+          box-shadow: 0 24px 56px rgba(0, 0, 0, 0.45), var(--glass-highlight);
+        }
+
+        [data-theme='light'] .global-navbar.scrolled {
+          background: rgba(255, 253, 248, 0.82);
+          box-shadow: 0 24px 48px rgba(58, 42, 18, 0.18), var(--glass-highlight);
         }
 
         .nav-left {
           display: flex;
           align-items: center;
           gap: 2rem;
+          min-width: 0;
         }
 
         .brand-logo {
-          font-size: 1.5rem;
-          font-weight: 700;
-          color: var(--color-primary);
+          font-family: var(--font-display);
+          font-style: italic;
+          font-size: 1.55rem;
+          font-weight: 600;
+          letter-spacing: -0.01em;
           text-decoration: none;
+          background: linear-gradient(100deg, var(--sand-50) 30%, var(--amber) 100%);
+          -webkit-background-clip: text;
+          background-clip: text;
+          -webkit-text-fill-color: transparent;
+          color: transparent;
+          transition: transform 0.35s var(--ease-out-expo);
+        }
+
+        [data-theme='light'] .global-navbar.scrolled .brand-logo {
+          background: linear-gradient(100deg, #101826 35%, #e85d3d 100%);
+          -webkit-background-clip: text;
+          background-clip: text;
+        }
+
+        .brand-logo:hover {
+          transform: translateY(-1px) scale(1.02);
         }
 
         .nav-desktop-links {
           display: flex;
           align-items: center;
-          gap: 1.5rem;
+          gap: 0.3rem;
         }
 
-        .nav-link {
+        .global-navbar .nav-link {
           text-decoration: none;
-          color: var(--color-text-secondary);
-          font-weight: 400;
-          font-size: 0.95rem;
-          transition: color 0.2s;
-          display: flex;
+          color: var(--on-surface-variant);
+          font-weight: 600;
+          font-size: 0.9rem;
+          transition: color 0.25s ease, background 0.25s ease;
+          display: inline-flex;
           align-items: center;
           gap: 0.25rem;
-          border-bottom: 2px solid transparent;
-          padding-bottom: 0.2rem;
+          padding: 0.5rem 0.85rem;
+          border-radius: 999px;
+          position: relative;
+          white-space: nowrap;
         }
 
-        .nav-link:hover {
-          color: var(--color-text-primary);
+        .global-navbar .nav-link:hover {
+          color: var(--on-surface);
+          background: var(--hover-bg);
         }
 
-        .nav-link.active {
-          color: var(--color-text-primary);
-          font-weight: 500;
-          border-bottom: 2px solid var(--color-primary);
+        .global-navbar .nav-link.active {
+          color: var(--amber);
+          background: rgba(255, 178, 94, 0.12);
+        }
+
+        [data-theme='light'] .global-navbar .nav-link.active {
+          color: #c74327;
+          background: rgba(232, 93, 61, 0.12);
         }
 
         .nav-right {
           display: flex;
           align-items: center;
-          gap: 1.25rem;
+          gap: 1rem;
+          flex-shrink: 0;
         }
 
         .language-toggle {
           display: flex;
           gap: 0.5rem;
-          color: var(--color-text-secondary);
-          font-size: 0.9rem;
+          color: var(--on-surface-variant);
+          font-size: 0.88rem;
+          font-weight: 600;
         }
-        
+
         .lang-btn {
           background: none;
           border: none;
           color: inherit;
           cursor: pointer;
-          padding: 0;
+          padding: 0.2rem 0.3rem;
+          border-radius: 8px;
+          transition: color 0.2s ease;
         }
-        
+
+        .lang-btn:hover {
+          color: var(--on-surface);
+        }
+
         .lang-btn.active {
-          color: var(--color-text-primary);
-          font-weight: bold;
-          text-decoration: underline;
+          color: var(--amber);
+          font-weight: 800;
         }
 
         .user-dropdown-container {
@@ -150,84 +201,115 @@ export default function Navbar() {
           display: flex;
           align-items: center;
           gap: 0.5rem;
+          padding: 0;
         }
 
         .user-avatar {
-          width: 36px;
-          height: 36px;
+          width: 38px;
+          height: 38px;
           border-radius: 50%;
           object-fit: cover;
-          border: 2px solid var(--color-border);
+          border: 2px solid rgba(255, 178, 94, 0.55);
+          transition: transform 0.3s var(--ease-out-expo), box-shadow 0.3s ease;
         }
-        
+
+        .user-avatar-btn:hover .user-avatar {
+          transform: scale(1.06);
+          box-shadow: 0 0 0 4px rgba(255, 122, 89, 0.2);
+        }
+
         .pro-badge {
-          background: linear-gradient(135deg, #F59E0B, #EF4444);
-          color: #fff;
+          background: var(--sunset-gradient);
+          color: #2a1206;
           font-size: 0.6rem;
-          padding: 0.1rem 0.4rem;
-          border-radius: 4px;
+          padding: 0.14rem 0.45rem;
+          border-radius: 999px;
           font-weight: 800;
-          letter-spacing: 1px;
+          letter-spacing: 0.08em;
         }
 
         .dropdown-menu {
           position: absolute;
-          top: 120%;
+          top: calc(100% + 0.7rem);
           right: 0;
-          width: 220px;
-          background: var(--color-bg-navbar);
-          border: 1px solid var(--color-border);
-          border-radius: 8px;
-          box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-          padding: 0.5rem 0;
+          width: 240px;
+          background: rgba(10, 17, 28, 0.92);
+          backdrop-filter: blur(24px) saturate(1.3);
+          -webkit-backdrop-filter: blur(24px) saturate(1.3);
+          border: 1px solid var(--glass-border);
+          border-radius: 22px;
+          box-shadow: var(--shadow-xl);
+          padding: 0.5rem;
           display: flex;
           flex-direction: column;
+          animation: atlas-dropdown-in 0.35s var(--ease-out-expo);
+        }
+
+        [data-theme='light'] .dropdown-menu {
+          background: rgba(255, 253, 248, 0.96);
         }
 
         .dropdown-item {
-          padding: 0.75rem 1rem;
-          color: var(--color-text-primary);
+          padding: 0.68rem 0.85rem;
+          color: var(--on-surface);
           text-decoration: none;
           font-size: 0.9rem;
+          font-weight: 600;
           display: flex;
           align-items: center;
-          gap: 0.75rem;
+          gap: 0.7rem;
           background: none;
           border: none;
+          border-radius: 14px;
           width: 100%;
           text-align: left;
           cursor: pointer;
+          transition: background 0.2s ease, transform 0.25s var(--ease-out-expo);
         }
 
         .dropdown-item:hover {
-          background-color: var(--color-border);
+          background: var(--hover-bg);
+          transform: translateX(2px);
         }
 
         .dropdown-divider {
           height: 1px;
-          background-color: var(--color-border);
-          margin: 0.5rem 0;
+          background: var(--glass-border);
+          margin: 0.45rem 0.4rem;
         }
 
         .hamburger-menu {
           display: none;
-          background: none;
-          border: none;
-          color: var(--color-text-primary);
-          font-size: 1.5rem;
+          background: var(--glass-bg);
+          border: 1px solid var(--glass-border);
+          color: var(--on-surface);
+          width: 42px;
+          height: 42px;
+          border-radius: 50%;
           cursor: pointer;
+          align-items: center;
+          justify-content: center;
         }
 
         .mobile-bottom-nav {
           display: none;
           position: fixed;
-          bottom: 0;
-          left: 0;
-          right: 0;
-          height: 65px;
-          background: var(--color-bg-navbar);
-          border-top: 1px solid var(--color-border);
-          z-index: 50;
+          bottom: calc(0.85rem + env(safe-area-inset-bottom, 0px));
+          left: 50%;
+          transform: translateX(-50%);
+          width: min(430px, calc(100% - 1.5rem));
+          padding: 0.45rem 0.5rem;
+          background: rgba(10, 17, 28, 0.74);
+          backdrop-filter: blur(22px) saturate(1.3);
+          -webkit-backdrop-filter: blur(22px) saturate(1.3);
+          border: 1px solid var(--glass-border);
+          border-radius: 28px;
+          box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55), var(--glass-highlight);
+          z-index: var(--z-navbar, 1000);
+        }
+
+        [data-theme='light'] .mobile-bottom-nav {
+          background: rgba(255, 253, 248, 0.85);
         }
 
         .bottom-tab {
@@ -236,24 +318,19 @@ export default function Navbar() {
           flex-direction: column;
           align-items: center;
           justify-content: center;
-          color: var(--color-text-secondary);
+          color: var(--on-surface-variant);
           text-decoration: none;
           gap: 0.25rem;
           position: relative;
+          padding: 0.55rem 0;
+          border-radius: 20px;
+          transition: color 0.25s ease, background 0.25s ease;
         }
 
         .bottom-tab.active {
-          color: var(--color-primary);
-        }
-
-        .bottom-tab.active::after {
-          content: '';
-          position: absolute;
-          bottom: 6px;
-          width: 4px;
-          height: 4px;
-          border-radius: 50%;
-          background: var(--color-primary);
+          color: #2a1206;
+          background: var(--sunset-gradient);
+          box-shadow: 0 8px 24px rgba(255, 122, 89, 0.38);
         }
 
         @media (max-width: 768px) {
@@ -261,15 +338,18 @@ export default function Navbar() {
             display: none;
           }
           .hamburger-menu {
-            display: block;
+            display: flex;
           }
           .mobile-bottom-nav {
             display: flex;
           }
+          .global-navbar {
+            padding-left: 1.05rem;
+          }
         }
-      `}</style>
+`}</style>
 
-      <nav className="global-navbar">
+      <nav className={`global-navbar ${isScrolled ? 'scrolled' : ''}`}>
         <div className="nav-left">
           <NavLink to="/" className="brand-logo">RoamMate</NavLink>
           
@@ -311,7 +391,7 @@ export default function Navbar() {
 
           {user && (
             <div className="notifications-bell">
-               <span className="material-symbols-outlined" style={{color: 'var(--color-text-secondary)', cursor: 'pointer', fontSize: '1.4rem'}}>notifications</span>
+               <span className="material-symbols-outlined" style={{color: 'var(--on-surface-variant)', cursor: 'pointer', fontSize: '1.4rem'}}>notifications</span>
             </div>
           )}
 

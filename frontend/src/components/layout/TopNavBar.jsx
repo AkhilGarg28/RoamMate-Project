@@ -43,6 +43,15 @@ export default function TopNavBar({ user, onLogout }) {
   // Pro Upgrade Modal
   const [showProModal, setShowProModal] = useState(false);
 
+  // Scroll-aware glass: deepens once the page moves under the nav
+  const [isScrolled, setIsScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   // Close menus on outside click
   useEffect(() => {
     function handleClickOutside(event) {
@@ -170,7 +179,7 @@ export default function TopNavBar({ user, onLogout }) {
 
   return (
     <>
-    <nav className="top-nav-bar glass-panel shadow-sm">
+    <nav className={`top-nav-bar glass-panel ${isScrolled ? 'scrolled' : ''}`}>
       <div className="top-nav-content">
         <div className="nav-brand-group">
           {/* HAMBURGER */}
@@ -380,7 +389,7 @@ export default function TopNavBar({ user, onLogout }) {
         <div className="mobile-drawer-overlay md-hidden" onClick={() => setIsDrawerOpen(false)}>
           <div className="mobile-drawer" onClick={e => e.stopPropagation()}>
             <div className="drawer-header">
-              <span className="nav-brand text-2xl font-bold tracking-tighter text-blue-700">RoamMate</span>
+              <span className="nav-brand">RoamMate</span>
               <button className="icon-btn btn-ghost close-btn" onClick={() => setIsDrawerOpen(false)}>
                 <span className="material-symbols-outlined">close</span>
               </button>
@@ -452,13 +461,14 @@ export default function TopNavBar({ user, onLogout }) {
                   navigate('/subscription');
                 }}
                 style={{
-                  padding: '0.875rem 2rem',
-                  background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-                  color: 'white',
-                  border: 'none',
-                  borderRadius: '8px',
-                  fontWeight: '600',
-                  cursor: 'pointer'
+                  padding: '0.9rem 2.2rem',
+                  background: 'linear-gradient(120deg, #ff7a59 0%, #ffb25e 100%)',
+                  color: '#2a1206',
+                  border: '1px solid rgba(255, 255, 255, 0.25)',
+                  borderRadius: '999px',
+                  fontWeight: '800',
+                  cursor: 'pointer',
+                  boxShadow: '0 12px 34px rgba(255, 122, 89, 0.42)'
                 }}
               >
                 View Plans

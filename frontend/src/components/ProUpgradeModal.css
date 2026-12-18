@@ -1,0 +1,132 @@
+/* Midnight Atlas — Pro upgrade modal */
+.pro-upgrade-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: rgba(4, 7, 12, 0.68);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: atlas-fade-in 0.3s ease;
+}
+
+@keyframes atlas-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.pro-upgrade-card {
+  position: relative;
+  width: min(440px, 100%);
+  padding: 2.4rem 2.2rem 2.1rem;
+  border-radius: 28px;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03)), rgba(10, 17, 28, 0.92);
+  border: 1px solid rgba(255, 178, 94, 0.28);
+  box-shadow: var(--shadow-xl), 0 0 70px rgba(255, 122, 89, 0.18);
+  color: var(--sand-50);
+  text-align: center;
+  overflow: hidden;
+  animation: atlas-modal-in 0.5s var(--ease-out-expo);
+}
+
+[data-theme='light'] .pro-upgrade-card {
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.9), rgba(255, 253, 248, 0.85));
+  color: #101826;
+}
+
+@keyframes atlas-modal-in {
+  from { opacity: 0; transform: translateY(22px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.pro-upgrade-glow {
+  position: absolute;
+  top: -120px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 340px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 122, 89, 0.4), transparent);
+  pointer-events: none;
+}
+
+.pro-upgrade-badge {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  background: var(--sunset-gradient);
+  color: #2a1206;
+  box-shadow: 0 16px 40px rgba(255, 122, 89, 0.42), var(--glass-highlight);
+  margin-bottom: 1.1rem;
+}
+
+.pro-upgrade-badge .material-symbols-outlined {
+  font-size: 32px;
+}
+
+.pro-upgrade-eyebrow {
+  justify-content: center;
+}
+
+.pro-upgrade-title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 560;
+  font-size: 2.1rem;
+  margin: 0.45rem 0 0.55rem;
+  color: inherit;
+}
+
+.pro-upgrade-copy {
+  color: var(--mist-400);
+  line-height: 1.6;
+  margin-bottom: 1.4rem;
+}
+
+[data-theme='light'] .pro-upgrade-copy {
+  color: #4c5a6e;
+}
+
+.pro-upgrade-perks {
+  list-style: none;
+  display: grid;
+  gap: 0.65rem;
+  text-align: left;
+  margin-bottom: 1.7rem;
+}
+
+.pro-upgrade-perks li {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.7rem 0.95rem;
+  border-radius: 16px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.pro-upgrade-perks .material-symbols-outlined {
+  color: var(--lagoon);
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.pro-upgrade-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.pro-upgrade-cta {
+  text-decoration: none;
+}

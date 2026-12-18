@@ -8,6 +8,7 @@ import { useUser } from '../context/UserContext';
 import ReviewsList from '../components/ReviewsList';
 import { API_BASE_URL } from '../services/apiBase';
 import './EditProfile.css';
+import './UserProfile.css';
 
 const API_USERS = `${API_BASE_URL}/users`;
 
@@ -141,15 +142,15 @@ export default function UserProfile({ user, onLogout }) {
           localStorage.setItem('roammate_user', JSON.stringify(localUser));
         }
       }
-    } catch {
-      toast.error('Failed to initiate checkout');
+    } catch (error) {
+      toast.error(error.response?.data?.error || 'Failed to initiate checkout');
     } finally {
       setIsProcessingPayment(false);
     }
   };
 
-  if (loading) return <div style={{padding:'2rem', color:'var(--lp-text)'}}>Loading profile...</div>;
-  if (!profile) return <div style={{padding:'2rem', color:'var(--lp-text)'}}>User not found.</div>;
+  if (loading) return <div className="profile-state">Loading profile...</div>;
+  if (!profile) return <div className="profile-state">User not found.</div>;
 
   const handleDeleteTrip = async (tripId) => {
     if (!window.confirm("Are you sure you want to permanently delete this trip?")) return;
@@ -192,10 +193,10 @@ export default function UserProfile({ user, onLogout }) {
     <div className="profile-layout">
       <TopNavBar user={user} onLogout={onLogout} />
       
-      <main className="profile-main-container" style={{ justifyContent: 'center' }}>
+      <main className="profile-main-container profile-main-centered">
         
         {/* PUBLIC PREVIEW CARD */}
-        <div className="profile-preview-pane" style={{ flex: '0 0 600px' }}>
+        <div className="profile-preview-pane profile-card-pane">
            <Motion.div 
              className="user-profile-card glow-card"
              initial={{ scale: 0.95, opacity: 0 }}
@@ -222,20 +223,20 @@ export default function UserProfile({ user, onLogout }) {
                  </h2>
                  <p className="card-username">@{profile.username}</p>
                  
-                 <div style={{ display: 'flex', justifyContent: 'center', gap: '2rem', marginBottom: '1.5rem', color: 'var(--lp-text-secondary)' }}>
+                 <div className="profile-counts">
                     <div>
-                       <span style={{ color: 'var(--lp-text)', fontWeight: 800 }}>{profile.tripsCompleted || (authoredTrips.length + joinedTrips.length + pastTrips.length)}</span> Trips
+                       <span className="profile-count-num">{profile.tripsCompleted || (authoredTrips.length + joinedTrips.length + pastTrips.length)}</span> Trips
                     </div>
                     <div>
-                       <span style={{ color: 'var(--lp-text)', fontWeight: 800 }}>{getConnectionsCount()}</span> Connections
+                       <span className="profile-count-num">{getConnectionsCount()}</span> Connections
                     </div>
                  </div>
 
                  {(profile.totalReviews || profile.reviewCount || 0) > 0 && (
-                   <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem', marginBottom: '1.5rem', color: '#F59E0B' }}>
+                   <div className="profile-rating">
                       <span className="material-symbols-outlined" style={{fontVariationSettings: '"FILL" 1'}}>star</span>
-                      <span style={{ fontWeight: 'bold', fontSize: '1.1rem' }}>{profile.averageRating ?? profile.avgRating}</span>
-                      <span style={{ color: '#94A3B8' }}>({profile.totalReviews ?? profile.reviewCount} reviews)</span>
+                      <span className="profile-rating-num">{profile.averageRating ?? profile.avgRating}</span>
+                      <span className="profile-rating-count">({profile.totalReviews ?? profile.reviewCount} reviews)</span>
                    </div>
                  )}
 
@@ -255,10 +256,10 @@ export default function UserProfile({ user, onLogout }) {
                  )}
 
                  {user && !isOwnProfile && (
-                    <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '2rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+                    <div className="profile-actions">
                        <button 
                          className={`preview-action-btn ${isFollowing ? '' : 'primary'}`}
-                         style={{ opacity: 1, background: isFollowing ? '#1E293B' : 'linear-gradient(135deg, #3B82F6, #8B5CF6)', color: '#fff', flex: 1 }}
+                         data-following={isFollowing || undefined}
                          onClick={handleFollowToggle}
                          disabled={followProcessing}
                        >
@@ -266,26 +267,24 @@ export default function UserProfile({ user, onLogout }) {
                        </button>
                        <button 
                          className="preview-action-btn"
-                         style={{ opacity: 1, background: '#1E293B', color: '#fff', border: '1px solid #334155', flex: 1 }}
+                         
                          onClick={() => navigate('/messages')}
                        >
                          Message
                        </button>
                        <button 
-                         className="preview-action-btn"
-                         style={{ opacity: 1, background: 'transparent', color: '#EF4444', border: '1px solid rgba(239, 68, 68, 0.3)', padding: '0.5rem', borderRadius: '0.5rem' }}
+                         className="preview-action-btn danger-icon"
                          onClick={handleReportUser}
                          title="Report User"
                        >
-                         <span className="material-symbols-outlined" style={{fontSize: '1.25rem'}}>flag</span>
+                         <span className="material-symbols-outlined">flag</span>
                        </button>
                        <button 
-                         className="preview-action-btn"
-                         style={{ opacity: 1, background: 'transparent', color: '#EF4444', border: '1px solid rgba(239, 68, 68, 0.3)', padding: '0.5rem', borderRadius: '0.5rem' }}
+                         className="preview-action-btn danger-icon"
                          onClick={handleBlockUser}
                          title="Block User"
                        >
-                         <span className="material-symbols-outlined" style={{fontSize: '1.25rem'}}>block</span>
+                         <span className="material-symbols-outlined">block</span>
                        </button>
                     </div>
                  )}
@@ -342,38 +341,32 @@ export default function UserProfile({ user, onLogout }) {
         </div>
 
         {/* TRIPS PANE */}
-        <div className="profile-preview-pane" style={{ flex: '1', maxWidth: '600px' }}>
-           <div style={{ display: 'flex', gap: '1rem', borderBottom: '1px solid var(--lp-border)', marginBottom: '1.5rem', overflowX: 'auto', paddingBottom: '0.5rem' }}>
+        <div className="profile-preview-pane profile-trips-pane">
+           <div className="profile-tabs" role="tablist">
               <button 
-                onClick={() => setActiveTab('authored')}
-                style={{ background: 'none', border: 'none', color: activeTab === 'authored' ? '#3B82F6' : '#94A3B8', fontWeight: activeTab === 'authored' ? 'bold' : 'normal', padding: '0.5rem', cursor: 'pointer', borderBottom: activeTab === 'authored' ? '2px solid #3B82F6' : 'none' }}>
+                onClick={() => setActiveTab('authored')} className={`profile-tab ${activeTab === 'authored' ? 'active' : ''}`} role="tab" aria-selected={activeTab === 'authored'}>
                 Created ({authoredTrips.length})
               </button>
               <button 
-                onClick={() => setActiveTab('reviews')}
-                style={{ background: 'none', border: 'none', color: activeTab === 'reviews' ? '#3B82F6' : '#94A3B8', fontWeight: activeTab === 'reviews' ? 'bold' : 'normal', padding: '0.5rem', cursor: 'pointer', borderBottom: activeTab === 'reviews' ? '2px solid #3B82F6' : 'none' }}>
+                onClick={() => setActiveTab('reviews')} className={`profile-tab ${activeTab === 'reviews' ? 'active' : ''}`} role="tab" aria-selected={activeTab === 'reviews'}>
                 Reviews ({profile.totalReviews ?? profile.reviewCount ?? 0})
               </button>
               {isOwnProfile && (
                 <>
                   <button 
-                    onClick={() => setActiveTab('pending')}
-                    style={{ background: 'none', border: 'none', color: activeTab === 'pending' ? '#3B82F6' : '#94A3B8', fontWeight: activeTab === 'pending' ? 'bold' : 'normal', padding: '0.5rem', cursor: 'pointer', borderBottom: activeTab === 'pending' ? '2px solid #3B82F6' : 'none' }}>
+                    onClick={() => setActiveTab('pending')} className={`profile-tab ${activeTab === 'pending' ? 'active' : ''}`} role="tab" aria-selected={activeTab === 'pending'}>
                     Pending ({pendingTrips.length})
                   </button>
                   <button 
-                    onClick={() => setActiveTab('joined')}
-                    style={{ background: 'none', border: 'none', color: activeTab === 'joined' ? '#3B82F6' : '#94A3B8', fontWeight: activeTab === 'joined' ? 'bold' : 'normal', padding: '0.5rem', cursor: 'pointer', borderBottom: activeTab === 'joined' ? '2px solid #3B82F6' : 'none' }}>
+                    onClick={() => setActiveTab('joined')} className={`profile-tab ${activeTab === 'joined' ? 'active' : ''}`} role="tab" aria-selected={activeTab === 'joined'}>
                     Joined ({joinedTrips.length})
                   </button>
                   <button 
-                    onClick={() => setActiveTab('past')}
-                    style={{ background: 'none', border: 'none', color: activeTab === 'past' ? '#3B82F6' : '#94A3B8', fontWeight: activeTab === 'past' ? 'bold' : 'normal', padding: '0.5rem', cursor: 'pointer', borderBottom: activeTab === 'past' ? '2px solid #3B82F6' : 'none' }}>
+                    onClick={() => setActiveTab('past')} className={`profile-tab ${activeTab === 'past' ? 'active' : ''}`} role="tab" aria-selected={activeTab === 'past'}>
                     Past Trips ({pastTrips.length})
                   </button>
                   <button 
-                    onClick={() => setActiveTab('saved')}
-                    style={{ background: 'none', border: 'none', color: activeTab === 'saved' ? '#3B82F6' : '#94A3B8', fontWeight: activeTab === 'saved' ? 'bold' : 'normal', padding: '0.5rem', cursor: 'pointer', borderBottom: activeTab === 'saved' ? '2px solid #3B82F6' : 'none', whiteSpace: 'nowrap' }}>
+                    onClick={() => setActiveTab('saved')} className={`profile-tab ${activeTab === 'saved' ? 'active' : ''}`} role="tab" aria-selected={activeTab === 'saved'}>
                     Saved ({savedTripsList.length})
                   </button>
                 </>
@@ -384,29 +377,29 @@ export default function UserProfile({ user, onLogout }) {
            {activeTab === 'reviews' ? (
               <ReviewsList userId={id} />
            ) : currentTripsList().length === 0 ? (
-              <p style={{color: '#94A3B8'}}>No trips found in this category.</p>
+              <p className="profile-empty">No trips found in this category.</p>
            ) : (
-              <div style={{display: 'flex', flexDirection: 'column', gap: '1rem'}}>
+              <div className="profile-trips-list">
                  {currentTripsList().map(trip => (
-                    <div key={trip._id} className="glow-card" style={{display: 'flex', flexDirection: 'column', padding: '1.5rem', background: 'var(--lp-card)', borderRadius: '1rem', border: '1px solid var(--lp-border)'}}>
-                       <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start'}}>
-                          <h4 style={{margin: 0, fontSize: '1.25rem', color: 'var(--lp-text)'}}>{trip.title || trip.locationName}</h4>
+                    <div key={trip._id} className="glow-card profile-trip-card">
+                       <div className="profile-trip-head">
+                          <h4>{trip.title || trip.locationName}</h4>
                           {activeTab === 'authored' && isOwnProfile && (
-                             <button onClick={() => handleDeleteTrip(trip._id)} style={{background: 'rgba(239,68,68,0.1)', color: '#ef4444', border: 'none', padding: '0.5rem', borderRadius: '8px', cursor: 'pointer', display: 'flex'}}>
-                                <span className="material-symbols-outlined" style={{fontSize: '1.2rem'}}>delete</span>
+                             <button onClick={() => handleDeleteTrip(trip._id)} className="profile-trip-delete" aria-label="Delete trip">
+                                <span className="material-symbols-outlined">delete</span>
                              </button>
                           )}
                        </div>
-                       <p style={{color: '#60A5FA', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '0.25rem', marginTop: '0.5rem'}}>
-                          <span className="material-symbols-outlined" style={{fontSize: '1rem'}}>location_on</span>
+                       <p className="profile-trip-loc">
+                          <span className="material-symbols-outlined">location_on</span>
                           {trip.locationName}
                        </p>
-                       <p style={{color: '#CBD5E1', fontSize: '0.95rem', marginTop: '1rem', lineHeight: 1.5, flex: 1}}>
+                       <p className="profile-trip-desc">
                           {trip.description?.substring(0, 100) || "No description provided."}...
                        </p>
-                       <div style={{marginTop: '1.5rem', display: 'flex', gap: '1rem', color: '#94A3B8', fontSize: '0.85rem'}}>
-                          <span><span className="material-symbols-outlined" style={{fontSize:'1rem', verticalAlign:'middle'}}>calendar_month</span> {new Date(trip.date).toLocaleDateString()}</span>
-                          <span><span className="material-symbols-outlined" style={{fontSize:'1rem', verticalAlign:'middle'}}>payments</span> {trip.budget ? `₹${trip.budget}` : 'TBD'}</span>
+                       <div className="profile-trip-meta">
+                          <span><span className="material-symbols-outlined">calendar_month</span> {new Date(trip.date).toLocaleDateString()}</span>
+                          <span><span className="material-symbols-outlined">payments</span> {trip.budget ? `₹${trip.budget}` : 'TBD'}</span>
                        </div>
                     </div>
                  ))}

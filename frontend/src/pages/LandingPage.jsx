@@ -16,7 +16,7 @@ import './LandingPage.css';
 gsap.registerPlugin(ScrollTrigger);
 
 // Custom Leaflet pulse icon creation
-const createPulseIcon = (color = '#38bdf8') => {
+const createPulseIcon = (color = '#FF7A59') => {
   return L.divIcon({
     className: 'custom-pulse-icon',
     html: `<div class="pulse-marker" style="background-color: ${color}; box-shadow: 0 0 10px ${color}">
@@ -372,6 +372,28 @@ export default function LandingPage() {
     return () => io.disconnect();
   }, []);
 
+  // Midnight Atlas 3D tilt on destination / DNA cards (fine pointer only)
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return undefined;
+    if (!window.matchMedia('(pointer: fine)').matches) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const cards = document.querySelectorAll('.bento-card, .dna-card');
+    const cleanups = [];
+    cards.forEach((card) => {
+      const onMove = (e) => {
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        gsap.to(card, { rotateY: px * 7, rotateX: py * -7, transformPerspective: 900, duration: 0.45, ease: 'power2.out' });
+      };
+      const onLeave = () => gsap.to(card, { rotateY: 0, rotateX: 0, duration: 0.7, ease: 'elastic.out(1, 0.5)' });
+      card.addEventListener('mousemove', onMove);
+      card.addEventListener('mouseleave', onLeave);
+      cleanups.push(() => { card.removeEventListener('mousemove', onMove); card.removeEventListener('mouseleave', onLeave); });
+    });
+    return () => cleanups.forEach((fn) => fn());
+  }, []);
+
   const handleSearchChange = (e) => {
     const query = e.target.value;
     setSearchQuery(query);
@@ -438,6 +460,21 @@ export default function LandingPage() {
         MagneticWrapper={Magnetic}
         lenisRef={lenisRef}
       />
+
+      {/* Destination marquee */}
+      <div className="lp-marquee" aria-hidden="true">
+        <div className="lp-marquee-track">
+          {[0, 1].map((dup) => (
+            <span key={dup} style={{ display: 'contents' }}>
+              {MAP_LOCATIONS.map((loc) => (
+                <span key={`${dup}-${loc.short}`} className="lp-marquee-item">{loc.name}</span>
+              ))}
+              <span className="lp-marquee-item">Manali, India</span>
+              <span className="lp-marquee-item">Santorini, Greece</span>
+            </span>
+          ))}
+        </div>
+      </div>
 
       {/* SECTION 2: EDITORIAL MANIFESTO & BENTO ADVENTURE SHOWCASE */}
       <section className="adventure-showcase">
@@ -521,6 +558,24 @@ export default function LandingPage() {
               <span>SOS &amp; ID Verification Shield</span>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* How it works */}
+      <section className="lp-how">
+        <span className="accent-tag">How It Works</span>
+        <div className="lp-how-grid">
+          {[
+            ['01', 'Match by Travel DNA', 'Tell us your pace, budget and risk appetite — we rank verified companions who travel the way you do.'],
+            ['02', 'Plan on one itinerary', 'AI drafts the route, splits the costs fairly, and keeps every mate synced in real time.'],
+            ['03', 'Roam, together', 'Chat, pin stops, share SOS beacons and collect Passport stamps as the trip unfolds.']
+          ].map(([num, title, body]) => (
+            <article key={num} className="lp-how-card">
+              <div className="lp-how-num">{num}</div>
+              <h3>{title}</h3>
+              <p>{body}</p>
+            </article>
+          ))}
         </div>
       </section>
 
@@ -754,7 +809,7 @@ export default function LandingPage() {
               <Marker
                 key={index}
                 position={loc.coords}
-                icon={createPulseIcon(resolvedTheme === 'dark' ? '#38bdf8' : '#0058bb')}
+                icon={createPulseIcon(resolvedTheme === 'dark' ? '#FF7A59' : '#E85D3D')}
                 eventHandlers={{
                   click: () => {
                     setSelectedTripInfo(loc);

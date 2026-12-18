@@ -5,7 +5,7 @@ export default function BottomNavBar() {
   const location = useLocation();
 
   return (
-    <nav className="bottom-nav-bar md-hidden glass-panel">
+    <nav className="bottom-nav-bar md-hidden glass-panel" aria-label="Primary">
       <Link 
         to="/" 
         className={`bottom-nav-item ${location.pathname === '/' ? 'active' : ''}`}

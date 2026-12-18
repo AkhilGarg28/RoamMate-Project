@@ -233,7 +233,7 @@ export default function EditProfile({ user, onLogout }) {
                      <span className="material-symbols-outlined">info</span>
                      <p>
                        Complete 5+ trips OR verify your government ID ({verificationStatus?.status === 'pending' ? 'KYC pending review' : 'instant review queue'}).{' '}
-                       <Link to="/verify-identity" style={{ color: 'var(--lp-accent)', fontWeight: 700, textDecoration: 'underline' }}>
+                       <Link to="/verify-identity" className="verify-link">
                          Go to ID Verification
                        </Link>
                      </p>
@@ -387,7 +387,7 @@ export default function EditProfile({ user, onLogout }) {
                </label>
             </div>
             
-            {isUploadingGallery && <p style={{color: '#3B82F6'}}>Uploading securely...</p>}
+            {isUploadingGallery && <p className="uploading-note">Uploading securely...</p>}
 
             {profile.gallery.length > 0 && (
               <div className="gallery-grid-preview">

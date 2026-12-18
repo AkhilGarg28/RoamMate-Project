@@ -15,7 +15,7 @@ import TripListCard from '../components/TripListCard';
 import TopNavBar from '../components/layout/TopNavBar';
 import SearchBar from '../components/SearchBar';
 import { useSearchParams } from 'react-router-dom';
-import { motion as Motion, AnimatePresence } from 'framer-motion';
+import { motion as Motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { getLocalCurrencyInfoSync } from '../utils/currency';
 import SidebarFilters from '../components/filters/SidebarFilters';
 import TripDetailsModal from '../components/modals/TripDetailsModal';
@@ -39,6 +39,7 @@ export default function Discover({ user, onLogout }) {
   const [fetchError, setFetchError] = useState('');
 
   const [searchParams, setSearchParams] = useSearchParams();
+  const prefersReducedMotion = useReducedMotion();
 
   // Filters State
   const currencyInfo = getLocalCurrencyInfoSync();
@@ -241,6 +242,17 @@ export default function Discover({ user, onLogout }) {
       <div className="discover-content">
         <main className={`discover-main ${isMapView ? 'is-map-view' : 'is-list-view'}`}>
           
+          {/* Immersive Midnight Atlas header */}
+          <header className="discover-hero">
+            <span className="discover-hero-eyebrow">Live Network</span>
+            <h1>Where to <em>next?</em></h1>
+            <p>Crews are forming right now — matched by Travel DNA, verified for trust, synced on one itinerary.</p>
+            <span className="discover-hero-count">
+              <strong>{displayedTrips.length}</strong>
+              {displayedTrips.length === 1 ? 'trip open for mates' : 'trips open for mates'}
+            </span>
+          </header>
+
           {/* FLOATING / TOP CONTROLS OVERLAY */}
           <div className="discover-top-controls-container glass-panel">
             <div className="top-controls-content">
@@ -378,7 +390,7 @@ export default function Discover({ user, onLogout }) {
                       >
                         {fetchError ? (
                           <div className="empty-state">
-                            <CloudOff size={44} strokeWidth={1.5} color="#ef4444" />
+                            <CloudOff size={44} strokeWidth={1.5} color="#FF7A59" />
                             <h2>Could not load trips</h2>
                             <p>{fetchError}</p>
                             <button type="button" className="btn-join-trip primary-gradient" style={{ marginTop: '1rem' }} onClick={() => fetchTrips()}>
@@ -386,20 +398,40 @@ export default function Discover({ user, onLogout }) {
                             </button>
                           </div>
                         ) : loadingTrips && trips.length === 0 ? (
-                          <div className="empty-state">
-                            <Compass size={44} strokeWidth={1.5} color="#0A84FF" />
+                          <div className="empty-state" aria-busy="true">
+                            <Compass size={44} strokeWidth={1.5} color="#2DD4BF" />
                             <h2>Loading trips...</h2>
+                            <div className="trip-skeleton-grid" aria-hidden="true">
+                              {[0, 1, 2, 3, 4, 5].map((i) => (
+                                <div key={i} className="trip-skeleton">
+                                  <div className="trip-skeleton-media" />
+                                  <div className="trip-skeleton-lines">
+                                    <div className="trip-skeleton-line" />
+                                    <div className="trip-skeleton-line short" />
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
                           </div>
                         ) : displayedTrips.length === 0 ? (
                           <div className="empty-state">
-                             <SearchX size={44} strokeWidth={1.5} color="#94a3b8" />
+                             <SearchX size={44} strokeWidth={1.5} color="#9AA7B8" />
                              <h2>No trips found.</h2>
                              <p>Try adjusting your search or filters.</p>
                           </div>
                         ) : (
                           <div className="trip-grid">
-                            {displayedTrips.map(trip => (
-                              <TripListCard key={trip._id} trip={trip} onSelectTrip={handleSelectTrip} />
+                            {displayedTrips.map((trip, index) => (
+                              <Motion.div
+                                key={trip._id}
+                                className="trip-grid-item"
+                                initial={prefersReducedMotion ? false : { opacity: 0, y: 28 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true, margin: '-40px' }}
+                                transition={{ duration: 0.55, delay: Math.min(index % 6, 5) * 0.06, ease: [0.2, 0.8, 0.2, 1] }}
+                              >
+                                <TripListCard trip={trip} onSelectTrip={handleSelectTrip} />
+                              </Motion.div>
                             ))}
                           </div>
                         )}

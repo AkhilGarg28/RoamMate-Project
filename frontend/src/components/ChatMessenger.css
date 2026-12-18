@@ -1,0 +1,70 @@
+/* Midnight Atlas — trip ChatMessenger panel */
+.messenger-panel{
+  --ma-text:var(--lp-text,#F4EFE6);--ma-muted:var(--lp-text-secondary,#9AA7B8);
+  --ma-coral:var(--lp-accent,#FF7A59);--ma-amber:#FFB25E;--ma-teal:#2DD4BF;
+  --ma-border:rgba(255,255,255,.09);
+  display:flex;flex-direction:column;padding:0;overflow:hidden;border-radius:26px;
+  background:linear-gradient(180deg,rgba(16,24,38,.94),rgba(8,13,22,.96));
+  border:1px solid var(--ma-border);color:var(--ma-text);
+  font-family:var(--lp-font-body,'Plus Jakarta Sans',system-ui,sans-serif);
+  box-shadow:0 34px 90px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.07);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  animation:ma-panel-in .45s cubic-bezier(.16,1,.3,1) both}
+.messenger-header{display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  padding:1.05rem 1.3rem;border-bottom:1px solid var(--ma-border);
+  background:linear-gradient(100deg,rgba(255,122,89,.16),rgba(255,255,255,.03) 55%,rgba(45,212,191,.1))}
+.messenger-header h3{margin:0;font-family:var(--lp-font-display,'Fraunces',Georgia,serif);
+  font-weight:600;font-size:1.15rem;color:var(--ma-text)}
+.messenger-close{background:rgba(255,255,255,.06);border:1px solid var(--ma-border);color:var(--ma-muted);
+  width:36px;height:36px;border-radius:50%;display:grid;place-items:center;cursor:pointer;transition:all .2s}
+.messenger-close:hover{color:var(--ma-text);background:rgba(255,90,90,.16);transform:rotate(90deg)}
+.messenger-body{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:.65rem;padding:1.15rem;
+  background:radial-gradient(480px 260px at 90% 0%,rgba(255,122,89,.09),transparent 60%),
+    radial-gradient(420px 260px at 0% 100%,rgba(45,212,191,.07),transparent 60%)}
+.messenger-body .message{max-width:78%;padding:.75rem 1.05rem;font-size:.94rem;line-height:1.5;
+  overflow-wrap:anywhere;animation:ma-msg-in .35s cubic-bezier(.16,1,.3,1) both}
+.messenger-body .message-in{align-self:flex-start;color:var(--ma-text);
+  background:rgba(255,255,255,.07);border:1px solid var(--ma-border);
+  border-radius:20px 20px 20px 6px;backdrop-filter:blur(10px)}
+.messenger-body .message-out{align-self:flex-end;color:#1A0E08;font-weight:600;
+  background:linear-gradient(120deg,var(--ma-coral),var(--ma-amber));
+  border-radius:20px 20px 6px 20px;box-shadow:0 12px 28px rgba(255,122,89,.32)}
+.message-sender{font-size:.68rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  opacity:.65;margin-bottom:.2rem}
+.message-out .message-sender{text-align:right}
+.messenger-denied{text-align:center;margin:2rem auto;color:var(--ma-muted);max-width:34ch;
+  border:1px dashed rgba(255,255,255,.18);border-radius:22px;padding:2rem 1.4rem;
+  background:rgba(255,255,255,.03);font-family:var(--lp-font-display,'Fraunces',Georgia,serif);font-style:italic}
+.messenger-denied-note{font-size:.85rem;margin-top:.8rem;font-family:var(--lp-font-body,'Plus Jakarta Sans',sans-serif);font-style:normal}
+.join-request-card{background:linear-gradient(120deg,rgba(45,212,191,.13),rgba(255,178,94,.08));
+  border:1px solid rgba(45,212,191,.35);border-radius:20px;padding:1rem 1.1rem;
+  box-shadow:0 16px 38px rgba(0,0,0,.4)}
+.join-request-card h4{margin:0 0 .7rem;font-size:.78rem;font-weight:800;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ma-teal)}
+.join-request-row{display:flex;justify-content:space-between;align-items:center;gap:.8rem;
+  padding:.55rem 0;font-size:.88rem;color:#C9D2DE}
+.join-request-row+.join-request-row{border-top:1px solid rgba(255,255,255,.08)}
+.join-request-row strong{color:var(--ma-text)}
+.join-accept-btn{flex:0 0 auto;padding:.45rem 1.05rem;font-size:.8rem;font-weight:800;border-radius:999px;
+  border:none;color:#04211C;background:var(--ma-teal);cursor:pointer;transition:transform .2s,box-shadow .2s}
+.join-accept-btn:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(45,212,191,.35)}
+.messenger-footer{display:flex;align-items:center;gap:.6rem;padding:.85rem;
+  border-top:1px solid var(--ma-border);background:rgba(6,10,17,.6)}
+.messenger-input{flex:1;min-width:0;background:rgba(255,255,255,.06);border:1px solid var(--ma-border);
+  border-radius:999px;padding:.8rem 1.15rem;color:var(--ma-text);font:inherit;font-size:.94rem;outline:none;
+  transition:border-color .2s,box-shadow .2s}
+.messenger-input::placeholder{color:#6E7C8F}
+.messenger-input:focus{border-color:var(--ma-coral);box-shadow:0 0 0 3px rgba(255,122,89,.2)}
+.messenger-send{flex:0 0 auto;width:46px;height:46px;border:none;border-radius:50%;display:grid;place-items:center;
+  color:#1A0E08;background:linear-gradient(120deg,var(--ma-coral),var(--ma-amber));cursor:pointer;
+  box-shadow:0 12px 26px rgba(255,122,89,.4);transition:transform .2s}
+.messenger-send:hover{transform:translateY(-2px) scale(1.04)}
+.messenger-send:active{transform:scale(.95)}
+.messenger-panel button:focus-visible{outline:2px solid var(--ma-teal);outline-offset:2px}
+@keyframes ma-panel-in{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes ma-msg-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:640px){.messenger-body .message{max-width:88%}.messenger-panel{border-radius:20px}}
+@media(prefers-reduced-motion:reduce){.messenger-panel,.messenger-body .message{animation:none}
+  .messenger-close:hover,.messenger-send:hover{transform:none}}
+
+.messenger-body{min-height:0}

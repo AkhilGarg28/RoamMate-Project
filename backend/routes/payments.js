@@ -4,9 +4,15 @@ const authRouter = require('./auth');
 const verifyToken = authRouter.verifyToken;
 const User = require('../models/User');
 const Subscription = require('../models/Subscription');
+const { demoPaymentsEnabled, paymentsUnavailable } = require('../config/payments');
 
 // POST create checkout session
 router.post('/checkout-session', verifyToken, async (req, res) => {
+  // No payment provider is connected yet: refuse to grant Pro unless demo
+  // payments were explicitly enabled for non-production local development.
+  if (!demoPaymentsEnabled()) {
+    return paymentsUnavailable(res);
+  }
   try {
     const userId = req.user.id || req.user._id;
     const user = await User.findById(userId);

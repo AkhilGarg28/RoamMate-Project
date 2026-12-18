@@ -292,10 +292,10 @@ export default function Dashboard({ user, onLogout, initialTab = 'hosted' }) {
   };
 
   const stats = [
-    { label: 'Hosted Trips', value: data.hosted.length, icon: 'flight_takeoff', color: '#10B981' },
-    { label: 'Pending Requests Sent', value: data.pendingSent.length, icon: 'hourglass_empty', color: '#F59E0B' },
-    { label: 'Joined Active', value: data.joined.length, icon: 'groups', color: '#3B82F6' },
-    { label: 'Action Required', value: data.incomingRequests.length, icon: 'notifications_active', color: '#EF4444' }
+    { label: 'Hosted Trips', value: data.hosted.length, icon: 'flight_takeoff', color: '#2DD4BF' },
+    { label: 'Pending Requests Sent', value: data.pendingSent.length, icon: 'hourglass_empty', color: '#FFB25E' },
+    { label: 'Joined Active', value: data.joined.length, icon: 'groups', color: '#FF7A59' },
+    { label: 'Action Required', value: data.incomingRequests.length, icon: 'notifications_active', color: '#FF8A7A' }
   ];
 
   return (
@@ -309,7 +309,7 @@ export default function Dashboard({ user, onLogout, initialTab = 'hosted' }) {
 
         <section className="stats-grid">
           {stats.map(s => (
-            <div key={s.label} className="stat-card glass-panel" style={{ borderTop: `4px solid ${s.color}` }}>
+            <div key={s.label} className="stat-card glass-panel">
                <span className="material-symbols-outlined stat-icon" style={{ color: s.color }}>{s.icon}</span>
                <div className="stat-info">
                  <h3>{s.value}</h3>
@@ -375,7 +375,7 @@ export default function Dashboard({ user, onLogout, initialTab = 'hosted' }) {
                       <div key={idx} className="dash-req-card">
                         <img src={req.requester?.profilePhoto || `https://ui-avatars.com/api/?name=${req.requester?.username || 'U'}`} alt="avatar" />
                         <div className="req-body">
-                          <h4>{req.requester?.username || 'Unknown'} <span style={{fontWeight:'normal', color:'#94A3B8'}}>requested to join</span> {req.tripName}</h4>
+                          <h4>{req.requester?.username || 'Unknown'} <span style={{fontWeight:'normal', color:'#9AA7B8'}}>requested to join</span> {req.tripName}</h4>
                           <p className="req-msg">"{req.message}"</p>
                         </div>
                         <div className="req-btns">
@@ -698,15 +698,15 @@ export default function Dashboard({ user, onLogout, initialTab = 'hosted' }) {
                     </div>
                     <div className="dash-trip-card" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.4rem' }}>
                       <span style={{ color: 'var(--lp-text-secondary)', fontSize: '0.85rem' }}>Completed Journeys</span>
-                      <h3 style={{ margin: 0, fontSize: '1.75rem', color: '#10B981' }}>{completedCount}</h3>
+                      <h3 style={{ margin: 0, fontSize: '1.75rem', color: '#2DD4BF' }}>{completedCount}</h3>
                     </div>
                     <div className="dash-trip-card" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.4rem' }}>
                       <span style={{ color: 'var(--lp-text-secondary)', fontSize: '0.85rem' }}>Companion Connections</span>
-                      <h3 style={{ margin: 0, fontSize: '1.75rem', color: '#3B82F6' }}>{totalCompanions}</h3>
+                      <h3 style={{ margin: 0, fontSize: '1.75rem', color: '#FF7A59' }}>{totalCompanions}</h3>
                     </div>
                     <div className="dash-trip-card" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.4rem' }}>
                       <span style={{ color: 'var(--lp-text-secondary)', fontSize: '0.85rem' }}>Tracked Budgets</span>
-                      <h3 style={{ margin: 0, fontSize: '1.75rem', color: '#F59E0B' }}>₹{plannedBudgetTotal.toLocaleString('en-IN')}</h3>
+                      <h3 style={{ margin: 0, fontSize: '1.75rem', color: '#FFB25E' }}>₹{plannedBudgetTotal.toLocaleString('en-IN')}</h3>
                     </div>
                   </div>
 

@@ -1,5 +1,6 @@
 const Subscription = require('../models/Subscription');
 const User = require('../models/User');
+const { demoPaymentsEnabled, paymentsUnavailable } = require('../config/payments');
 
 // Get subscription plans
 exports.getPlans = async (req, res) => {
@@ -93,6 +94,12 @@ exports.getSubscription = async (req, res) => {
 
 // Subscribe to Pro
 exports.subscribe = async (req, res) => {
+  // No payment provider is connected yet: refuse to grant Pro (before any
+  // subscription or isPro change) unless demo payments were explicitly
+  // enabled for non-production local development.
+  if (!demoPaymentsEnabled()) {
+    return paymentsUnavailable(res);
+  }
   try {
     const { plan, paymentMethod, transactionId } = req.body;
     const userId = req.user.id || req.user._id;

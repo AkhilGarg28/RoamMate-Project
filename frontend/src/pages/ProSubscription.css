@@ -1,293 +1,57 @@
-.pro-subscription-page {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 3rem 2rem;
-}
-
-.pro-loading {
-  text-align: center;
-  padding: 3rem;
-  color: var(--text-secondary);
-}
-
-.pro-header {
-  text-align: center;
-  margin-bottom: 3rem;
-}
-
-.pro-header h1 {
-  margin: 0 0 0.5rem 0;
-  font-size: 2.5rem;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.pro-header p {
-  margin: 0;
-  font-size: 1.125rem;
-  color: var(--text-secondary);
-}
-
-.current-subscription {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  border-radius: 16px;
-  padding: 2rem;
-  margin-bottom: 3rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.subscription-badge {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.subscription-badge .material-symbols-outlined {
-  font-size: 48px;
-}
-
-.subscription-badge strong {
-  display: block;
-  font-size: 1.25rem;
-  margin-bottom: 0.25rem;
-}
-
-.subscription-badge p {
-  margin: 0;
-  opacity: 0.9;
-}
-
-.subscription-actions .btn-cancel-sub,
-.subscription-actions .btn-reactivate {
-  padding: 0.75rem 1.5rem;
-  border: 2px solid white;
-  background: transparent;
-  color: white;
-  border-radius: 8px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.subscription-actions .btn-cancel-sub:hover,
-.subscription-actions .btn-reactivate:hover {
-  background: white;
-  color: #667eea;
-}
-
-.plans-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 2rem;
-  margin-bottom: 3rem;
-}
-
-.plan-card {
-  position: relative;
-  background: var(--card-bg);
-  border: 2px solid var(--border-color);
-  border-radius: 16px;
-  padding: 2rem;
-  transition: all 0.3s ease;
-}
-
-.plan-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
-}
-
-.plan-card.featured {
-  border-color: #667eea;
-  box-shadow: 0 8px 24px rgba(102, 126, 234, 0.2);
-}
-
-.plan-card.current {
-  border-color: #10b981;
-}
-
-.best-value-badge,
-.current-plan-badge {
-  position: absolute;
-  top: -12px;
-  right: 20px;
-  padding: 0.375rem 0.875rem;
-  border-radius: 20px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-}
-
-.best-value-badge {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-}
-
-.current-plan-badge {
-  background: #10b981;
-  color: white;
-}
-
-.plan-card h3 {
-  margin: 0 0 1rem 0;
-  font-size: 1.5rem;
-  color: var(--text-primary);
-}
-
-.plan-price {
-  display: flex;
-  align-items: baseline;
-  margin-bottom: 1rem;
-}
-
-.plan-price .currency {
-  font-size: 1.5rem;
-  color: var(--text-secondary);
-}
-
-.plan-price .amount {
-  font-size: 3rem;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.plan-price .interval {
-  font-size: 1rem;
-  color: var(--text-secondary);
-  margin-left: 0.25rem;
-}
-
-.savings-badge {
-  display: inline-block;
-  padding: 0.375rem 0.875rem;
-  background: #dcfce7;
-  color: #166534;
-  border-radius: 20px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  margin-bottom: 1.5rem;
-}
-
-.features-list {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 2rem 0;
-}
-
-.features-list li {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.75rem 0;
-  color: var(--text-primary);
-}
-
-.features-list .material-symbols-outlined {
-  color: #10b981;
-  font-size: 20px;
-}
-
-.btn-plan {
-  width: 100%;
-  padding: 0.875rem;
-  border: none;
-  border-radius: 8px;
-  font-weight: 600;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.btn-plan:disabled {
-  background: var(--border-color);
-  color: var(--text-secondary);
-  cursor: not-allowed;
-}
-
-.btn-upgrade {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-}
-
-.btn-upgrade:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
-}
-
-.payment-modal {
-  background: white;
-  border-radius: 16px;
-  padding: 2rem;
-  max-width: 400px;
-  width: 90%;
-  text-align: center;
-}
-
-.payment-modal h2 {
-  margin: 0 0 1rem 0;
-  color: #111;
-}
-
-.payment-modal p {
-  margin: 0 0 1.5rem 0;
-  color: #666;
-}
-
-.payment-amount {
-  font-size: 3rem;
-  font-weight: 700;
-  color: #667eea;
-  margin-bottom: 1.5rem;
-}
-
-.payment-info {
-  padding: 1rem;
-  background: #f3f4f6;
-  border-radius: 8px;
-  margin-bottom: 1.5rem;
-}
-
-.payment-info p {
-  margin: 0;
-  font-size: 0.875rem;
-  color: #666;
-}
-
-.modal-actions {
-  display: flex;
-  gap: 1rem;
-}
-
-.btn-primary,
-.btn-secondary {
-  flex: 1;
-  padding: 0.75rem;
-  border-radius: 8px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.btn-primary {
-  background: #667eea;
-  color: white;
-  border: none;
-}
-
-.btn-primary:hover {
-  background: #5568d3;
-}
-
-.btn-secondary {
-  background: transparent;
-  color: #374151;
-  border: 1px solid #d1d5db;
-}
-
-.btn-secondary:hover {
-  background: #f3f4f6;
-}
+/* Midnight Atlas — Pro Subscription */
+.pro-subscription-page{min-height:100vh;color:var(--ma-text,#F4EFE6);font-family:var(--font-body,'Plus Jakarta Sans',sans-serif);padding:clamp(1.25rem,4vw,3.5rem) clamp(1rem,4vw,2.5rem) 5.5rem;
+ background:radial-gradient(1000px 560px at 50% -12%,rgba(255,122,89,.2),transparent 62%),radial-gradient(720px 460px at 92% 40%,rgba(45,212,191,.08),transparent 55%),linear-gradient(180deg,var(--ma-bg-2,#0A111C),var(--ma-bg,#060A11) 55%)}
+.pro-loading{padding:4rem;text-align:center;color:var(--ma-muted,#9AA7B8)}
+.pro-header{max-width:820px;margin:0 auto 2.6rem;text-align:center;animation:ma-rise .7s cubic-bezier(.22,1,.36,1) both}
+@keyframes ma-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.pro-header h1{font-family:var(--font-display,'Fraunces',serif);font-size:clamp(2.6rem,6.5vw,4.6rem);font-weight:560;line-height:1.02;color:var(--ma-text,#F4EFE6)}
+.pro-header p{margin-top:.9rem;color:var(--ma-muted,#9AA7B8);font-size:1.08rem}
+.current-subscription{max-width:760px;margin:0 auto 2.4rem;padding:1.5rem;border-radius:26px;background:rgba(45,212,191,.07);border:1px solid rgba(45,212,191,.3);backdrop-filter:blur(16px);box-shadow:0 26px 60px rgba(0,0,0,.45)}
+.subscription-badge{display:flex;gap:1rem;align-items:flex-start}
+.subscription-badge .material-symbols-outlined{font-size:2.2rem;color:var(--ma-teal,#2DD4BF)}
+.subscription-badge strong{font-family:var(--font-display,'Fraunces',serif);font-size:1.4rem;color:var(--ma-text,#F4EFE6)}
+.subscription-badge p{color:var(--ma-muted,#9AA7B8);margin-top:.25rem}
+.subscription-actions{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.2rem}
+.subscription-actions .btn-cancel-sub,.subscription-actions .btn-reactivate{padding:.7rem 1.45rem;border-radius:999px;font-weight:800;transition:all .22s}
+.btn-cancel-sub{background:rgba(255,255,255,.05);border:1px solid rgba(255,122,89,.45);color:#FFB49E}
+.btn-reactivate{background:linear-gradient(120deg,var(--ma-coral,#FF7A59),var(--ma-amber,#FFB25E));color:#1A0E08}
+.subscription-actions .btn-cancel-sub:hover,.subscription-actions .btn-reactivate:hover{transform:translateY(-2px)}
+.plans-grid{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:1.5rem;align-items:stretch;perspective:1200px}
+.plan-card{position:relative;display:flex;flex-direction:column;padding:2.1rem 1.8rem;border-radius:28px;background:var(--ma-glass,rgba(255,255,255,.045));border:1px solid var(--ma-border,rgba(255,255,255,.09));backdrop-filter:blur(18px);box-shadow:0 28px 64px rgba(0,0,0,.48);transition:transform .4s cubic-bezier(.22,1,.36,1),border-color .4s,box-shadow .4s;animation:ma-rise .65s both}
+.plan-card:hover{transform:translateY(-8px) rotateX(2deg);border-color:rgba(255,178,94,.4)}
+.plan-card.featured{background:linear-gradient(165deg,rgba(255,122,89,.16),rgba(255,255,255,.05) 45%,rgba(255,178,94,.08));border:1px solid rgba(255,178,94,.55);box-shadow:0 34px 90px rgba(255,122,89,.28),0 28px 64px rgba(0,0,0,.5)}
+.plan-card.featured:hover{transform:translateY(-12px) rotateX(3deg) rotateY(-2deg);box-shadow:0 44px 110px rgba(255,122,89,.38)}
+.plan-card.current{border-color:rgba(45,212,191,.55)}
+.best-value-badge,.current-plan-badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:.42rem 1.05rem;border-radius:999px;font-size:.72rem;font-weight:900;letter-spacing:.09em;text-transform:uppercase}
+.best-value-badge{background:linear-gradient(120deg,var(--ma-coral,#FF7A59),var(--ma-amber,#FFB25E));color:#1A0E08;box-shadow:0 12px 30px rgba(255,122,89,.45)}
+.current-plan-badge{background:var(--ma-teal,#2DD4BF);color:#04211C}
+.plan-card h3{font-family:var(--font-display,'Fraunces',serif);font-size:1.65rem;font-weight:560;color:var(--ma-text,#F4EFE6);text-align:center}
+.plan-price{text-align:center;margin:1.1rem 0 .4rem}
+.plan-price .currency{color:var(--ma-amber,#FFB25E);font-weight:800;font-size:1.2rem;vertical-align:top}
+.plan-price .amount{font-family:var(--font-display,'Fraunces',serif);font-size:3.4rem;line-height:1;color:var(--ma-text,#F4EFE6)}
+.plan-price .interval{color:var(--ma-muted,#9AA7B8);font-weight:600}
+.savings-badge{align-self:center;padding:.32rem .85rem;border-radius:999px;background:rgba(45,212,191,.13);color:var(--ma-teal,#2DD4BF);font-size:.78rem;font-weight:800;margin-bottom:.6rem}
+.features-list{list-style:none;margin:1.3rem 0 1.8rem;display:flex;flex-direction:column;gap:.8rem;flex:1}
+.features-list li{display:flex;gap:.65rem;align-items:flex-start;color:var(--ma-muted,#9AA7B8)}
+.features-list .material-symbols-outlined{color:var(--ma-amber,#FFB25E);font-size:1.2rem}
+.btn-plan{width:100%;padding:.95rem;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--ma-border,rgba(255,255,255,.14));color:var(--ma-text,#F4EFE6);font-weight:800;transition:all .22s}
+.btn-plan:hover:not(:disabled){border-color:rgba(255,178,94,.6);transform:translateY(-2px)}
+.btn-plan:disabled{opacity:.5;cursor:not-allowed}
+.btn-upgrade{background:linear-gradient(120deg,var(--ma-coral,#FF7A59),var(--ma-amber,#FFB25E));border-color:transparent;color:#1A0E08;box-shadow:0 16px 38px rgba(255,122,89,.38)}
+.btn-upgrade:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 22px 48px rgba(255,122,89,.48)}
+.modal-backdrop{position:fixed;inset:0;z-index:var(--z-modal,2000);background:rgba(3,6,10,.72);backdrop-filter:blur(10px);display:grid;place-items:center;padding:1rem}
+.payment-modal{width:min(480px,100%);padding:2.2rem;border-radius:28px;background:linear-gradient(180deg,#111D2D,#0A111C);border:1px solid rgba(255,178,94,.35);color:var(--ma-text,#F4EFE6);box-shadow:0 40px 100px rgba(0,0,0,.65);animation:ma-rise .45s both;text-align:center}
+.payment-modal h2{font-family:var(--font-display,'Fraunces',serif);font-size:1.9rem;font-weight:560}
+.payment-modal p{color:var(--ma-muted,#9AA7B8);margin-top:.6rem}
+.payment-amount{font-family:var(--font-display,'Fraunces',serif);font-size:2.8rem;color:var(--ma-amber,#FFB25E);margin:1.2rem 0}
+.payment-info{padding:1.1rem;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid var(--ma-border,rgba(255,255,255,.09));margin-bottom:1.4rem}
+.payment-info p{margin:0;font-size:.92rem}
+.modal-actions{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap}
+.btn-primary,.btn-secondary{display:inline-flex;align-items:center;gap:.5rem;padding:.8rem 1.6rem;border-radius:999px;font-weight:800;transition:all .22s}
+.btn-primary{background:linear-gradient(120deg,var(--ma-coral,#FF7A59),var(--ma-amber,#FFB25E));color:#1A0E08;box-shadow:0 14px 34px rgba(255,122,89,.35)}
+.btn-primary:hover:not(:disabled){transform:translateY(-2px)}
+.btn-secondary{background:rgba(255,255,255,.05);border:1px solid var(--ma-border,rgba(255,255,255,.12));color:var(--ma-text,#F4EFE6)}
+.btn-secondary:hover{border-color:rgba(255,178,94,.55)}
+.pro-subscription-page :focus-visible,.payment-modal :focus-visible{outline:2px solid var(--ma-amber,#FFB25E);outline-offset:3px}
+@media(max-width:560px){.plans-grid{grid-template-columns:1fr}.plan-card.featured{order:-1}}
+@media(prefers-reduced-motion:reduce){.pro-header,.plan-card,.payment-modal{animation:none}.plan-card:hover,.plan-card.featured:hover{transform:none}*{transition:none!important}}

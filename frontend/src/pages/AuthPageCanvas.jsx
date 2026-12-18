@@ -18,7 +18,7 @@ const latLongToVector3 = (lat, lon, radius) => {
 
 // Procedural World Map Drawer
 const drawWorldMap = (ctx, w, h) => {
-  ctx.fillStyle = '#05070f';
+  ctx.fillStyle = '#060A11';
   ctx.fillRect(0, 0, w, h);
 
   // Draw cyber grid
@@ -79,8 +79,8 @@ const drawWorldMap = (ctx, w, h) => {
   ];
 
   // Draw fill
-  ctx.fillStyle = '#0a1020';
-  ctx.strokeStyle = '#1d4ed8';
+  ctx.fillStyle = '#0A111C';
+  ctx.strokeStyle = '#C4502F';
   ctx.lineWidth = 3;
 
   continents.forEach(poly => {
@@ -98,8 +98,8 @@ const drawWorldMap = (ctx, w, h) => {
 
   // Add neon lights on borders
   ctx.shadowBlur = 10;
-  ctx.shadowColor = '#00f0ff';
-  ctx.strokeStyle = '#3b82f6';
+  ctx.shadowColor = '#FFB25E';
+  ctx.strokeStyle = '#2DD4BF';
   ctx.lineWidth = 1.5;
   continents.forEach(poly => {
     ctx.beginPath();
@@ -192,7 +192,7 @@ function Earth({ radius = 2.5 }) {
       {/* Glow Backing */}
       <mesh>
         <sphereGeometry args={[radius * 0.99, 32, 32]} />
-        <meshBasicMaterial color="#02040a" />
+        <meshBasicMaterial color="#060A11" />
       </mesh>
       
       {/* Textured Continents Earth */}
@@ -210,7 +210,7 @@ function Earth({ radius = 2.5 }) {
       <mesh>
         <sphereGeometry args={[radius + 0.02, 32, 32]} />
         <meshBasicMaterial 
-          color="#38bdf8" 
+          color="#FF7A59" 
           wireframe 
           transparent 
           opacity={0.07} 
@@ -221,7 +221,7 @@ function Earth({ radius = 2.5 }) {
       <mesh>
         <sphereGeometry args={[radius + 0.15, 32, 32]} />
         <meshBasicMaterial 
-          color="#60a5fa" 
+          color="#FFB25E" 
           transparent 
           opacity={0.05} 
           side={THREE.BackSide} 
@@ -264,7 +264,7 @@ function FlightArc({ startLat, startLon, endLat, endLon, radius }) {
       {/* Arc Line */}
       <Line
         points={points}
-        color="#38bdf8"
+        color="#FF7A59"
         lineWidth={1.2}
         transparent
         opacity={0.4}
@@ -272,7 +272,7 @@ function FlightArc({ startLat, startLon, endLat, endLon, radius }) {
       {/* Neon glowing dash */}
       <mesh ref={pointRef}>
         <sphereGeometry args={[0.04, 8, 8]} />
-        <meshBasicMaterial color="#00ffff" toneMapped={false} />
+        <meshBasicMaterial color="#2DD4BF" toneMapped={false} />
       </mesh>
     </group>
   );
@@ -310,10 +310,10 @@ function TravelerAvatar({ sceneState, focusField, mousePos }) {
 
   // Handle visor color state
   const visorColor = useMemo(() => {
-    if (sceneState === 4) return new THREE.Color('#fbbf24'); // Gold success
-    if (focusField === 'email') return new THREE.Color('#10b981'); // Emerald focus
-    if (focusField === 'password') return new THREE.Color('#d946ef'); // Purple password
-    return new THREE.Color('#00ffff'); // Cyan default
+    if (sceneState === 4) return new THREE.Color('#FFB25E'); // Gold success
+    if (focusField === 'email') return new THREE.Color('#2DD4BF'); // Emerald focus
+    if (focusField === 'password') return new THREE.Color('#FF7A59'); // Purple password
+    return new THREE.Color('#2DD4BF'); // Cyan default
   }, [sceneState, focusField]);
 
   // Handle scene-based entry and landing animations
@@ -438,22 +438,22 @@ function TravelerAvatar({ sceneState, focusField, mousePos }) {
         {/* Outer Ring */}
         <mesh ref={platformRef1} rotation={[Math.PI / 2, 0, 0]}>
           <ringGeometry args={[0.7, 0.8, 32]} />
-          <meshBasicMaterial color="#38bdf8" side={THREE.DoubleSide} transparent opacity={0.4} wireframe />
+          <meshBasicMaterial color="#FF7A59" side={THREE.DoubleSide} transparent opacity={0.4} wireframe />
         </mesh>
         {/* Inner Ring */}
         <mesh ref={platformRef2} rotation={[Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
           <ringGeometry args={[0.5, 0.55, 32]} />
-          <meshBasicMaterial color="#00ffff" side={THREE.DoubleSide} transparent opacity={0.6} />
+          <meshBasicMaterial color="#2DD4BF" side={THREE.DoubleSide} transparent opacity={0.6} />
         </mesh>
         {/* Center glowing platform core */}
         <mesh position={[0, -0.05, 0]}>
           <cylinderGeometry args={[0.48, 0.48, 0.1, 32]} />
-          <meshStandardMaterial color="#0c1122" roughness={0.5} metalness={0.8} />
+          <meshStandardMaterial color="#0A111C" roughness={0.5} metalness={0.8} />
         </mesh>
         {/* Neon Core Border */}
         <mesh position={[0, 0.01, 0]}>
           <ringGeometry args={[0.45, 0.48, 32]} />
-          <meshBasicMaterial color="#60a5fa" side={THREE.DoubleSide} transparent opacity={0.8} />
+          <meshBasicMaterial color="#FFB25E" side={THREE.DoubleSide} transparent opacity={0.8} />
         </mesh>
       </group>
 
@@ -461,7 +461,7 @@ function TravelerAvatar({ sceneState, focusField, mousePos }) {
       <mesh position={[0, 0, 0]}>
         <boxGeometry args={[0.45, 0.6, 0.28]} />
         <meshPhysicalMaterial 
-          color="#0f172a" 
+          color="#0A111C" 
           roughness={0.1} 
           metalness={0.8} 
           transmission={0.4} 
@@ -480,7 +480,7 @@ function TravelerAvatar({ sceneState, focusField, mousePos }) {
         <mesh ref={headRef}>
           <sphereGeometry args={[0.18, 16, 16]} />
           <meshPhysicalMaterial 
-            color="#1e293b" 
+            color="#16202F" 
             roughness={0.2} 
             metalness={0.9} 
           />
@@ -488,8 +488,8 @@ function TravelerAvatar({ sceneState, focusField, mousePos }) {
           <mesh ref={visorRef} position={[0, 0.05, 0.12]}>
             <boxGeometry args={[0.24, 0.06, 0.08]} />
             <meshStandardMaterial 
-              color="#00ffff" 
-              emissive="#00ffff" 
+              color="#2DD4BF" 
+              emissive="#2DD4BF" 
               emissiveIntensity={1.8} 
               roughness={0.1}
             />
@@ -507,12 +507,12 @@ function TravelerAvatar({ sceneState, focusField, mousePos }) {
         {/* Arm Segment */}
         <mesh position={[0, -0.22, 0]}>
           <cylinderGeometry args={[0.045, 0.04, 0.38, 8]} />
-          <meshStandardMaterial color="#1e293b" roughness={0.5} metalness={0.8} />
+          <meshStandardMaterial color="#16202F" roughness={0.5} metalness={0.8} />
         </mesh>
         {/* Glove hand */}
         <mesh position={[0, -0.42, 0]}>
           <sphereGeometry args={[0.05, 8, 8]} />
-          <meshBasicMaterial color="#38bdf8" />
+          <meshBasicMaterial color="#FF7A59" />
         </mesh>
       </group>
 
@@ -526,12 +526,12 @@ function TravelerAvatar({ sceneState, focusField, mousePos }) {
         {/* Arm Segment */}
         <mesh position={[0, -0.18, 0.05]} rotation={[0.4, 0, 0]}>
           <cylinderGeometry args={[0.045, 0.04, 0.38, 8]} />
-          <meshStandardMaterial color="#1e293b" />
+          <meshStandardMaterial color="#16202F" />
         </mesh>
         {/* Hand */}
         <mesh position={[0, -0.32, 0.12]}>
           <sphereGeometry args={[0.05, 8, 8]} />
-          <meshBasicMaterial color="#38bdf8" />
+          <meshBasicMaterial color="#FF7A59" />
         </mesh>
 
         {/* Holographic Projection Map */}
@@ -539,18 +539,18 @@ function TravelerAvatar({ sceneState, focusField, mousePos }) {
           {/* Projection Cone */}
           <mesh position={[0, -0.15, -0.15]} rotation={[Math.PI / 6, 0, 0]}>
             <coneGeometry args={[0.25, 0.35, 16, 1, true]} />
-            <meshBasicMaterial color="#38bdf8" side={THREE.DoubleSide} transparent opacity={0.15} wireframe />
+            <meshBasicMaterial color="#FF7A59" side={THREE.DoubleSide} transparent opacity={0.15} wireframe />
           </mesh>
           {/* Hologram Floating Interface */}
           <Float speed={2} rotationIntensity={0.2} floatIntensity={0.5}>
             <mesh rotation={[Math.PI / 2, 0, 0]}>
               <ringGeometry args={[0.15, 0.35, 32]} />
-              <meshBasicMaterial color="#00f0ff" side={THREE.DoubleSide} transparent opacity={0.65} wireframe />
+              <meshBasicMaterial color="#FFB25E" side={THREE.DoubleSide} transparent opacity={0.65} wireframe />
             </mesh>
             {/* Center glowing compass grid */}
             <mesh position={[0, 0.01, 0]} rotation={[Math.PI / 2, 0, 0]}>
               <circleGeometry args={[0.15, 16]} />
-              <meshBasicMaterial color="#00ffff" transparent opacity={0.3} />
+              <meshBasicMaterial color="#2DD4BF" transparent opacity={0.3} />
             </mesh>
           </Float>
         </group>
@@ -560,21 +560,21 @@ function TravelerAvatar({ sceneState, focusField, mousePos }) {
       <group position={[-0.14, -0.35, 0]}>
         <mesh>
           <cylinderGeometry args={[0.06, 0.055, 0.5, 8]} />
-          <meshStandardMaterial color="#1e293b" />
+          <meshStandardMaterial color="#16202F" />
         </mesh>
         <mesh position={[0, -0.28, 0.05]}>
           <boxGeometry args={[0.1, 0.08, 0.16]} />
-          <meshStandardMaterial color="#0f172a" />
+          <meshStandardMaterial color="#0A111C" />
         </mesh>
       </group>
       <group position={[0.14, -0.35, 0]}>
         <mesh>
           <cylinderGeometry args={[0.06, 0.055, 0.5, 8]} />
-          <meshStandardMaterial color="#1e293b" />
+          <meshStandardMaterial color="#16202F" />
         </mesh>
         <mesh position={[0, -0.28, 0.05]}>
           <boxGeometry args={[0.1, 0.08, 0.16]} />
-          <meshStandardMaterial color="#0f172a" />
+          <meshStandardMaterial color="#0A111C" />
         </mesh>
       </group>
     </group>
@@ -611,13 +611,13 @@ function Portal({ sceneState }) {
       {/* Outer portal ring */}
       <mesh>
         <torusGeometry args={[0.8, 0.08, 16, 64]} />
-        <meshStandardMaterial color="#38bdf8" emissive="#00ffff" emissiveIntensity={2.5} />
+        <meshStandardMaterial color="#FF7A59" emissive="#2DD4BF" emissiveIntensity={2.5} />
       </mesh>
       {/* Swirling energy disk */}
       <mesh position={[0, 0, -0.05]}>
         <circleGeometry args={[0.78, 32]} />
         <meshBasicMaterial 
-          color="#1d4ed8" 
+          color="#C4502F" 
           transparent 
           opacity={0.4} 
           wireframe 
@@ -627,7 +627,7 @@ function Portal({ sceneState }) {
       <mesh position={[0, 0, -0.1]}>
         <circleGeometry args={[1.2, 32]} />
         <meshBasicMaterial 
-          color="#38bdf8" 
+          color="#FF7A59" 
           transparent 
           opacity={0.12} 
         />
@@ -699,14 +699,14 @@ export default function AuthPageCanvas({ sceneState, focusField, mousePos }) {
         gl={{ antialias: true, alpha: false }}
         camera={{ position: [0, 0.5, 6.5], fov: 60 }}
       >
-        <color attach="background" args={['#02040a']} />
+        <color attach="background" args={['#060A11']} />
         
         {/* Cinematic Lights */}
         <ambientLight intensity={0.4} />
-        <directionalLight position={[5, 3, 5]} intensity={1.5} color="#60a5fa" />
-        <directionalLight position={[-5, 2, -2]} intensity={0.6} color="#3b82f6" />
-        <pointLight position={[0, -1, 3]} intensity={1.2} color="#00ffff" />
-        <pointLight position={[-0.8, -0.6, 1.2]} intensity={1.8} color="#38bdf8" />
+        <directionalLight position={[5, 3, 5]} intensity={1.5} color="#FFB25E" />
+        <directionalLight position={[-5, 2, -2]} intensity={0.6} color="#2DD4BF" />
+        <pointLight position={[0, -1, 3]} intensity={1.2} color="#2DD4BF" />
+        <pointLight position={[-0.8, -0.6, 1.2]} intensity={1.8} color="#FF7A59" />
 
         {/* Space Starfield */}
         <Stars radius={100} depth={40} count={2000} factor={4} saturation={0.5} fade speed={1.2} />

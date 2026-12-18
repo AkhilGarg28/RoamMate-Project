@@ -257,31 +257,26 @@ export default function Messenger() {
     <div className="messenger-layout">
       <div className="messenger-container max-w-7xl mx-auto animate-fade-in">
         <aside className="messenger-sidebar glass-panel">
-          <div className="messenger-tabs" style={{padding: '1.25rem 1.5rem', borderBottom: '1px solid var(--lp-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
-            <h3 style={{color: 'var(--lp-text)', margin: 0, fontFamily: 'var(--font-headline)', fontWeight: '800'}}>Chats</h3>
-            <span style={{fontSize: '0.75rem', color: '#10b981', fontWeight: 700}}>
+          <div className="messenger-tabs">
+            <h3 className="messenger-title">Chats</h3>
+            <span className="online-count">
               {onlineUsers.length} online
             </span>
           </div>
 
-          <div className="messenger-search-wrapper" style={{ padding: '0.75rem 1rem' }}>
+          <div className="messenger-search-wrapper">
             <input 
               type="text" 
               placeholder="Search chat groups..." 
               value={chatSearchQuery}
               onChange={e => setChatSearchQuery(e.target.value)}
               className="chat-search-input"
-              style={{
-                width: '100%', padding: '0.65rem 1rem', borderRadius: '10px', 
-                border: '1px solid var(--lp-border)', background: 'rgba(255,255,255,0.02)',
-                color: 'var(--lp-text)', outline: 'none', fontSize: '0.9rem', fontWeight: '600'
-              }}
             />
           </div>
 
           <div className="msg-chat-list no-scrollbar">
               {loadingConvos ? (
-                <p style={{padding: '1rem', color: 'var(--lp-text-secondary)', fontSize: '0.9rem', textAlign: 'center'}}>Loading conversations...</p>
+                <p className="chat-list-note">Loading conversations...</p>
               ) : filteredConversations.length > 0 ? filteredConversations.map(c => (
                 <div key={c.conversationId} className={`chat-list-item ${c.conversationId === activeConvoId ? 'active' : ''}`} onClick={() => loadChat(c)}>
                    <div className="chat-avatar-wrapper">
@@ -294,19 +289,19 @@ export default function Messenger() {
                          <h4>{c.name}</h4>
                          <span className="chat-time">{c.timestamp ? new Date(c.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}</span>
                       </div>
-                      {c.isGroup && <p className="chat-members-count" style={{fontSize: '0.75rem', color: 'var(--lp-primary)', marginTop: '-4px', marginBottom: '4px'}}>{c.membersCount} members active</p>}
+                      {c.isGroup && <p className="chat-members-count">{c.membersCount} members active</p>}
                        <p className={`chat-preview ${unreadMap[c.conversationId] > 0 ? 'unread' : ''}`}>
                          {typingData[c.conversationId] ? (
-                           <span style={{fontStyle: 'italic', color: 'var(--lp-primary)'}}>{typingData[c.conversationId]} is typing...</span>
+                           <span className="typing-note">{typingData[c.conversationId]} is typing...</span>
                          ) : (
                            c.lastMessage
                          )}
                        </p>
                     </div>
-                    {unreadMap[c.conversationId] > 0 && <span className="chat-unread-count" style={{marginLeft: 'auto'}}>{unreadMap[c.conversationId]}</span>}
+                    {unreadMap[c.conversationId] > 0 && <span className="chat-unread-count">{unreadMap[c.conversationId]}</span>}
                  </div>
               )) : (
-                <p style={{padding: '1rem', color: 'var(--lp-text-secondary)', fontSize: '0.9rem', textAlign: 'center'}}>No matching chats.</p>
+                <p className="chat-list-note">No matching chats.</p>
               )}
           </div>
         </aside>
@@ -314,19 +309,19 @@ export default function Messenger() {
         <section className="messenger-main glass-panel">
           {activeConvoId ? (
             <>
-              <header className="active-chat-header" style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem 1.5rem', borderBottom: '1px solid var(--lp-border)'}}>
-                 <div className="chat-header-info" onClick={() => setIsGroupInfoOpen(true)} style={{cursor: 'pointer', display: 'flex', alignItems: 'center'}}>
-                    <img src={activeConvo?.photoUrl || "https://ui-avatars.com/api/?name=" + activeConvo?.name} alt="Group" style={{width: 42, height: 42, borderRadius: '50%', marginRight: '12px', objectFit: 'cover'}} />
+              <header className="active-chat-header">
+                 <div className="chat-header-info" onClick={() => setIsGroupInfoOpen(true)} role="button" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter') setIsGroupInfoOpen(true); }}>
+                    <img src={activeConvo?.photoUrl || "https://ui-avatars.com/api/?name=" + activeConvo?.name} alt="Group" className="chat-header-avatar" />
                     <div>
-                      <h3 style={{margin:0, color: 'var(--lp-text)', fontFamily: 'var(--font-headline)', fontWeight: '800'}}>{activeConvo?.name}</h3>
-                      {activeConvo?.isGroup && <p style={{fontSize: '0.8rem', color: 'var(--lp-text-secondary)', marginTop: 0}}>Tap here for group info</p>}
+                      <h3 className="chat-header-name">{activeConvo?.name}</h3>
+                      {activeConvo?.isGroup && <p className="chat-header-sub">Tap here for group info</p>}
                     </div>
                  </div>
                  
                  {activeConvo?.isGroup && activeConvo?.status !== 'completed' && (
                     <button 
                       onClick={handleToggleLocation}
-                      style={{background: isSharingLocation ? 'rgba(239, 68, 68, 0.15)' : 'var(--lp-primary-dim)', border: 'none', padding: '0.6rem', borderRadius: '50%', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: isSharingLocation ? '#ef4444' : 'var(--lp-primary)'}}
+                      className={`location-btn ${isSharingLocation ? 'sharing' : ''}`}
                       title={isSharingLocation ? "Stop Sharing Location" : "Share Live Location"}
                     >
                       <span className="material-symbols-outlined">{isSharingLocation ? "location_off" : "my_location"}</span>
@@ -335,7 +330,7 @@ export default function Messenger() {
               </header>
 
               {Object.keys(sharedLocations).length > 0 && (
-                 <div style={{width: '100%', height: '140px', background: 'var(--surface-container-high)', overflow: 'hidden', borderBottom: '1px solid var(--lp-border)'}}>
+                 <div className="shared-map-wrap">
                    <MapContainer center={[Object.values(sharedLocations)[0].lat, Object.values(sharedLocations)[0].lng]} zoom={13} style={{height: '100%', width: '100%'}} zoomControl={false} className={resolvedTheme === 'dark' ? 'osm-dark-map' : ''}>
                       <TileLayer url={tileUrl} />
                       {Object.values(sharedLocations).map((loc, i) => (
@@ -358,7 +353,7 @@ export default function Messenger() {
                           {!isMine && <img src={senderObj?.profilePhoto || `https://ui-avatars.com/api/?name=${encodeURIComponent(senderName)}`} alt="U" className="msg-avatar" />}
                           <div className="msg-content-wrapper">
                              <div className={`msg-bubble ${isMine ? 'sent' : 'received'}`} style={{padding: m.mediaUrl ? '0.5rem' : '0.8rem 1rem'}}>
-                               {m.mediaUrl && <img src={m.mediaUrl} alt="attachment" style={{maxWidth: '100%', borderRadius: '8px', marginBottom: m.content ? '8px' : '0'}} />}
+                               {m.mediaUrl && <img src={m.mediaUrl} alt="attachment" className="msg-media-img" />}
                                {m.content && <span>{m.content}</span>}
                              </div>
                              {isMine ? (
@@ -378,20 +373,20 @@ export default function Messenger() {
 
               <footer className="chat-footer">
                 {activeConvo?.status === 'completed' ? (
-                  <div style={{width: '100%', textAlign: 'center', padding: '1rem', background: 'rgba(0, 0, 0, 0.05)', color: 'var(--lp-text-secondary)', borderRadius: '8px'}}>
-                    <span className="material-symbols-outlined" style={{verticalAlign: 'middle', marginRight: '8px'}}>auto_awesome</span>
+                  <div className="chat-locked-note">
+                    <span className="material-symbols-outlined">auto_awesome</span>
                     This trip has been completed. The chat is now locked and archived.
                   </div>
                 ) : (
                   <>
                     {typingData[activeConvoId] && (
-                      <p style={{fontSize: '0.75rem', color: 'var(--lp-text-secondary)', padding: '0 1rem', margin: '0 0 0.5rem 0', fontStyle: 'italic'}}>{typingData[activeConvoId]} is typing...</p>
+                      <p className="typing-line">{typingData[activeConvoId]} is typing...</p>
                     )}
-                    <form className="chat-input-wrapper" onSubmit={sendMessage} style={{display: 'flex', alignItems: 'center'}}>
+                    <form className="chat-input-wrapper" onSubmit={sendMessage}>
                       <button 
                         type="button" 
                         className="icon-btn" 
-                        style={{color: 'var(--lp-text-secondary)', marginRight: '8px', cursor: 'pointer', background: 'transparent', border: 'none'}}
+                        
                         onClick={() => fileInputRef.current?.click()}
                         disabled={isUploading}
                       >
@@ -404,7 +399,7 @@ export default function Messenger() {
                         accept="image/*" 
                         onChange={handleFileUpload} 
                       />
-                      <input className="chat-textarea no-scrollbar" style={{outline: 'none', background: 'transparent', flex: 1}} value={inputText} onChange={handleTyping} placeholder="Type a message..." />
+                      <input className="chat-textarea no-scrollbar" value={inputText} onChange={handleTyping} placeholder="Type a message..." />
                       <button type="submit" className="chat-send-btn primary-gradient"><span className="material-symbols-outlined">send</span></button>
                     </form>
                   </>
@@ -412,7 +407,7 @@ export default function Messenger() {
               </footer>
             </>
           ) : (
-            <div style={{display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center', color: 'var(--lp-text-secondary)'}}>
+            <div className="chat-empty-state">
                <h3>Select a conversation to start chatting.</h3>
             </div>
           )}

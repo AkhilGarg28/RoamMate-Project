@@ -4,6 +4,7 @@ import axios from 'axios';
 import { io } from 'socket.io-client';
 import { toast } from 'react-hot-toast';
 import { API_BASE_URL, getServerBaseUrl } from '../services/apiBase';
+import './ChatMessenger.css';
 
 const API_URL = `${API_BASE_URL}/trips`;
 const SOCKET_URL = getServerBaseUrl();
@@ -83,31 +84,31 @@ function ChatMessenger({ trip, user, onClose }) {
   };
 
   return (
-    <div className="messenger-panel glass-panel" style={{ padding: 0, overflow: 'hidden' }}>
-      <div className="messenger-header" style={{ background: 'rgba(0,0,0,0.2)' }}>
+    <div className="messenger-panel glass-panel">
+      <div className="messenger-header">
         <div>
-          <h3 style={{ fontSize: '1rem', color: 'var(--secondary)' }}>{trip.locationName} Chat</h3>
+          <h3>{trip.locationName} Chat</h3>
         </div>
-        <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'white', cursor: 'pointer' }}>
+        <button onClick={onClose} className="messenger-close" aria-label="Close chat">
           <X size={20} />
         </button>
       </div>
       
       <div className="messenger-body">
         {accessDenied ? (
-           <div style={{ textAlign: 'center', marginTop: '2rem', color: 'var(--text-main)' }}>
+           <div className="messenger-denied">
              <p>{errorMessage}</p>
-             <p style={{ fontSize: '0.8rem', marginTop: '1rem' }}>You can only access this chat once your join request is accepted.</p>
+             <p className="messenger-denied-note">You can only access this chat once your join request is accepted.</p>
            </div>
         ) : (
           <>
              {isHost && trip.pendingRequests && trip.pendingRequests.length > 0 && (
-                <div style={{ background: 'rgba(102, 252, 241, 0.1)', padding: '1rem', borderRadius: '8px', border: '1px solid var(--secondary)' }}>
-                  <h4 style={{ fontSize: '0.9rem', marginBottom: '0.5rem', color: 'var(--secondary)' }}>Pending Requests</h4>
+                <div className="join-request-card">
+                  <h4>Pending Requests</h4>
                   {trip.pendingRequests.map(req => (
-                     <div key={req._id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem', fontSize: '0.8rem' }}>
+                     <div key={req._id} className="join-request-row">
                         <span><strong>{req.userId?.username || 'Unknown User'}</strong>: "{req.message}"</span>
-                        <button className="btn btn-outline" style={{ padding: '0.2rem 0.5rem', fontSize: '0.7rem' }} onClick={() => handleAcceptRequest(req.userId?._id)}>Accept</button>
+                        <button className="btn btn-outline join-accept-btn" onClick={() => handleAcceptRequest(req.userId?._id)}>Accept</button>
                      </div>
                   ))}
                 </div>
@@ -115,7 +116,7 @@ function ChatMessenger({ trip, user, onClose }) {
              
              {messages.map((msg, i) => (
                <div key={i} className={`message ${(msg.senderId?._id || msg.senderId) === currentUserId ? 'message-out' : 'message-in'}`}>
-                 <div style={{ fontSize: '0.7rem', opacity: 0.7, marginBottom: '2px' }}>
+                 <div className="message-sender">
                    {msg.senderId?.username || 'Traveler'}
                  </div>
                  {msg.content}
@@ -135,7 +136,7 @@ function ChatMessenger({ trip, user, onClose }) {
             value={inputVal}
             onChange={e => setInputVal(e.target.value)}
           />
-          <button type="submit" className="btn btn-primary" style={{ padding: '0.5rem', borderRadius: '50%' }}>
+          <button type="submit" className="btn btn-primary messenger-send" aria-label="Send message">
             <Send size={18} />
           </button>
         </form>

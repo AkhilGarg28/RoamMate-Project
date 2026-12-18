@@ -117,10 +117,10 @@ export default function AuthPage({ onLogin }) {
 
   const getStrengthLabel = (score) => {
     switch (score) {
-      case 1: return { text: 'Weak', color: '#f43f5e' };
-      case 2: return { text: 'Medium', color: '#fbbf24' };
-      case 3: return { text: 'Strong', color: '#10b981' };
-      case 4: return { text: 'Very Strong', color: '#00f0ff' };
+      case 1: return { text: 'Weak', color: '#FF7A59' };
+      case 2: return { text: 'Medium', color: '#FFB25E' };
+      case 3: return { text: 'Strong', color: '#2DD4BF' };
+      case 4: return { text: 'Very Strong', color: '#7CF2DC' };
       default: return { text: '', color: 'transparent' };
     }
   };
@@ -328,6 +328,20 @@ export default function AuthPage({ onLogin }) {
 
       {/* 3D Glassmorphic Form Card Wrapper */}
       <div className="auth-3d-wrapper">
+        {/* Cinematic split panel (decorative; form logic unchanged) */}
+        <aside className={`auth-cinematic-panel ${cardVisible ? 'visible' : ''}`} aria-hidden="true">
+          <img src="/images/auth-bg.jpg" alt="" />
+          <div className="auth-cinematic-copy">
+            <span className="auth-eyebrow">Midnight Atlas</span>
+            <h2>Every journey begins with <em>one connection.</em></h2>
+            <p>Verified companions, one shared itinerary, and a horizon worth chasing — matched to your Travel DNA.</p>
+            <div className="auth-cinematic-chips">
+              <span>94% avg. DNA match</span>
+              <span>48+ countries</span>
+              <span>24/7 SOS shield</span>
+            </div>
+          </div>
+        </aside>
         <div className={`auth-glass-card ${cardVisible ? 'visible' : ''} ${!isLogin ? 'signup-mode' : ''}`}>
           
           <div className="auth-form-header">

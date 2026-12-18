@@ -6,6 +6,7 @@ import { toast } from 'react-hot-toast';
 import { LazyLoadImage } from 'react-lazy-load-image-component';
 import { API_BASE_URL } from '../services/apiBase';
 import 'react-lazy-load-image-component/src/effects/blur.css';
+import TiltCard from './TiltCard';
 import './TripListCard.css';
 
 export default function TripListCard({ trip, onSelectTrip }) {
@@ -52,9 +53,10 @@ export default function TripListCard({ trip, onSelectTrip }) {
   const travelStyleTag = trip.tags?.[0] || (trip.tripType === 'Group' ? '🎒 Backpacking' : '🧭 Adventure');
 
   return (
-    <Motion.div 
+    <TiltCard maxTilt={6} lift={5} style={{ height: '100%' }}>
+    <Motion.div
       className="trip-card glass-panel"
-      whileHover={{ y: -6, scale: 1.015 }}
+      whileHover={{ y: -3, scale: 1.008 }}
       transition={{ type: "spring", stiffness: 260, damping: 20 }}
     >
       {/* Top Image Section */}
@@ -148,5 +150,6 @@ export default function TripListCard({ trip, onSelectTrip }) {
         </div>
       </div>
     </Motion.div>
+    </TiltCard>
   );
 }

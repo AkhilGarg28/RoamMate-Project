@@ -27,9 +27,9 @@ const createPremiumPin = () => {
 const createMatePin = () => {
   return new L.DivIcon({
     className: 'custom-leaflet-marker',
-    html: `<div class="marker-pin-premium" style="background: linear-gradient(135deg, #ec4899 0%, #f43f5e 100%); border-color: #ec4899;">
+    html: `<div class="marker-pin-premium" style="background: linear-gradient(135deg, #FF7A59 0%, #FFB25E 100%); border-color: #FF7A59;">
              <span class="material-symbols-outlined">groups</span>
-             <div class="pin-pulse" style="border-color: #ec4899;"></div>
+             <div class="pin-pulse" style="border-color: #FF7A59;"></div>
            </div>`,
     iconSize: [32, 32],
     iconAnchor: [16, 32]
@@ -557,6 +557,7 @@ export default function CreateTrip({ user }) {
 
       {/* Cinematic Hero Landing */}
       <section className="trip-hero-section">
+        <img className="trip-hero-imagery" src="/images/trek-1.jpg" alt="" aria-hidden="true" />
         <div className="hero-globe-canvas">
           <Canvas 
             camera={{ position: [0, 0, 5], fov: 45 }}
@@ -642,6 +643,10 @@ export default function CreateTrip({ user }) {
               <div className="step-indicator-bubble">4</div>
               <span className="step-indicator-label">Publish</span>
             </div>
+          </div>
+
+          <div className="ma-step-progress" aria-hidden="true">
+            <div className="ma-step-progress-fill" style={{ width: `${completionProgress}%` }} />
           </div>
 
           <form onSubmit={handleSubmit}>
@@ -1209,7 +1214,7 @@ export default function CreateTrip({ user }) {
                 <div className="preview-hero-dark-overlay"></div>
                 
                 <div className="preview-meter-overlay">
-                  <span className="material-symbols-outlined" style={{ fontSize: '1rem', color: '#22c55e' }}>donut_large</span>
+                  <span className="material-symbols-outlined" style={{ fontSize: '1rem', color: '#2DD4BF' }}>donut_large</span>
                   <span className="meter-pct">{completionProgress}% Ready</span>
                 </div>
 

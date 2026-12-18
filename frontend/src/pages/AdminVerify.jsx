@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { toast } from 'react-hot-toast';
 import { API_BASE_URL, getServerBaseUrl } from '../services/apiBase';
+import './AdminVerify.css';
 
 export default function AdminVerify() {
   const [verifications, setVerifications] = useState([]);
@@ -63,47 +64,48 @@ export default function AdminVerify() {
   const serverBase = getServerBaseUrl();
 
   return (
-    <div style={{ padding: '2rem', maxWidth: '1000px', margin: '0 auto', color: 'var(--lp-text)' }}>
-      <h1 style={{ marginBottom: '0.5rem' }}>Admin Verification Queue</h1>
-      <p style={{ color: 'var(--lp-text-secondary)', marginBottom: '1.5rem' }}>
+    <div className="admin-verify-page">
+     <div className="admin-verify-inner">
+      <h1>Admin Verification Queue</h1>
+      <p className="admin-verify-sub">
         Review pending traveler identity submissions.
       </p>
 
       {loading ? (
-        <p>Loading pending submissions...</p>
+        <p className="admin-verify-state">Loading pending submissions...</p>
       ) : error ? (
-        <div style={{ padding: '1.25rem', borderRadius: '12px', background: 'rgba(239, 68, 68, 0.12)', border: '1px solid rgba(239, 68, 68, 0.35)' }}>
+        <div className="admin-verify-error">
           <strong>Access restricted:</strong> {error}
         </div>
       ) : verifications.length === 0 ? (
-        <div style={{ padding: '2rem', borderRadius: '12px', background: 'var(--lp-card)', border: '1px solid var(--lp-border)' }}>
+        <div className="admin-verify-state">
           All pending verifications have been reviewed.
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+        <div className="admin-verify-list">
           {verifications.map(v => (
-            <div key={v._id} style={{ padding: '1.25rem', borderRadius: '12px', background: 'var(--lp-card)', border: '1px solid var(--lp-border)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
+            <div key={v._id} className="admin-verify-card">
+              <div className="admin-verify-card-head">
                 <div>
-                  <h3 style={{ margin: 0 }}>{v.userId?.name || v.userId?.username || 'Traveler'}</h3>
-                  <p style={{ margin: '0.25rem 0', color: 'var(--lp-text-secondary)' }}>
+                  <h3>{v.userId?.name || v.userId?.username || 'Traveler'}</h3>
+                  <p className="admin-verify-meta">
                     {v.userId?.email} • {v.idType} ({v.idNumber || 'masked'})
                   </p>
                 </div>
-                <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                <div className="admin-verify-actions">
                   <button type="button" onClick={() => handleApprove(v._id)} className="dash-btn accept">Approve</button>
                   <button type="button" onClick={() => handleReject(v._id)} className="dash-btn reject">Reject</button>
                 </div>
               </div>
-              <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.75rem', flexWrap: 'wrap' }}>
+              <div className="admin-verify-links">
                 {v.frontImageUrl && (
-                  <a href={`${serverBase}${v.frontImageUrl}`} target="_blank" rel="noreferrer" style={{ color: 'var(--lp-accent)' }}>View Front ID</a>
+                  <a href={`${serverBase}${v.frontImageUrl}`} target="_blank" rel="noreferrer">View Front ID</a>
                 )}
                 {v.backImageUrl && (
-                  <a href={`${serverBase}${v.backImageUrl}`} target="_blank" rel="noreferrer" style={{ color: 'var(--lp-accent)' }}>View Back ID</a>
+                  <a href={`${serverBase}${v.backImageUrl}`} target="_blank" rel="noreferrer">View Back ID</a>
                 )}
                 {v.selfieUrl && (
-                  <a href={`${serverBase}${v.selfieUrl}`} target="_blank" rel="noreferrer" style={{ color: 'var(--lp-accent)' }}>View Selfie</a>
+                  <a href={`${serverBase}${v.selfieUrl}`} target="_blank" rel="noreferrer">View Selfie</a>
                 )}
               </div>
               <input
@@ -111,12 +113,13 @@ export default function AdminVerify() {
                 placeholder="Rejection reason (required if rejecting)"
                 value={rejectReasons[v._id] || ''}
                 onChange={(e) => setRejectReasons(prev => ({ ...prev, [v._id]: e.target.value }))}
-                style={{ marginTop: '0.75rem', width: '100%', padding: '0.6rem 0.75rem', borderRadius: '8px', border: '1px solid var(--lp-border)', background: 'var(--lp-bg)', color: 'var(--lp-text)' }}
+                className="admin-verify-reason"
               />
             </div>
           ))}
         </div>
       )}
+     </div>
     </div>
   );
 }

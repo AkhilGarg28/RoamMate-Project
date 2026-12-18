@@ -49,13 +49,12 @@ export default function ItineraryPage() {
   const isMember = Boolean(userId && memberIds.includes(userId));
 
   return (
-    <div style={{ minHeight: '100vh', padding: '2rem' }}>
-      <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
+    <div className="itinerary-page">
+      <div className="itinerary-page-inner">
         <button
           type="button"
           onClick={() => navigate('/dashboard')}
           className="btn-secondary"
-          style={{ marginBottom: '1rem' }}
         >
           Back to dashboard
         </button>
@@ -70,9 +69,9 @@ export default function ItineraryPage() {
 
         {!loading && !error && trip && (
           <>
-            <header style={{ marginBottom: '1.5rem' }}>
-              <h1 style={{ margin: 0 }}>{trip.title || trip.locationName}</h1>
-              <p style={{ marginTop: '0.5rem', color: 'var(--lp-text-secondary, #64748B)' }}>
+            <header className="itinerary-page-head">
+              <h1>{trip.title || trip.locationName}</h1>
+              <p>
                 {trip.locationName}
               </p>
             </header>

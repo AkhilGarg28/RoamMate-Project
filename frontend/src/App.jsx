@@ -1,31 +1,47 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 
-// Pages
+// Entry surfaces stay eager so first paint is never gated on a chunk.
 import LandingPage from './pages/LandingPage';
 import AuthPage from './pages/AuthPage';
 import Discover from './pages/Discover';
-import Messenger from './pages/Messenger';
-import CreateTrip from './pages/CreateTrip';
-import EditProfile from './pages/EditProfile';
-import UserProfile from './pages/UserProfile';
-import Dashboard from './pages/Dashboard';
-import AITripPlanner from './pages/AITripPlanner';
-import Experiences from './pages/Experiences';
-import TravelPassport from './pages/TravelPassport';
-import TravelDNAQuiz from './pages/TravelDNAQuiz';
-import ProSubscription from './pages/ProSubscription';
-import VerifyIdentity from './pages/VerifyIdentity';
-import ItineraryPage from './pages/ItineraryPage';
-import MemoryBoard from './pages/MemoryBoard';
-import AdminVerify from './pages/AdminVerify';
+
+// Heavier / less-visited pages are code-split and loaded on demand.
+const Messenger = lazy(() => import('./pages/Messenger'));
+const CreateTrip = lazy(() => import('./pages/CreateTrip'));
+const EditProfile = lazy(() => import('./pages/EditProfile'));
+const UserProfile = lazy(() => import('./pages/UserProfile'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const AITripPlanner = lazy(() => import('./pages/AITripPlanner'));
+const Experiences = lazy(() => import('./pages/Experiences'));
+const TravelPassport = lazy(() => import('./pages/TravelPassport'));
+const TravelDNAQuiz = lazy(() => import('./pages/TravelDNAQuiz'));
+const ProSubscription = lazy(() => import('./pages/ProSubscription'));
+const VerifyIdentity = lazy(() => import('./pages/VerifyIdentity'));
+const ItineraryPage = lazy(() => import('./pages/ItineraryPage'));
+const MemoryBoard = lazy(() => import('./pages/MemoryBoard'));
+const AdminVerify = lazy(() => import('./pages/AdminVerify'));
 
 // Layout
 import Layout from './components/layout/Layout';
-import ChatWidget from './components/ChatWidget';
-import TravelDNAModal from './components/modals/TravelDNAModal';
+const ChatWidget = lazy(() => import('./components/ChatWidget'));
+const TravelDNAModal = lazy(() => import('./components/modals/TravelDNAModal'));
 import { ThemeProvider } from './context/ThemeContext';
 import { useUser } from './context/UserContext';
 import { Toaster } from 'react-hot-toast';
+
+// Branded loader shown while a code-split page chunk arrives.
+function AtlasLoader() {
+  return (
+    <div className="atlas-loader" role="status" aria-label="Loading">
+      <div className="atlas-loader-compass" aria-hidden="true">
+        <span className="material-symbols-outlined">explore</span>
+      </div>
+      <p className="atlas-loader-word">Charting your course…</p>
+      <p className="atlas-loader-sub">RoamMate</p>
+    </div>
+  );
+}
 
 // A route wrapper that redirects to /quiz if user exists but has not set up their Travel DNA
 function ProtectedRoute({ user, children }) {
@@ -45,6 +61,7 @@ function AppContent() {
 
   return (
     <div className="app-container">
+      <Suspense fallback={<AtlasLoader />}>
       <Routes>
           {/* Public Route */}
           <Route 
@@ -256,8 +273,11 @@ function AppContent() {
 
           <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+      </Suspense>
+      <Suspense fallback={null}>
           {user && user.travelDNA && <ChatWidget />}
           {user && !onQuizRoute && <TravelDNAModal open={user.travelDNA === null || user.travelDNA === undefined || user.travelDNA === ''} />}
+      </Suspense>
     </div>
   );
 }
@@ -265,7 +285,23 @@ function AppContent() {
 function App() {
   return (
     <ThemeProvider>
-      <Toaster position="bottom-right" />
+      <Toaster
+        position="bottom-right"
+        toastOptions={{
+          style: {
+            background: 'rgba(14, 23, 38, 0.92)',
+            color: '#f4efe6',
+            border: '1px solid rgba(255, 255, 255, 0.12)',
+            borderRadius: '16px',
+            backdropFilter: 'blur(16px)',
+            boxShadow: '0 24px 56px rgba(0, 0, 0, 0.5)',
+            fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
+            fontSize: '0.9rem',
+          },
+          success: { iconTheme: { primary: '#2dd4bf', secondary: '#0a111c' } },
+          error: { iconTheme: { primary: '#ff7a59', secondary: '#0a111c' } },
+        }}
+      />
       <Router>
         <AppContent />
       </Router>

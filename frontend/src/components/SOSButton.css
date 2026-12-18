@@ -1,216 +1,40 @@
-.sos-button {
-  position: fixed;
-  bottom: 100px;
-  right: 24px;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.875rem 1.5rem;
-  background: #dc2626;
-  color: white;
-  border: none;
-  border-radius: 50px;
-  font-weight: 600;
-  font-size: 1rem;
-  cursor: pointer;
-  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
-  transition: all 0.2s ease;
-  z-index: 999;
-}
-
-.sos-button:hover {
-  background: #b91c1c;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(220, 38, 38, 0.5);
-}
-
-.sos-button .material-symbols-outlined {
-  font-size: 24px;
-}
-
-.sos-active {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  background: white;
-  border: 2px solid #dc2626;
-  border-radius: 12px;
-  padding: 1.5rem;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-  max-width: 350px;
-  z-index: 999;
-}
-
-.sos-active-indicator {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1rem;
-}
-
-.sos-active-indicator .material-symbols-outlined {
-  font-size: 48px;
-  color: #dc2626;
-}
-
-.sos-active-indicator strong {
-  display: block;
-  font-size: 1.125rem;
-  color: #dc2626;
-  margin-bottom: 0.25rem;
-}
-
-.sos-active-indicator p {
-  margin: 0;
-  font-size: 0.875rem;
-  color: #666;
-}
-
-.pulse {
-  animation: pulse 2s infinite;
-}
-
-@keyframes pulse {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.5;
-  }
-}
-
-.sos-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.btn-resolve,
-.btn-false-alarm {
-  padding: 0.75rem;
-  border: none;
-  border-radius: 8px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.btn-resolve {
-  background: #10b981;
-  color: white;
-}
-
-.btn-resolve:hover {
-  background: #059669;
-}
-
-.btn-false-alarm {
-  background: #f3f4f6;
-  color: #374151;
-}
-
-.btn-false-alarm:hover {
-  background: #e5e7eb;
-}
-
-.sos-modal {
-  background: white;
-  border-radius: 16px;
-  padding: 2rem;
-  max-width: 500px;
-  width: 90%;
-}
-
-.sos-modal-header {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-}
-
-.sos-modal-header .material-symbols-outlined {
-  font-size: 48px;
-  color: #dc2626;
-}
-
-.sos-modal-header h2 {
-  margin: 0;
-  color: #111;
-}
-
-.sos-warning {
-  padding: 1rem;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  border-radius: 8px;
-  color: #991b1b;
-  margin-bottom: 1.5rem;
-  font-size: 0.875rem;
-}
-
-.form-group {
-  margin-bottom: 1.5rem;
-}
-
-.form-group label {
-  display: block;
-  margin-bottom: 0.5rem;
-  font-weight: 500;
-  color: #374151;
-}
-
-.form-group textarea {
-  width: 100%;
-  padding: 0.75rem;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  font-family: inherit;
-  resize: vertical;
-}
-
-.form-group textarea:focus {
-  outline: none;
-  border-color: #dc2626;
-}
-
-.sos-modal-actions {
-  display: flex;
-  gap: 1rem;
-  justify-content: flex-end;
-}
-
-.btn-cancel,
-.btn-trigger-sos {
-  padding: 0.75rem 1.5rem;
-  border-radius: 8px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.btn-cancel {
-  background: transparent;
-  border: 1px solid #d1d5db;
-  color: #374151;
-}
-
-.btn-cancel:hover {
-  background: #f3f4f6;
-}
-
-.btn-trigger-sos {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  background: #dc2626;
-  border: none;
-  color: white;
-}
-
-.btn-trigger-sos:hover {
-  background: #b91c1c;
-}
-
-.btn-trigger-sos .material-symbols-outlined {
-  font-size: 20px;
-}
+/* Midnight Atlas — SOS (safety red kept unambiguous) */
+.sos-button{position:fixed;right:1.4rem;bottom:1.4rem;z-index:var(--z-overlay,2500);display:inline-flex;align-items:center;gap:.5rem;padding:.95rem 1.6rem;border-radius:999px;
+ background:linear-gradient(135deg,#E5483F,#C22E2E);color:#FFF4EF;font-family:var(--font-body,'Plus Jakarta Sans',sans-serif);font-weight:900;letter-spacing:.06em;
+ box-shadow:0 18px 44px rgba(229,72,63,.45),0 0 0 0 rgba(229,72,63,.5);animation:ma-sos-ring 2.4s ease-out infinite;transition:transform .22s}
+@keyframes ma-sos-ring{0%{box-shadow:0 18px 44px rgba(229,72,63,.45),0 0 0 0 rgba(229,72,63,.45)}70%{box-shadow:0 18px 44px rgba(229,72,63,.45),0 0 0 16px rgba(229,72,63,0)}100%{box-shadow:0 18px 44px rgba(229,72,63,.45),0 0 0 0 rgba(229,72,63,0)}}
+.sos-button:hover{transform:translateY(-3px) scale(1.03)}
+.sos-button .material-symbols-outlined{font-size:1.3rem}
+.sos-active{position:fixed;right:1.4rem;bottom:1.4rem;z-index:var(--z-overlay,2500);width:min(340px,calc(100vw - 2rem));padding:1.3rem;border-radius:24px;
+ background:linear-gradient(180deg,rgba(70,18,16,.92),rgba(30,10,12,.94));border:1px solid rgba(255,122,89,.55);backdrop-filter:blur(16px);color:#FFE9E2;font-family:var(--font-body,'Plus Jakarta Sans',sans-serif);box-shadow:0 32px 76px rgba(0,0,0,.6)}
+.sos-active-indicator{display:flex;gap:.85rem;align-items:flex-start}
+.sos-active-indicator .material-symbols-outlined{font-size:2rem;color:#FF8A75}
+.sos-active-indicator strong{font-family:var(--font-display,'Fraunces',serif);font-size:1.25rem}
+.sos-active-indicator p{color:#E8B7AC;font-size:.9rem;margin-top:.25rem}
+.pulse{animation:ma-pulse 1.4s ease-in-out infinite}
+@keyframes ma-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(1.14)}}
+.sos-actions{display:flex;gap:.6rem;margin-top:1.1rem}
+.btn-resolve,.btn-false-alarm{flex:1;padding:.75rem;border-radius:999px;font-weight:800;transition:all .22s}
+.btn-resolve{background:linear-gradient(120deg,var(--ma-teal,#2DD4BF),#5EEAD4);color:#04211C}
+.btn-false-alarm{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);color:#FFE9E2}
+.btn-resolve:hover,.btn-false-alarm:hover{transform:translateY(-2px)}
+.modal-backdrop{position:fixed;inset:0;z-index:var(--z-modal,2000);background:rgba(3,6,10,.74);backdrop-filter:blur(10px);display:grid;place-items:center;padding:1rem}
+.sos-modal{width:min(500px,100%);padding:clamp(1.5rem,4vw,2.2rem);border-radius:28px;background:linear-gradient(180deg,#1C1218,#0A111C);border:1px solid rgba(255,122,89,.45);color:var(--ma-text,#F4EFE6);font-family:var(--font-body,'Plus Jakarta Sans',sans-serif);box-shadow:0 40px 100px rgba(0,0,0,.68);animation:ma-pop .45s cubic-bezier(.22,1,.36,1) both}
+@keyframes ma-pop{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:none}}
+.sos-modal-header{display:flex;align-items:center;gap:.9rem;margin-bottom:1.1rem}
+.sos-modal-header .material-symbols-outlined{font-size:2.4rem;color:#FF8A75}
+.sos-modal-header h2{font-family:var(--font-display,'Fraunces',serif);font-size:1.8rem;font-weight:560;color:var(--ma-text,#F4EFE6)}
+.sos-warning{padding:1.05rem;border-radius:18px;background:rgba(229,72,63,.12);border:1px solid rgba(229,72,63,.4);color:#FFC9B8;margin-bottom:1.3rem;line-height:1.6}
+.sos-modal .form-group{display:flex;flex-direction:column;gap:.5rem;margin-bottom:1.3rem}
+.sos-modal .form-group label{font-size:.76rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ma-muted,#9AA7B8)}
+.sos-modal .form-group textarea{width:100%;padding:.9rem 1rem;border-radius:18px;background:rgba(6,10,17,.55);border:1px solid var(--ma-border,rgba(255,255,255,.12));color:var(--ma-text,#F4EFE6);font:inherit;resize:vertical}
+.sos-modal .form-group textarea:focus{outline:none;border-color:rgba(255,122,89,.7);box-shadow:0 0 0 4px rgba(229,72,63,.18)}
+.sos-modal-actions{display:flex;gap:.7rem;flex-wrap:wrap}
+.btn-cancel,.btn-trigger-sos{flex:1;display:inline-flex;justify-content:center;align-items:center;gap:.5rem;padding:.95rem;border-radius:999px;font-weight:900;transition:all .22s}
+.btn-cancel{background:rgba(255,255,255,.05);border:1px solid var(--ma-border,rgba(255,255,255,.14));color:var(--ma-text,#F4EFE6)}
+.btn-cancel:hover{border-color:rgba(255,178,94,.55)}
+.btn-trigger-sos{background:linear-gradient(135deg,#E5483F,#C22E2E);color:#FFF4EF;box-shadow:0 16px 40px rgba(229,72,63,.45)}
+.btn-trigger-sos:hover{transform:translateY(-2px)}
+.sos-button:focus-visible,.sos-modal :focus-visible,.sos-active :focus-visible{outline:2px solid var(--ma-amber,#FFB25E);outline-offset:3px}
+@media(max-width:560px){.sos-button{right:1rem;bottom:5.2rem}.sos-active{right:1rem;bottom:5.2rem}}
+@media(prefers-reduced-motion:reduce){.sos-button,.pulse,.sos-modal{animation:none}*{transition:none!important}}

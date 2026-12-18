@@ -731,3 +731,138 @@
     bottom: 84px;
   }
 }
+
+/* ============================================================
+   MIDNIGHT ATLAS — Discover (override layer)
+   ============================================================ */
+.discover-layout{
+  --ma-bg:var(--ink-950,#060A11);
+  --ma-bg2:var(--ink-900,#0A111C);
+  --ma-sand:var(--sand-50,#F4EFE6);
+  --ma-muted:var(--mist-400,#9AA7B8);
+  --ma-coral:var(--coral,#FF7A59);
+  --ma-amber:var(--amber,#FFB25E);
+  --ma-teal:var(--lagoon,#2DD4BF);
+  --ma-glass:var(--glass-bg,rgba(255,255,255,.05));
+  --ma-border:var(--glass-border,rgba(255,255,255,.09));
+  --ma-grad:var(--sunset-gradient,linear-gradient(120deg,#FF7A59,#FFB25E));
+  --ma-display:var(--font-display,'Fraunces',Georgia,serif);
+  --ma-body:var(--font-body,'Plus Jakarta Sans',system-ui,sans-serif);
+  --ma-shadow:0 30px 80px -24px rgba(0,0,0,.7);
+  background:
+    radial-gradient(1000px 480px at 90% -5%,rgba(255,122,89,.12),transparent 60%),
+    radial-gradient(820px 560px at -12% 35%,rgba(45,212,191,.07),transparent 60%),
+    linear-gradient(180deg,var(--ma-bg),var(--ma-bg2) 50%,var(--ma-bg))!important;
+  color:var(--ma-sand);font-family:var(--ma-body);color-scheme:dark;min-height:100dvh;
+}
+.discover-layout :focus-visible{outline:2px solid var(--ma-amber);outline-offset:3px}
+
+/* Immersive header */
+.discover-hero{position:relative;margin:clamp(.75rem,2.5vw,1.5rem) clamp(.75rem,2.5vw,1.5rem) 0;
+  border-radius:28px;overflow:hidden;border:1px solid var(--ma-border);box-shadow:var(--ma-shadow);
+  background:linear-gradient(100deg,rgba(6,10,17,.88) 30%,rgba(6,10,17,.35)),url('/images/map-bg.jpg') center 38%/cover;
+  padding:clamp(1.6rem,4.5vw,3rem)}
+.discover-hero-eyebrow{display:inline-flex;align-items:center;gap:.5rem;padding:.4rem .9rem;border-radius:999px;
+  background:rgba(6,10,17,.5);border:1px solid var(--ma-border);backdrop-filter:blur(12px);
+  color:var(--ma-amber);font-size:.7rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+.discover-hero-eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ma-teal);box-shadow:0 0 12px var(--ma-teal)}
+.discover-hero h1{font-family:var(--ma-display);font-weight:560;font-size:clamp(2.4rem,6vw,4.4rem);
+  line-height:1.02;color:var(--ma-sand);margin:.8rem 0 .5rem}
+.discover-hero h1 em{font-style:italic;background:var(--ma-grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.discover-hero p{color:rgba(244,239,230,.82);max-width:34rem}
+.discover-hero-count{margin-top:1rem;display:inline-flex;padding:.45rem 1rem;border-radius:999px;
+  background:rgba(255,255,255,.07);border:1px solid var(--ma-border);backdrop-filter:blur(12px);
+  font-weight:800;font-size:.85rem;color:var(--ma-sand)}
+.discover-hero-count strong{color:var(--ma-amber);margin-right:.35rem}
+
+/* Glass filter / control bar */
+.discover-top-controls-container{background:rgba(10,17,28,.72)!important;border:1px solid var(--ma-border)!important;
+  border-radius:24px!important;backdrop-filter:blur(20px) saturate(1.2);box-shadow:var(--ma-shadow);
+  margin:1rem clamp(.75rem,2.5vw,1.5rem) 0}
+.discover-layout .glass-search-bar,.discover-layout .search-bar-wrapper{
+  background:rgba(255,255,255,.05)!important;border:1px solid var(--ma-border)!important;border-radius:999px!important;color:var(--ma-sand)}
+.discover-layout .quick-search-input{background:transparent!important;color:var(--ma-sand)!important}
+.discover-layout .quick-search-input::placeholder{color:var(--ma-muted)}
+.discover-layout .search-icon,.discover-layout .search-prefix-label{color:var(--ma-amber)!important}
+.discover-layout .search-action-btn,.discover-layout .primary-gradient{background:var(--ma-grad)!important;
+  color:#1A0E08!important;border-radius:999px!important;font-weight:800;border:none!important}
+.mobile-filter-btn{border-radius:999px!important;background:var(--ma-glass)!important;border:1px solid var(--ma-border)!important;
+  color:var(--ma-sand)!important;font-weight:800}
+.glass-view-toggle{background:rgba(255,255,255,.05)!important;border:1px solid var(--ma-border)!important;
+  border-radius:999px!important;padding:.3rem;backdrop-filter:blur(14px)}
+.glass-view-toggle .toggle-btn{border-radius:999px!important;color:var(--ma-muted)!important;font-weight:800;transition:all .3s}
+.glass-view-toggle .toggle-btn.active{background:var(--ma-grad)!important;color:#1A0E08!important;
+  box-shadow:0 10px 26px -8px rgba(255,122,89,.6)}
+
+/* Sidebar filters (descendant re-skin) */
+.discover-layout .sidebar-filters-container{background:rgba(10,17,28,.66)!important;border:1px solid var(--ma-border)!important;
+  border-radius:26px!important;backdrop-filter:blur(18px);color:var(--ma-sand);box-shadow:var(--ma-shadow)}
+.discover-layout .sidebar-header-title,.discover-layout .accordion-title{color:var(--ma-sand)!important}
+.discover-layout .sidebar-header-icon,.discover-layout .input-icon-mini{color:var(--ma-coral)!important}
+.discover-layout .clear-all-btn{color:var(--ma-amber)!important;font-weight:800}
+.discover-layout .filter-accordion-block{border-color:var(--ma-border)!important}
+.discover-layout .filter-destination-input,.discover-layout .b-input-container input,
+.discover-layout .date-field input,.discover-layout .cur-wrapper input{
+  background:rgba(255,255,255,.05)!important;border:1px solid var(--ma-border)!important;
+  color:var(--ma-sand)!important;border-radius:14px!important;color-scheme:dark}
+.discover-layout .budget-pill-badge,.discover-layout .filter-count-badge,.discover-layout .section-badge{
+  background:rgba(255,178,94,.13)!important;color:var(--ma-amber)!important;border:1px solid rgba(255,178,94,.3);border-radius:999px}
+.discover-layout .quick-city-pills button,.discover-layout .duration-presets-row button,
+.discover-layout .group-chips-container button,.discover-layout .transport-segmented button,
+.discover-layout .accommodation-grid button{background:rgba(255,255,255,.05)!important;border:1px solid var(--ma-border)!important;
+  color:var(--ma-muted)!important;border-radius:999px!important;font-weight:700;transition:all .25s}
+.discover-layout .quick-city-pills button:hover,.discover-layout .duration-presets-row button:hover,
+.discover-layout .group-chips-container button:hover{color:var(--ma-sand)!important;transform:translateY(-1px)}
+.discover-layout .rc-slider-track{background:var(--ma-grad)!important}
+.discover-layout .rc-slider-handle{border-color:var(--ma-coral)!important;background:var(--ma-sand)!important;
+  box-shadow:0 4px 14px rgba(255,122,89,.55)!important}
+.discover-layout .rc-slider-rail{background:rgba(255,255,255,.12)!important}
+.discover-layout .slider-range-labels,.discover-layout .accordion-meta-label{color:var(--ma-muted)!important}
+
+/* Stage: map + list */
+.map-wrapper{border-radius:28px!important;border:1px solid var(--ma-border);overflow:hidden;box-shadow:var(--ma-shadow)}
+.map-gradient-overlay{background:linear-gradient(180deg,rgba(6,10,17,.28),transparent 30%,transparent 72%,rgba(6,10,17,.55))!important}
+.trip-details-panel{background:rgba(10,17,28,.88)!important;border:1px solid var(--ma-border)!important;
+  border-radius:26px!important;backdrop-filter:blur(20px);color:var(--ma-sand);box-shadow:var(--ma-shadow)}
+.panel-header{font-family:var(--ma-display);font-size:1.4rem;color:var(--ma-sand)}
+.close-panel-btn,.close-drawer-btn{background:var(--ma-glass)!important;border:1px solid var(--ma-border)!important;
+  color:var(--ma-sand)!important;border-radius:999px!important}
+.recommended-strip-title{font-family:var(--ma-display);font-size:1.7rem;color:var(--ma-sand)}
+.recommended-strip-title svg{color:var(--ma-amber)}
+.trip-grid{gap:1.25rem}
+.trip-grid-item{min-width:0}
+@media (hover:hover) and (pointer:fine){
+  .trip-grid>*{transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+  .trip-grid>*:hover{transform:perspective(1000px) rotateX(2.2deg) rotateY(-2.2deg) translateY(-6px)}
+}
+/* TripListCard descendant polish (component owned elsewhere) */
+.discover-layout .trip-grid [class*="card"],.discover-layout .recommended-strip-scroll [class*="card"],
+.discover-layout .nearby-trips-list [class*="card"]{border-radius:24px}
+.discover-layout .btn-join-trip{background:var(--ma-grad)!important;color:#1A0E08!important;
+  border-radius:999px!important;font-weight:800;border:none!important;padding:.8rem 1.6rem}
+
+/* Empty / error / skeleton */
+.empty-state{background:var(--ma-glass)!important;border:1px dashed rgba(255,255,255,.18)!important;
+  border-radius:28px!important;backdrop-filter:blur(14px);color:var(--ma-sand);padding:clamp(2rem,6vw,3.5rem)}
+.empty-state h2{font-family:var(--ma-display);font-weight:560;font-size:clamp(1.7rem,3.6vw,2.4rem);color:var(--ma-sand)}
+.empty-state p{color:var(--ma-muted)}
+.trip-skeleton-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1.25rem;width:100%;margin-top:1.5rem}
+.trip-skeleton{border-radius:24px;border:1px solid var(--ma-border);overflow:hidden;background:rgba(255,255,255,.04)}
+.trip-skeleton-media{height:170px}
+.trip-skeleton-lines{padding:1.1rem;display:grid;gap:.65rem}
+.trip-skeleton-line{height:14px;border-radius:999px}
+.trip-skeleton-line.short{width:55%}
+.trip-skeleton-media,.trip-skeleton-line{background:linear-gradient(100deg,rgba(255,255,255,.05) 40%,rgba(255,178,94,.14) 50%,rgba(255,255,255,.05) 60%);
+  background-size:220% 100%;animation:ma-shimmer 1.6s ease-in-out infinite}
+@keyframes ma-shimmer{to{background-position:-120% 0}}
+
+/* Mobile drawer */
+.mobile-filter-drawer-overlay{background:rgba(6,10,17,.66)!important;backdrop-filter:blur(6px)}
+.mobile-filter-drawer-content{background:rgba(10,17,28,.96)!important;border-right:1px solid var(--ma-border);
+  border-radius:0 28px 28px 0;color:var(--ma-sand)}
+
+@media (max-width:640px){.discover-hero{border-radius:22px}.trip-skeleton-grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){
+  .trip-skeleton-media,.trip-skeleton-line{animation:none}
+  .discover-layout *, .discover-layout *::before,.discover-layout *::after{
+    animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

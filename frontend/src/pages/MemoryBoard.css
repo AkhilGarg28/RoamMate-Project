@@ -1,0 +1,43 @@
+/* Midnight Atlas — Memory Board (polaroid masonry) */
+.memory-board-page{min-height:100vh;color:var(--ma-text,#F4EFE6);font-family:var(--font-body,'Plus Jakarta Sans',sans-serif);padding:clamp(1.25rem,4vw,3rem) clamp(1rem,4vw,2.5rem) 5rem;
+ background:radial-gradient(950px 540px at 88% -8%,rgba(255,122,89,.16),transparent 60%),radial-gradient(720px 460px at -8% 30%,rgba(45,212,191,.08),transparent 55%),linear-gradient(180deg,var(--ma-bg-2,#0A111C),var(--ma-bg,#060A11) 55%)}
+.memory-board-inner{max-width:1120px;margin:0 auto}
+.memory-board-head{display:flex;justify-content:space-between;align-items:flex-end;gap:1.2rem;flex-wrap:wrap;margin-bottom:1.8rem;animation:ma-rise .65s cubic-bezier(.22,1,.36,1) both}
+@keyframes ma-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.memory-board-head h1{font-family:var(--font-display,'Fraunces',serif);font-size:clamp(2.4rem,6vw,4rem);font-weight:560;line-height:1.03;color:var(--ma-text,#F4EFE6)}
+.memory-board-head p{margin-top:.6rem;color:var(--ma-muted,#9AA7B8)}
+.memory-trip-select{padding:.8rem 1.25rem;border-radius:999px;border:1px solid var(--ma-border,rgba(255,255,255,.12));background:rgba(255,255,255,.05);color:var(--ma-text,#F4EFE6);font:inherit;font-weight:700;backdrop-filter:blur(12px)}
+.memory-trip-select option{background:#0A111C}
+.memory-empty,.memory-loading{padding:2.6rem;text-align:center;border-radius:26px;background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.16);color:var(--ma-muted,#9AA7B8)}
+.memory-composer{padding:1.5rem;border-radius:26px;background:var(--ma-glass,rgba(255,255,255,.045));border:1px solid var(--ma-border,rgba(255,255,255,.09));backdrop-filter:blur(16px);box-shadow:0 26px 60px rgba(0,0,0,.45);margin-bottom:2.2rem;display:flex;flex-direction:column;gap:.9rem}
+.memory-composer textarea{width:100%;padding:1rem;border-radius:18px;border:1px solid var(--ma-border,rgba(255,255,255,.1));background:rgba(6,10,17,.55);color:var(--ma-text,#F4EFE6);font:inherit;resize:vertical}
+.memory-composer textarea:focus{outline:none;border-color:rgba(255,178,94,.65);box-shadow:0 0 0 4px rgba(255,122,89,.16)}
+.memory-composer-actions{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.8rem}
+.memory-attach{display:inline-flex;align-items:center;gap:.5rem;cursor:pointer;padding:.65rem 1.15rem;border-radius:999px;border:1px dashed rgba(255,178,94,.45);background:rgba(255,178,94,.06);color:var(--ma-amber,#FFB25E);font-size:.88rem;font-weight:700;transition:all .22s}
+.memory-attach:hover{transform:translateY(-2px);background:rgba(255,178,94,.13)}
+.memory-attach .material-symbols-outlined{font-size:1.15rem}
+.memory-board-page .dash-btn{padding:.75rem 1.6rem;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--ma-border,rgba(255,255,255,.13));color:var(--ma-text,#F4EFE6);font-weight:800;transition:all .22s}
+.memory-board-page .dash-btn.primary{background:linear-gradient(120deg,var(--ma-coral,#FF7A59),var(--ma-amber,#FFB25E));border-color:transparent;color:#1A0E08;box-shadow:0 14px 34px rgba(255,122,89,.35)}
+.memory-board-page .dash-btn:hover:not(:disabled){transform:translateY(-2px)}
+.memory-board-page .dash-btn:disabled{opacity:.55;cursor:not-allowed}
+.memory-masonry{columns:3 300px;column-gap:1.4rem}
+.memory-polaroid{break-inside:avoid;margin-bottom:1.4rem;padding:.9rem .9rem 1.25rem;border-radius:10px;background:linear-gradient(180deg,#F7F1E3,#EDE3CF);color:#241A10;box-shadow:0 28px 56px rgba(0,0,0,.55);transition:transform .35s cubic-bezier(.22,1,.36,1);animation:ma-rise .55s both}
+.memory-polaroid:nth-child(3n+1){transform:rotate(-1.4deg)}
+.memory-polaroid:nth-child(3n+2){transform:rotate(1.1deg)}
+.memory-polaroid:nth-child(3n){transform:rotate(-.5deg)}
+.memory-polaroid:hover{transform:rotate(0) translateY(-6px) scale(1.015)}
+.memory-polaroid-head{display:flex;justify-content:space-between;align-items:center;gap:.8rem;margin-bottom:.7rem}
+.memory-polaroid-head strong{font-family:var(--font-display,'Fraunces',serif);font-size:1.05rem}
+.memory-delete{background:none;border:none;color:#C2402A;cursor:pointer;font-weight:700;font-size:.85rem}
+.memory-polaroid img{width:100%;max-height:340px;object-fit:cover;border-radius:6px;display:block;filter:saturate(1.06) contrast(1.02)}
+.memory-caption{margin:.85rem .2rem 0;font-family:var(--font-display,'Fraunces',serif);font-size:1.08rem;line-height:1.45;color:#33261A}
+.memory-meta{display:flex;align-items:center;gap:1.1rem;margin-top:.85rem;font-size:.88rem;color:#7A6752}
+.memory-like{background:none;border:none;color:#C2402A;cursor:pointer;padding:0;font:inherit;font-weight:700;transition:transform .2s}
+.memory-like:hover{transform:scale(1.14)}
+.memory-comment-row{display:flex;gap:.5rem;margin-top:.9rem}
+.memory-comment-row input{flex:1;min-width:0;padding:.6rem .85rem;border-radius:999px;border:1px solid rgba(36,26,16,.22);background:rgba(255,255,255,.65);color:#241A10;font:inherit}
+.memory-comment-row input:focus{outline:2px solid rgba(255,122,89,.6);outline-offset:1px}
+.memory-comment-row .dash-btn{background:#241A10;color:#F7F1E3;border-color:transparent;padding:.6rem 1.2rem}
+.memory-board-page :focus-visible{outline:2px solid var(--ma-amber,#FFB25E);outline-offset:3px}
+@media(max-width:560px){.memory-masonry{columns:1}.memory-composer-actions{flex-direction:column;align-items:stretch}.memory-attach{justify-content:center}}
+@media(prefers-reduced-motion:reduce){.memory-board-head,.memory-polaroid{animation:none}.memory-polaroid{transform:none}*{transition:none!important}}
