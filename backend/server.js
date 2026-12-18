@@ -163,6 +163,16 @@ app.use('/api', (req, res) => {
   res.status(404).json({ error: 'API route not found' });
 });
 
+// Serve the built frontend when present (single-service deployment:
+// build the frontend with VITE_API_URL="" so it calls this same origin).
+const frontendDist = path.join(__dirname, '..', 'frontend', 'dist');
+if (fs.existsSync(path.join(frontendDist, 'index.html'))) {
+  app.use(express.static(frontendDist));
+  app.get(/^\/(?!api\/|uploads\/|socket\.io\/).*/, (req, res) => {
+    res.sendFile(path.join(frontendDist, 'index.html'));
+  });
+}
+
 // Central error handler (e.g. CORS rejections, malformed JSON)
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {

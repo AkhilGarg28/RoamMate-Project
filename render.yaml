@@ -1,0 +1,21 @@
+# Render Blueprint: single web service serving API + built frontend.
+# Deploy: Render Dashboard -> New -> Blueprint -> select this repo.
+# You still need a MongoDB Atlas cluster; paste its connection string
+# as MONGO_URI when Render prompts for environment variables.
+services:
+  - type: web
+    name: roammate
+    runtime: node
+    plan: free
+    buildCommand: cd frontend && npm install && VITE_API_URL= VITE_SOCKET_URL= npm run build && cd ../backend && npm install
+    startCommand: cd backend && node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGO_URI
+        sync: false
+      - key: CLIENT_URL
+        sync: false
