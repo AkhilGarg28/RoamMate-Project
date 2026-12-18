@@ -21,8 +21,17 @@ function getDistanceFromLatLonInKm(lat1, lon1, lat2, lon2) {
 router.get('/', async (req, res) => {
   try {
     const { lat, lng, radius } = req.query;
-    
-    let trips = await Trip.find()
+
+    // Discovery shows active, upcoming trips only. Archived/past trips are
+    // kept in the database (see cron/tripCleanup.js) but hidden here.
+    // `status: { $ne: 'archived' }` also matches legacy trips with no status.
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    const filter = req.query.includeArchived === 'true'
+      ? {}
+      : { status: { $ne: 'archived' }, date: { $gte: startOfToday } };
+
+    let trips = await Trip.find(filter)
       .populate('createdBy', 'username email photoUrl')
       .populate('pendingRequests.userId', 'username')
       .populate('acceptedMembers', 'username');
@@ -62,8 +71,24 @@ router.get('/:id', async (req, res) => {
 // POST Create new trip
 router.post('/', verifyToken, async (req, res) => {
   try {
-    const { locationName, coordinates, date, tripType, description, budget, imageUrl } = req.body;
-    
+    const { title, locationName, coordinates, date, membersCount, description, budget, imageUrl } = req.body || {};
+
+    if (!title || !locationName || !date) {
+      return res.status(400).json({ error: 'Title, location name and date are required' });
+    }
+    if (!coordinates || typeof coordinates.lat !== 'number' || typeof coordinates.lng !== 'number') {
+      return res.status(400).json({ error: 'Valid coordinates (lat and lng) are required' });
+    }
+    if (Number.isNaN(Date.parse(date))) {
+      return res.status(400).json({ error: 'Please provide a valid trip date' });
+    }
+    if (membersCount !== undefined && (!Number.isInteger(membersCount) || membersCount < 1)) {
+      return res.status(400).json({ error: 'Members count must be a whole number of at least 1' });
+    }
+    if (budget !== undefined && (typeof budget !== 'number' || budget < 0)) {
+      return res.status(400).json({ error: 'Budget must be a number of 0 or more' });
+    }
+
     const newTrip = new Trip({
       createdBy: req.user.id,
       title,

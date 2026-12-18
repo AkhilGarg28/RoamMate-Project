@@ -1,0 +1,15 @@
+// Central frontend configuration.
+// In production set VITE_API_URL (and optionally VITE_SOCKET_URL) in the
+// hosting provider's environment variables, e.g.
+//   VITE_API_URL=https://api.yourdomain.com
+// Values are baked in at build time by Vite, so rebuild after changing them.
+const trimTrailingSlash = (url) => url.replace(/\/+$/, '');
+
+export const API_BASE_URL = trimTrailingSlash(
+  import.meta.env.VITE_API_URL || 'http://localhost:5000'
+);
+
+// Socket.io runs on the same server as the API unless overridden.
+export const SOCKET_URL = trimTrailingSlash(
+  import.meta.env.VITE_SOCKET_URL || API_BASE_URL
+);

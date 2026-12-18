@@ -16,13 +16,59 @@ const startCronJobs = require('./cron/tripCleanup');
 const app = express();
 const server = http.createServer(app);
 
-// Enable CORS for frontend
+// CORS: only allow the configured frontend origin(s).
+// CLIENT_URL may hold several comma-separated origins, e.g.
+// CLIENT_URL=https://roammate.example.com,https://www.roammate.example.com
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+function isOriginAllowed(origin) {
+  // Allow non-browser clients (curl, health checks) that send no Origin.
+  return !origin || allowedOrigins.includes(origin);
+}
+
 app.use(cors({
-  origin: true, // Allow all origins dynamically to support credentials true
+  origin(origin, callback) {
+    if (isOriginAllowed(origin)) return callback(null, true);
+    return callback(new Error(`Origin ${origin} is not allowed by CORS`));
+  },
   methods: ['GET', 'POST', 'PUT', 'DELETE'],
   credentials: true
 }));
-app.use(express.json());
+
+// Limit JSON body size; image uploads go through multer, not JSON.
+app.use(express.json({ limit: '100kb' }));
+
+// Basic security headers (avoids adding a helmet dependency for now).
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('X-XSS-Protection', '0');
+  if (process.env.NODE_ENV === 'production') {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+  next();
+});
+
+// Simple in-memory rate limit for auth endpoints (per IP).
+// Fine for a single instance; use a shared store (e.g. Redis) if scaled out.
+const authAttempts = new Map();
+const AUTH_WINDOW_MS = 15 * 60 * 1000;
+const AUTH_MAX_ATTEMPTS = 30;
+function authRateLimit(req, res, next) {
+  const now = Date.now();
+  const key = req.ip || req.socket.remoteAddress || 'unknown';
+  const attempts = (authAttempts.get(key) || []).filter((ts) => now - ts < AUTH_WINDOW_MS);
+  if (attempts.length >= AUTH_MAX_ATTEMPTS) {
+    return res.status(429).json({ error: 'Too many attempts. Please try again later.' });
+  }
+  attempts.push(now);
+  authAttempts.set(key, attempts);
+  return next();
+}
 
 // Create uploads directory if doesn't exist
 const uploadsDir = path.join(__dirname, 'uploads');
@@ -35,8 +81,9 @@ app.use('/uploads', express.static(uploadsDir));
 // Initializing Socket.io
 const io = new Server(server, {
   cors: {
-    origin: true,
-    methods: ['GET', 'POST']
+    origin: allowedOrigins,
+    methods: ['GET', 'POST'],
+    credentials: true
   }
 });
 
@@ -96,11 +143,37 @@ io.on('connection', (socket) => {
   });
 });
 
+// Health check for uptime monitors / load balancers
+app.get('/api/health', (req, res) => {
+  res.json({
+    status: 'ok',
+    uptime: process.uptime(),
+    database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected'
+  });
+});
+
 // API Routes
-app.use('/api/auth', authRoutes);
+app.use('/api/auth', authRateLimit, authRoutes);
 app.use('/api/trips', tripRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/notifications', notificationRoutes);
+
+// JSON 404 for unknown API routes
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: 'API route not found' });
+});
+
+// Central error handler (e.g. CORS rejections, malformed JSON)
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  console.error(err);
+  const status = err.status || err.statusCode || 500;
+  res.status(status).json({
+    error: process.env.NODE_ENV === 'production' && status >= 500
+      ? 'Internal server error'
+      : err.message || 'Internal server error'
+  });
+});
  
 // Database Connection
 const PORT = process.env.PORT || 5000;
@@ -116,4 +189,9 @@ mongoose.connect(MONGO_URI)
   })
   .catch((err) => {
     console.error('MongoDB connection error:', err);
+    // Fail fast in production so the host restarts/alerts instead of
+    // serving a broken API. Locally, stay up so the error is visible.
+    if (process.env.NODE_ENV === 'production') {
+      process.exit(1);
+    }
   });

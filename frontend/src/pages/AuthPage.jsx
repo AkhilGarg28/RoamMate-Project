@@ -3,8 +3,9 @@ import { useLocation } from 'react-router-dom';
 import axios from 'axios';
 import { useTheme } from '../context/ThemeContext';
 import './AuthPage.css';
+import { API_BASE_URL } from '../config';
 
-const API_URL = 'http://localhost:5000/api/auth';
+const API_URL = `${API_BASE_URL}/api/auth`;
 
 export default function AuthPage({ onLogin }) {
   const location = useLocation();
