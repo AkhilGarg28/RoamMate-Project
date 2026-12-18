@@ -4,7 +4,7 @@ import axios from 'axios';
 import { useTheme } from '../context/ThemeContext';
 import toast, { Toaster } from 'react-hot-toast';
 import AuthPageCanvas from './AuthPageCanvas';
-import { API_BASE_URL, GOOGLE_CLIENT_ID } from '../services/apiBase';
+import { API_BASE_URL, GOOGLE_CLIENT_ID, wakeServer } from '../services/apiBase';
 import './AuthPage.css';
 
 const API_URL = `${API_BASE_URL}/auth`;
@@ -215,7 +215,17 @@ export default function AuthPage({ onLogin }) {
             country: formData.country
           };
           
-      const res = await axios.post(`${API_URL}${endpoint}`, payload);
+      let res;
+      try {
+        res = await axios.post(`${API_URL}${endpoint}`, payload, { timeout: 30000 });
+      } catch (firstErr) {
+        if (firstErr.response) throw firstErr;
+        // Likely the free-tier backend waking from sleep — wait for it, retry once.
+        setError('Waking up the server… this can take up to a minute on first load.');
+        await wakeServer();
+        res = await axios.post(`${API_URL}${endpoint}`, payload, { timeout: 30000 });
+        setError('');
+      }
       
       // TRIGGER CINEMATIC SUCCESS FLOW (Scene 7)
       setCardVisible(false);
@@ -231,7 +241,7 @@ export default function AuthPage({ onLogin }) {
       
     } catch (err) {
       if (!err.response) {
-        setError('Cannot connect to server. Is the backend running?');
+        setError('Still cannot reach the server. Please wait a few seconds and try again.');
       } else {
         setError(err.response?.data?.error || 'Authentication failed. Please check credentials.');
       }

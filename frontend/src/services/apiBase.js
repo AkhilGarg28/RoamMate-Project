@@ -18,6 +18,28 @@ export const getServerBaseUrl = () => {
   return API_BASE_URL.replace(/\/api$/, '');
 };
 
+// The backend runs on a free tier that sleeps when idle; the first request
+// after a break can take up to a minute. Wake it early (on app load) and
+// let callers await readiness instead of failing with a network error.
+let wakePromise = null;
+export const wakeServer = () => {
+  if (!wakePromise) {
+    wakePromise = (async () => {
+      for (let attempt = 0; attempt < 6; attempt += 1) {
+        try {
+          await axios.get(`${API_BASE_URL}/health`, { timeout: 20000 });
+          return true;
+        } catch {
+          await new Promise((resolve) => setTimeout(resolve, 3000));
+        }
+      }
+      wakePromise = null;
+      return false;
+    })();
+  }
+  return wakePromise;
+};
+
 // Google sign-in is only shown when a client ID is configured.
 export const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
 
